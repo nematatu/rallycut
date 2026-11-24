@@ -1,0 +1,537 @@
+
+===== pool2 GT [453, 1011]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@  201.6 h_loc 0.49 GTdist    251 jonly True 
+  CL@  217.0 h_loc 0.40 GTdist    236 jonly False 
+  CL@  288.0 h_loc 0.49 GTdist    165 jonly False 
+  CL@  328.6 h_loc 0.53 GTdist    124 jonly True 
+  CL@  340.0 h_loc 0.60 GTdist    113 jonly False 
+  CL@  513.6 h_loc 0.69 GTdist     61 jonly True 
+  CL@  525.0 h_loc 0.51 GTdist     72 jonly False 
+  CL@  559.7 h_loc 0.51 GTdist    107 jonly True 
+  CL@  633.0 h_loc 0.86 GTdist    180 jonly False 
+  CL@  636.0 h_loc 0.86 GTdist    183 jonly True 
+  CL@  718.8 h_loc 0.67 GTdist    266 jonly True 
+  CL@  784.8 h_loc 0.85 GTdist    226 jonly True 
+  CL@  817.7 h_loc 0.72 GTdist    193 jonly True 
+  CL@  906.2 h_loc 0.90 GTdist    105 jonly True 
+  CL@  915.0 h_loc 0.98 GTdist     96 jonly False 
+  CL@  952.6 h_loc 0.97 GTdist     58 jonly True 
+  CL@  954.0 h_loc 0.97 GTdist     57 jonly False 
+  CL@ 1046.0 h_loc 1.35 GTdist     35 jonly False 
+  CL@ 1240.1 h_loc 0.54 GTdist    229 jonly True 
+  CL@ 1294.0 h_loc 0.85 GTdist    283 jonly False 
+  CL@ 1295.5 h_loc 0.82 GTdist    285 jonly True 
+  CL@ 1328.9 h_loc 0.92 GTdist    318 jonly True 
+  CL@ 1402.6 h_loc 0.73 GTdist    392 jonly True 
+  CL@ 1432.0 h_loc 0.68 GTdist    421 jonly False 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+
+===== hillerod GT [1765, 2152, 3305, 3862]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@ 1667.8 h_loc 1.37 GTdist     97 jonly True 
+  CL@ 1671.0 h_loc 1.42 GTdist     94 jonly False 
+  CL@ 1724.5 h_loc 0.96 GTdist     41 jonly True qual@1724 leak 14 run 5
+  CL@ 1862.2 h_loc 1.40 GTdist     97 jonly False 
+  CL@ 2091.5 h_loc 1.78 GTdist     60 jonly True 
+  CL@ 2124.0 h_loc 1.77 GTdist     28 jonly False 
+  CL@ 2572.0 h_loc 0.97 GTdist    420 jonly True 
+  CL@ 2609.0 h_loc 1.08 GTdist    457 jonly False 
+  CL@ 2678.1 h_loc 1.80 GTdist    526 jonly False 
+  CL@ 2998.1 h_loc 0.68 GTdist    307 jonly True 
+  CL@ 3009.0 h_loc 0.68 GTdist    296 jonly False 
+  CL@ 3281.3 h_loc 1.15 GTdist     24 jonly True 
+  CL@ 3286.0 h_loc 1.15 GTdist     19 jonly False 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+
+===== gltc GT [979, 1722, 3037]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@  177.7 h_loc 0.87 GTdist    801 jonly False 
+  CL@ 1643.0 h_loc 0.82 GTdist     79 jonly False 
+  CL@ 1709.3 h_loc 0.54 GTdist     13 jonly True 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+
+===== irish GT [815, 1538, 2628, 3310, 4240, 4830]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@  154.7 h_loc 1.62 GTdist    660 jonly False 
+  CL@  186.0 h_loc 1.62 GTdist    629 jonly True 
+  CL@  236.7 h_loc 1.94 GTdist    578 jonly True 
+  CL@  249.0 h_loc 1.94 GTdist    566 jonly False qual@278 leak 25 run 23
+  CL@  448.7 h_loc 1.31 GTdist    366 jonly True 
+  CL@  497.7 h_loc 1.31 GTdist    317 jonly False 
+  CL@  538.7 h_loc 1.44 GTdist    276 jonly True 
+  CL@  544.7 h_loc 1.16 GTdist    270 jonly False 
+  CL@  579.0 h_loc 1.72 GTdist    236 jonly False 
+  CL@  653.3 h_loc 2.04 GTdist    162 jonly True 
+  CL@  724.7 h_loc 1.67 GTdist     90 jonly True qual@725 leak 3 run 10
+  CL@  730.3 h_loc 1.86 GTdist     85 jonly False qual@710 leak 3 run 10
+  CL@  818.0 h_loc 1.75 GTdist      3 jonly False qual@818 leak 3 run 10
+  CL@  931.7 h_loc 1.67 GTdist    117 jonly False 
+  CL@  980.3 h_loc 2.16 GTdist    165 jonly True 
+  CL@  994.0 h_loc 2.17 GTdist    179 jonly False 
+  CL@ 1049.7 h_loc 2.17 GTdist    235 jonly True 
+  CL@ 1091.3 h_loc 2.17 GTdist    276 jonly True 
+  CL@ 1102.0 h_loc 2.17 GTdist    287 jonly False 
+  CL@ 1144.3 h_loc 1.72 GTdist    329 jonly True 
+  CL@ 1157.0 h_loc 2.17 GTdist    342 jonly False 
+  CL@ 1200.7 h_loc 2.15 GTdist    337 jonly True 
+  CL@ 1238.0 h_loc 2.15 GTdist    300 jonly False 
+  CL@ 1298.3 h_loc 2.15 GTdist    240 jonly False 
+  CL@ 1344.0 h_loc 1.93 GTdist    194 jonly True 
+  CL@ 1360.0 h_loc 2.19 GTdist    178 jonly False 
+  CL@ 1398.3 h_loc 2.08 GTdist    140 jonly True 
+  CL@ 1414.0 h_loc 2.18 GTdist    124 jonly False 
+  CL@ 1496.0 h_loc 2.18 GTdist     42 jonly False 
+  CL@ 1548.3 h_loc 2.18 GTdist     10 jonly True 
+  CL@ 1833.7 h_loc 1.42 GTdist    296 jonly True 
+  CL@ 1836.3 h_loc 1.66 GTdist    298 jonly False 
+  CL@ 2824.7 h_loc 1.81 GTdist    197 jonly True 
+  CL@ 2869.3 h_loc 1.56 GTdist    241 jonly True 
+  CL@ 2884.3 h_loc 1.69 GTdist    256 jonly False 
+  CL@ 2979.0 h_loc 1.29 GTdist    331 jonly True 
+  CL@ 3443.0 h_loc 0.42 GTdist    133 jonly True qual@3413 leak 28 run 24
+  CL@ 3448.7 h_loc 0.42 GTdist    139 jonly False qual@3417 leak 28 run 24
+  CL@ 3528.0 h_loc 1.26 GTdist    218 jonly True 
+  CL@ 3542.7 h_loc 1.26 GTdist    233 jonly False 
+  CL@ 3641.3 h_loc 1.10 GTdist    331 jonly True 
+  CL@ 3643.7 h_loc 1.10 GTdist    334 jonly False 
+  CL@ 3715.0 h_loc 1.10 GTdist    405 jonly False 
+  CL@ 3717.0 h_loc 1.10 GTdist    407 jonly True 
+  CL@ 3758.3 h_loc 1.10 GTdist    448 jonly False 
+  CL@ 3830.0 h_loc 1.21 GTdist    410 jonly False 
+  CL@ 3866.3 h_loc 1.25 GTdist    374 jonly True 
+  CL@ 3939.7 h_loc 0.82 GTdist    300 jonly True 
+  CL@ 3942.3 h_loc 0.82 GTdist    298 jonly False 
+  CL@ 3973.7 h_loc 1.09 GTdist    266 jonly True 
+  CL@ 4070.7 h_loc 1.69 GTdist    169 jonly False 
+  CL@ 4092.7 h_loc 1.69 GTdist    147 jonly True 
+  CL@ 4163.3 h_loc 1.69 GTdist     77 jonly True 
+  CL@ 4165.7 h_loc 1.69 GTdist     74 jonly False 
+  CL@ 4214.7 h_loc 1.05 GTdist     25 jonly True qual@4202 leak 8 run 17
+  CL@ 4253.7 h_loc 1.05 GTdist     14 jonly False qual@4211 leak 8 run 17
+  CL@ 4372.0 h_loc 1.57 GTdist    132 jonly False 
+  CL@ 4376.7 h_loc 1.57 GTdist    137 jonly True 
+  CL@ 4456.0 h_loc 1.57 GTdist    216 jonly False 
+  CL@ 4460.0 h_loc 1.57 GTdist    220 jonly True 
+  CL@ 4551.7 h_loc 2.02 GTdist    278 jonly True 
+  CL@ 4557.0 h_loc 1.57 GTdist    273 jonly False 
+  CL@ 4597.0 h_loc 1.36 GTdist    233 jonly True 
+  CL@ 4683.3 h_loc 1.57 GTdist    147 jonly True 
+  CL@ 4699.0 h_loc 1.57 GTdist    131 jonly False 
+  CL@ 4749.0 h_loc 1.57 GTdist     81 jonly False 
+  CL@ 4804.3 h_loc 1.57 GTdist     26 jonly True 
+  CL@ 5212.3 h_loc 0.70 GTdist    382 jonly False 
+  CL@ 5315.3 h_loc 0.97 GTdist    485 jonly True 
+  CL@ 5321.3 h_loc 0.94 GTdist    491 jonly False 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+  CL@ 1556.0 GTdist     18 member Q@1556 li_turn 1.00 nm 0 npre 3 npost 3 gap 325
+
+===== court1 GT [722, 1418, 2462, 3242, 3952, 4894, 5754]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@    0.0 h_loc 1.85 GTdist    722 jonly False 
+  CL@  100.0 h_loc 1.85 GTdist    622 jonly False 
+  CL@  176.0 h_loc 1.85 GTdist    546 jonly False 
+  CL@  219.0 h_loc 1.85 GTdist    503 jonly False 
+  CL@  232.3 h_loc 1.85 GTdist    490 jonly True 
+  CL@  326.3 h_loc 1.85 GTdist    396 jonly True 
+  CL@  353.0 h_loc 1.85 GTdist    369 jonly False 
+  CL@  485.7 h_loc 1.61 GTdist    236 jonly True 
+  CL@  539.0 h_loc 1.65 GTdist    183 jonly False 
+  CL@  594.3 h_loc 1.65 GTdist    128 jonly True 
+  CL@  608.0 h_loc 1.65 GTdist    114 jonly False 
+  CL@  664.0 h_loc 1.42 GTdist     58 jonly True qual@664 leak 8 run 16
+  CL@  677.0 h_loc 1.51 GTdist     45 jonly False qual@713 leak 8 run 16
+  CL@  704.7 h_loc 1.49 GTdist     17 jonly True qual@705 leak 8 run 16
+  CL@  886.3 h_loc 1.81 GTdist    164 jonly True 
+  CL@  896.0 h_loc 1.96 GTdist    174 jonly False 
+  CL@  957.3 h_loc 1.96 GTdist    235 jonly True 
+  CL@ 1062.0 h_loc 1.96 GTdist    340 jonly True 
+  CL@ 1114.7 h_loc 1.93 GTdist    303 jonly False 
+  CL@ 1145.3 h_loc 1.83 GTdist    273 jonly False 
+  CL@ 1183.7 h_loc 1.11 GTdist    234 jonly True 
+  CL@ 1198.0 h_loc 1.48 GTdist    220 jonly False 
+  CL@ 1269.0 h_loc 1.41 GTdist    149 jonly True 
+  CL@ 1350.0 h_loc 1.19 GTdist     68 jonly True 
+  CL@ 1365.0 h_loc 1.47 GTdist     53 jonly False 
+  CL@ 1574.0 h_loc 0.56 GTdist    156 jonly False 
+  CL@ 1653.7 h_loc 0.73 GTdist    236 jonly True 
+  CL@ 1657.3 h_loc 0.81 GTdist    239 jonly False 
+  CL@ 1738.0 h_loc 0.81 GTdist    320 jonly False 
+  CL@ 1900.0 h_loc 0.78 GTdist    482 jonly False 
+  CL@ 1935.0 h_loc 0.75 GTdist    517 jonly False 
+  CL@ 1982.7 h_loc 0.82 GTdist    479 jonly True 
+  CL@ 2018.0 h_loc 0.78 GTdist    444 jonly False 
+  CL@ 2046.0 h_loc 0.80 GTdist    416 jonly True 
+  CL@ 2058.0 h_loc 0.91 GTdist    404 jonly False 
+  CL@ 2156.0 h_loc 0.96 GTdist    306 jonly False 
+  CL@ 2185.0 h_loc 0.81 GTdist    277 jonly True 
+  CL@ 2230.0 h_loc 0.73 GTdist    232 jonly False 
+  CL@ 2253.0 h_loc 0.63 GTdist    209 jonly True 
+  CL@ 2321.0 h_loc 0.85 GTdist    141 jonly False 
+  CL@ 2340.7 h_loc 0.85 GTdist    121 jonly True 
+  CL@ 2474.3 h_loc 1.00 GTdist     12 jonly False qual@2460 leak 11 run 44
+  CL@ 2578.3 h_loc 1.00 GTdist    116 jonly True 
+  CL@ 2598.3 h_loc 1.39 GTdist    136 jonly False 
+  CL@ 2629.7 h_loc 1.41 GTdist    168 jonly False 
+  CL@ 2658.0 h_loc 1.41 GTdist    196 jonly True 
+  CL@ 2687.3 h_loc 1.40 GTdist    225 jonly False 
+  CL@ 2736.3 h_loc 1.40 GTdist    274 jonly False 
+  CL@ 2762.3 h_loc 1.40 GTdist    300 jonly True 
+  CL@ 2776.0 h_loc 1.39 GTdist    314 jonly False 
+  CL@ 2834.3 h_loc 1.38 GTdist    372 jonly True 
+  CL@ 2860.0 h_loc 1.37 GTdist    382 jonly False 
+  CL@ 2909.3 h_loc 1.38 GTdist    333 jonly True 
+  CL@ 2913.0 h_loc 1.37 GTdist    329 jonly False 
+  CL@ 2939.7 h_loc 1.36 GTdist    302 jonly True 
+  CL@ 2952.0 h_loc 1.39 GTdist    290 jonly False 
+  CL@ 3003.7 h_loc 1.38 GTdist    238 jonly True 
+  CL@ 3045.7 h_loc 1.38 GTdist    196 jonly True 
+  CL@ 3121.0 h_loc 1.38 GTdist    121 jonly True 
+  CL@ 3124.7 h_loc 1.38 GTdist    117 jonly False 
+  CL@ 3184.0 h_loc 0.97 GTdist     58 jonly False 
+  CL@ 3244.0 h_loc 1.40 GTdist      2 jonly True qual@3244 leak 62 run 2
+  CL@ 3258.0 h_loc 0.95 GTdist     16 jonly False qual@3258 leak 62 run 2
+  CL@ 3379.7 h_loc 1.83 GTdist    138 jonly False 
+  CL@ 3420.3 h_loc 0.84 GTdist    178 jonly False 
+  CL@ 3446.7 h_loc 0.96 GTdist    205 jonly True 
+  CL@ 3458.0 h_loc 0.96 GTdist    216 jonly False 
+  CL@ 3553.0 h_loc 0.73 GTdist    311 jonly True qual@3553 leak 18 run 20
+  CL@ 3581.7 h_loc 0.73 GTdist    340 jonly False qual@3563 leak 18 run 20
+  CL@ 3645.0 h_loc 0.56 GTdist    307 jonly False 
+  CL@ 3717.0 h_loc 1.26 GTdist    235 jonly False 
+  CL@ 3758.0 h_loc 1.34 GTdist    194 jonly False 
+  CL@ 3814.7 h_loc 1.34 GTdist    137 jonly True 
+  CL@ 3817.0 h_loc 1.34 GTdist    135 jonly False 
+  CL@ 3854.7 h_loc 1.34 GTdist     97 jonly True 
+  CL@ 3869.0 h_loc 1.34 GTdist     83 jonly False 
+  CL@ 3902.0 h_loc 1.20 GTdist     50 jonly True 
+  CL@ 3909.3 h_loc 1.20 GTdist     43 jonly False 
+  CL@ 3945.3 h_loc 0.48 GTdist      7 jonly False qual@3945 leak 21 run 8
+  CL@ 3959.0 h_loc 1.34 GTdist      7 jonly True qual@3959 leak 21 run 5
+  CL@ 4180.7 h_loc 1.87 GTdist    229 jonly True 
+  CL@ 4195.0 h_loc 1.73 GTdist    243 jonly False 
+  CL@ 4247.7 h_loc 1.75 GTdist    296 jonly False 
+  CL@ 4325.7 h_loc 1.69 GTdist    374 jonly True 
+  CL@ 4376.0 h_loc 1.57 GTdist    424 jonly False 
+  CL@ 4424.7 h_loc 1.62 GTdist    469 jonly True 
+  CL@ 4603.0 h_loc 1.04 GTdist    291 jonly False 
+  CL@ 4654.3 h_loc 1.31 GTdist    240 jonly True 
+  CL@ 4689.0 h_loc 1.42 GTdist    205 jonly False 
+  CL@ 4691.7 h_loc 1.42 GTdist    202 jonly True 
+  CL@ 4850.3 h_loc 0.75 GTdist     44 jonly True qual@4850 leak 11 run 57
+  CL@ 5089.0 h_loc 1.95 GTdist    195 jonly False 
+  CL@ 5139.0 h_loc 1.99 GTdist    245 jonly True 
+  CL@ 5168.0 h_loc 2.00 GTdist    274 jonly False 
+  CL@ 5203.7 h_loc 1.72 GTdist    310 jonly False 
+  CL@ 5228.7 h_loc 1.60 GTdist    335 jonly True 
+  CL@ 5251.7 h_loc 1.05 GTdist    358 jonly False 
+  CL@ 5273.0 h_loc 0.96 GTdist    379 jonly True 
+  CL@ 5308.3 h_loc 0.82 GTdist    414 jonly False 
+  CL@ 5413.7 h_loc 1.43 GTdist    340 jonly False 
+  CL@ 5447.3 h_loc 1.86 GTdist    307 jonly False 
+  CL@ 5487.0 h_loc 1.80 GTdist    267 jonly False 
+  CL@ 5504.7 h_loc 1.91 GTdist    249 jonly True 
+  CL@ 5605.3 h_loc 1.71 GTdist    149 jonly True 
+  CL@ 5753.7 h_loc 1.92 GTdist      0 jonly False 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+
+===== court3 GT [690, 1468, 2262, 2828, 3757, 4454]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@    0.0 h_loc 1.78 GTdist    690 jonly False 
+  CL@   33.0 h_loc 1.78 GTdist    657 jonly True 
+  CL@  198.7 h_loc 1.62 GTdist    491 jonly False 
+  CL@  258.0 h_loc 1.62 GTdist    432 jonly False 
+  CL@  259.7 h_loc 1.62 GTdist    430 jonly True 
+  CL@  319.7 h_loc 1.62 GTdist    370 jonly True 
+  CL@  400.3 h_loc 1.62 GTdist    290 jonly True 
+  CL@  412.0 h_loc 1.62 GTdist    278 jonly False 
+  CL@  493.3 h_loc 1.62 GTdist    197 jonly False 
+  CL@  544.3 h_loc 1.62 GTdist    146 jonly True 
+  CL@  562.0 h_loc 1.62 GTdist    128 jonly False 
+  CL@  580.0 h_loc 1.62 GTdist    110 jonly True 
+  CL@  640.3 h_loc 1.62 GTdist     50 jonly True 
+  CL@  642.0 h_loc 1.62 GTdist     48 jonly False 
+  CL@  691.3 h_loc 0.96 GTdist      1 jonly True qual@673 leak 12 run 18
+  CL@  706.0 h_loc 0.96 GTdist     16 jonly False qual@680 leak 12 run 18
+  CL@  752.3 h_loc 0.96 GTdist     62 jonly False 
+  CL@  796.0 h_loc 0.77 GTdist    106 jonly False 
+  CL@  798.7 h_loc 0.77 GTdist    109 jonly True 
+  CL@  834.7 h_loc 0.96 GTdist    145 jonly True 
+  CL@  839.0 h_loc 1.00 GTdist    149 jonly False 
+  CL@  867.0 h_loc 0.77 GTdist    177 jonly True 
+  CL@  937.0 h_loc 1.62 GTdist    247 jonly False 
+  CL@  985.0 h_loc 1.62 GTdist    295 jonly True 
+  CL@ 1035.3 h_loc 1.62 GTdist    345 jonly True 
+  CL@ 1087.7 h_loc 1.62 GTdist    380 jonly True 
+  CL@ 1105.7 h_loc 1.62 GTdist    362 jonly False 
+  CL@ 1148.7 h_loc 1.62 GTdist    319 jonly True 
+  CL@ 1151.0 h_loc 1.62 GTdist    317 jonly False 
+  CL@ 1182.0 h_loc 0.96 GTdist    286 jonly True 
+  CL@ 1196.0 h_loc 0.77 GTdist    272 jonly False 
+  CL@ 1250.0 h_loc 1.27 GTdist    218 jonly True 
+  CL@ 1273.0 h_loc 1.62 GTdist    195 jonly False 
+  CL@ 1462.7 h_loc 1.10 GTdist      5 jonly True 
+  CL@ 1477.0 h_loc 1.10 GTdist      9 jonly False qual@1452 leak 10 run 20
+  CL@ 1666.0 h_loc 2.13 GTdist    198 jonly False 
+  CL@ 1751.0 h_loc 2.13 GTdist    283 jonly True 
+  CL@ 1913.3 h_loc 2.05 GTdist    349 jonly True 
+  CL@ 1988.0 h_loc 2.07 GTdist    274 jonly False 
+  CL@ 2014.3 h_loc 1.99 GTdist    248 jonly True 
+  CL@ 2074.0 h_loc 2.13 GTdist    188 jonly True 
+  CL@ 2138.0 h_loc 2.13 GTdist    124 jonly False 
+  CL@ 2178.0 h_loc 1.97 GTdist     84 jonly False qual@2204 leak 57 run 3
+  CL@ 2255.0 h_loc 2.13 GTdist      7 jonly True qual@2229 leak 31 run 3
+  CL@ 2261.7 h_loc 1.76 GTdist      0 jonly False qual@2262 leak 9 run 10
+  CL@ 2389.0 h_loc 2.09 GTdist    127 jonly False 
+  CL@ 2460.0 h_loc 2.05 GTdist    198 jonly True 
+  CL@ 2624.0 h_loc 1.58 GTdist    204 jonly False 
+  CL@ 2674.7 h_loc 1.62 GTdist    153 jonly True 
+  CL@ 2688.0 h_loc 1.62 GTdist    140 jonly False 
+  CL@ 2736.0 h_loc 1.41 GTdist     92 jonly False 
+  CL@ 2749.0 h_loc 1.76 GTdist     79 jonly True 
+  CL@ 2773.0 h_loc 0.86 GTdist     55 jonly False 
+  CL@ 3110.0 h_loc 1.16 GTdist    282 jonly False 
+  CL@ 3123.3 h_loc 1.16 GTdist    295 jonly True 
+  CL@ 3233.3 h_loc 1.16 GTdist    405 jonly False 
+  CL@ 3256.7 h_loc 1.16 GTdist    429 jonly True 
+  CL@ 3267.0 h_loc 1.16 GTdist    439 jonly False 
+  CL@ 3302.3 h_loc 1.16 GTdist    455 jonly True 
+  CL@ 3347.0 h_loc 1.16 GTdist    410 jonly True 
+  CL@ 3359.3 h_loc 1.16 GTdist    398 jonly False 
+  CL@ 3392.7 h_loc 1.16 GTdist    364 jonly False 
+  CL@ 3481.0 h_loc 1.16 GTdist    276 jonly False 
+  CL@ 3525.7 h_loc 1.16 GTdist    231 jonly True 
+  CL@ 3531.3 h_loc 1.16 GTdist    226 jonly False 
+  CL@ 3592.7 h_loc 1.16 GTdist    164 jonly True 
+  CL@ 3626.0 h_loc 1.16 GTdist    131 jonly True 
+  CL@ 3660.0 h_loc 1.16 GTdist     97 jonly False 
+  CL@ 3703.0 h_loc 1.16 GTdist     54 jonly True 
+  CL@ 3763.7 h_loc 1.16 GTdist      7 jonly False qual@3735 leak 10 run 2
+  CL@ 3898.7 h_loc 0.58 GTdist    142 jonly True 
+  CL@ 3974.0 h_loc 0.77 GTdist    217 jonly True 
+  CL@ 4014.3 h_loc 0.60 GTdist    257 jonly False 
+  CL@ 4034.0 h_loc 0.70 GTdist    277 jonly True 
+  CL@ 4074.7 h_loc 0.60 GTdist    318 jonly True 
+  CL@ 4101.7 h_loc 0.72 GTdist    345 jonly False 
+  CL@ 4121.0 h_loc 0.60 GTdist    333 jonly True 
+  CL@ 4225.3 h_loc 0.61 GTdist    229 jonly True 
+  CL@ 4472.3 h_loc 0.70 GTdist     18 jonly False 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+
+===== court2sf GT [768, 1396, 2096, 3495, 4721, 5944]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@  201.3 h_loc 0.96 GTdist    567 jonly False 
+  CL@  306.3 h_loc 1.19 GTdist    462 jonly False 
+  CL@  399.7 h_loc 1.33 GTdist    368 jonly False 
+  CL@  957.7 h_loc 1.82 GTdist    190 jonly False 
+  CL@ 1036.0 h_loc 1.32 GTdist    268 jonly False 
+  CL@ 1131.3 h_loc 0.73 GTdist    265 jonly False 
+  CL@ 1200.7 h_loc 0.60 GTdist    195 jonly False 
+  CL@ 1298.0 h_loc 0.69 GTdist     98 jonly False 
+  CL@ 1810.7 h_loc 0.58 GTdist    285 jonly False 
+  CL@ 1897.7 h_loc 0.57 GTdist    198 jonly False 
+  CL@ 2114.3 h_loc 0.43 GTdist     18 jonly False 
+  CL@ 2466.7 h_loc 0.42 GTdist    371 jonly False 
+  CL@ 2511.0 h_loc 0.42 GTdist    415 jonly True 
+  CL@ 2590.0 h_loc 0.41 GTdist    494 jonly False 
+  CL@ 2657.0 h_loc 0.56 GTdist    561 jonly True 
+  CL@ 2915.0 h_loc 0.41 GTdist    580 jonly False 
+  CL@ 2969.7 h_loc 0.41 GTdist    525 jonly False 
+  CL@ 3155.3 h_loc 0.54 GTdist    340 jonly False 
+  CL@ 3156.7 h_loc 0.54 GTdist    338 jonly True 
+  CL@ 3191.0 h_loc 0.86 GTdist    304 jonly False 
+  CL@ 3277.0 h_loc 1.69 GTdist    218 jonly False 
+  CL@ 3322.0 h_loc 1.93 GTdist    173 jonly True 
+  CL@ 3325.0 h_loc 1.91 GTdist    170 jonly False 
+  CL@ 3485.0 h_loc 0.74 GTdist     10 jonly False qual@3485 leak 12 run 3
+  CL@ 3543.3 h_loc 0.71 GTdist     48 jonly False qual@3543 leak 12 run 3
+  CL@ 3673.7 h_loc 0.71 GTdist    179 jonly False 
+  CL@ 3706.0 h_loc 0.84 GTdist    211 jonly False 
+  CL@ 3860.7 h_loc 1.29 GTdist    366 jonly False 
+  CL@ 3904.3 h_loc 1.87 GTdist    409 jonly False 
+  CL@ 3958.0 h_loc 1.84 GTdist    463 jonly False 
+  CL@ 4024.7 h_loc 1.85 GTdist    530 jonly False 
+  CL@ 4090.0 h_loc 1.38 GTdist    595 jonly True 
+  CL@ 4119.0 h_loc 1.08 GTdist    602 jonly False 
+  CL@ 4224.7 h_loc 1.10 GTdist    496 jonly True 
+  CL@ 4236.0 h_loc 1.10 GTdist    485 jonly False 
+  CL@ 4354.0 h_loc 1.25 GTdist    367 jonly False 
+  CL@ 4450.0 h_loc 1.85 GTdist    271 jonly False 
+  CL@ 4465.7 h_loc 1.80 GTdist    255 jonly True 
+  CL@ 4485.0 h_loc 1.86 GTdist    236 jonly False 
+  CL@ 4561.0 h_loc 1.83 GTdist    160 jonly True 
+  CL@ 4586.0 h_loc 1.93 GTdist    135 jonly False 
+  CL@ 4606.0 h_loc 1.91 GTdist    115 jonly True 
+  CL@ 4641.0 h_loc 0.49 GTdist     80 jonly False 
+  CL@ 4690.0 h_loc 1.08 GTdist     31 jonly False qual@4679 leak 48 run 2
+  CL@ 4738.7 h_loc 0.82 GTdist     18 jonly False 
+  CL@ 4962.7 h_loc 1.88 GTdist    242 jonly True 
+  CL@ 4973.0 h_loc 1.93 GTdist    252 jonly False 
+  CL@ 5001.7 h_loc 1.88 GTdist    281 jonly True 
+  CL@ 5013.0 h_loc 1.89 GTdist    292 jonly False 
+  CL@ 5077.0 h_loc 1.91 GTdist    356 jonly False 
+  CL@ 5182.0 h_loc 1.09 GTdist    461 jonly False 
+  CL@ 5223.0 h_loc 1.17 GTdist    502 jonly False 
+  CL@ 5305.7 h_loc 1.02 GTdist    585 jonly True qual@5306 leak 24 run 4
+  CL@ 5343.0 h_loc 1.38 GTdist    601 jonly False qual@5352 leak 13 run 6
+  CL@ 5513.7 h_loc 1.01 GTdist    430 jonly False 
+  CL@ 5711.7 h_loc 1.32 GTdist    232 jonly False 
+  CL@ 5744.7 h_loc 1.18 GTdist    199 jonly False 
+  CL@ 5805.0 h_loc 1.18 GTdist    139 jonly False 
+  CL@ 5871.0 h_loc 0.59 GTdist     73 jonly False 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+  CL@ 1477.7 GTdist     82 member Q@1461 li_turn 0.91 nm 1 npre 5 npost 1 gap 622
+
+===== court4 GT [593, 1243, 2524, 3381]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@   46.7 h_loc 1.58 GTdist    546 jonly True 
+  CL@   84.7 h_loc 1.40 GTdist    508 jonly False 
+  CL@  248.3 h_loc 2.01 GTdist    345 jonly True 
+  CL@  276.0 h_loc 2.05 GTdist    317 jonly False 
+  CL@  313.0 h_loc 2.05 GTdist    280 jonly False 
+  CL@  380.7 h_loc 2.05 GTdist    212 jonly True 
+  CL@  386.0 h_loc 2.05 GTdist    207 jonly False 
+  CL@  419.0 h_loc 2.05 GTdist    174 jonly True 
+  CL@  422.7 h_loc 2.04 GTdist    170 jonly False 
+  CL@  450.3 h_loc 2.04 GTdist    143 jonly True 
+  CL@  467.0 h_loc 2.05 GTdist    126 jonly False 
+  CL@  693.7 h_loc 1.30 GTdist    101 jonly False 
+  CL@  735.0 h_loc 1.29 GTdist    142 jonly False 
+  CL@  842.0 h_loc 1.33 GTdist    249 jonly False 
+  CL@ 1017.7 h_loc 1.28 GTdist    225 jonly True 
+  CL@ 1030.0 h_loc 1.25 GTdist    213 jonly False 
+  CL@ 1051.7 h_loc 1.20 GTdist    191 jonly True 
+  CL@ 1084.0 h_loc 1.25 GTdist    159 jonly False 
+  CL@ 1163.7 h_loc 1.14 GTdist     79 jonly False 
+  CL@ 1170.7 h_loc 1.19 GTdist     72 jonly True 
+  CL@ 1427.7 h_loc 2.09 GTdist    185 jonly False 
+  CL@ 1473.7 h_loc 2.03 GTdist    231 jonly False 
+  CL@ 1511.0 h_loc 2.03 GTdist    268 jonly False 
+  CL@ 1560.7 h_loc 1.92 GTdist    318 jonly True 
+  CL@ 1567.0 h_loc 1.92 GTdist    324 jonly False 
+  CL@ 1609.0 h_loc 1.98 GTdist    366 jonly False 
+  CL@ 1674.3 h_loc 2.04 GTdist    431 jonly False 
+  CL@ 1715.7 h_loc 2.09 GTdist    473 jonly False 
+  CL@ 1747.7 h_loc 1.77 GTdist    505 jonly True 
+  CL@ 1793.3 h_loc 2.09 GTdist    550 jonly False 
+  CL@ 1838.3 h_loc 2.03 GTdist    595 jonly False 
+  CL@ 1868.0 h_loc 2.03 GTdist    625 jonly True 
+  CL@ 1910.0 h_loc 1.98 GTdist    614 jonly False 
+  CL@ 1958.0 h_loc 2.09 GTdist    566 jonly False 
+  CL@ 2041.0 h_loc 2.09 GTdist    483 jonly False 
+  CL@ 2083.7 h_loc 2.09 GTdist    440 jonly True 
+  CL@ 2207.7 h_loc 2.09 GTdist    316 jonly False 
+  CL@ 2248.0 h_loc 2.10 GTdist    276 jonly True 
+  CL@ 2291.0 h_loc 1.82 GTdist    233 jonly False 
+  CL@ 2329.0 h_loc 1.69 GTdist    195 jonly False 
+  CL@ 2355.7 h_loc 2.01 GTdist    168 jonly True 
+  CL@ 2362.0 h_loc 1.98 GTdist    162 jonly False 
+  CL@ 2411.0 h_loc 1.50 GTdist    113 jonly False 
+  CL@ 2436.7 h_loc 1.89 GTdist     87 jonly True 
+  CL@ 2535.7 h_loc 1.42 GTdist     12 jonly False qual@2519 leak 13 run 25
+  CL@ 2651.0 h_loc 1.95 GTdist    127 jonly False 
+  CL@ 2820.0 h_loc 1.95 GTdist    296 jonly False 
+  CL@ 2943.3 h_loc 1.95 GTdist    419 jonly False 
+  CL@ 3078.7 h_loc 1.89 GTdist    302 jonly True 
+  CL@ 3083.7 h_loc 1.89 GTdist    297 jonly False 
+  CL@ 3240.0 h_loc 1.87 GTdist    141 jonly False qual@3314 leak 32 run 5
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+
+===== court4d2 GT [881, 1658, 2300, 3326, 4343, 5246]
+-- h_loc >= 0.40 のクラスタ (昇格候補) --
+  CL@  216.7 h_loc 0.94 GTdist    664 jonly False 
+  CL@  281.3 h_loc 1.40 GTdist    600 jonly False 
+  CL@  377.3 h_loc 1.92 GTdist    504 jonly False 
+  CL@  416.3 h_loc 1.90 GTdist    465 jonly True 
+  CL@  439.3 h_loc 1.90 GTdist    442 jonly False 
+  CL@  482.0 h_loc 1.79 GTdist    399 jonly False 
+  CL@  657.0 h_loc 1.67 GTdist    224 jonly False 
+  CL@  699.0 h_loc 1.79 GTdist    182 jonly False 
+  CL@  713.0 h_loc 1.78 GTdist    168 jonly True 
+  CL@  737.7 h_loc 1.97 GTdist    143 jonly False 
+  CL@  762.0 h_loc 2.02 GTdist    119 jonly True 
+  CL@  777.0 h_loc 1.97 GTdist    104 jonly False 
+  CL@  809.3 h_loc 1.74 GTdist     72 jonly False 
+  CL@  859.3 h_loc 1.69 GTdist     22 jonly True qual@847 leak 28 run 4
+  CL@  893.0 h_loc 1.08 GTdist     12 jonly False qual@884 leak 13 run 36
+  CL@  962.3 h_loc 1.32 GTdist     81 jonly False 
+  CL@ 1069.3 h_loc 1.88 GTdist    188 jonly True 
+  CL@ 1126.7 h_loc 1.90 GTdist    246 jonly False 
+  CL@ 1198.7 h_loc 1.89 GTdist    318 jonly True 
+  CL@ 1224.3 h_loc 1.63 GTdist    343 jonly False 
+  CL@ 1275.7 h_loc 2.04 GTdist    382 jonly False 
+  CL@ 1312.0 h_loc 2.06 GTdist    346 jonly False 
+  CL@ 1359.0 h_loc 2.06 GTdist    299 jonly False 
+  CL@ 1394.7 h_loc 2.02 GTdist    263 jonly True 
+  CL@ 1514.3 h_loc 2.12 GTdist    144 jonly True 
+  CL@ 1515.0 h_loc 2.10 GTdist    143 jonly False 
+  CL@ 1584.7 h_loc 1.24 GTdist     73 jonly False qual@1581 leak 28 run 41
+  CL@ 1669.0 h_loc 1.15 GTdist     11 jonly False qual@1617 leak 28 run 41
+  CL@ 1766.7 h_loc 1.64 GTdist    109 jonly True 
+  CL@ 1775.0 h_loc 1.77 GTdist    117 jonly False 
+  CL@ 1851.0 h_loc 1.79 GTdist    193 jonly False 
+  CL@ 1865.0 h_loc 1.79 GTdist    207 jonly True 
+  CL@ 1890.0 h_loc 1.79 GTdist    232 jonly False 
+  CL@ 1947.0 h_loc 1.14 GTdist    289 jonly False qual@2000 leak 15 run 26
+  CL@ 1950.7 h_loc 1.79 GTdist    293 jonly True 
+  CL@ 2083.3 h_loc 2.02 GTdist    217 jonly False 
+  CL@ 2118.7 h_loc 1.78 GTdist    181 jonly False 
+  CL@ 2159.7 h_loc 1.83 GTdist    140 jonly True 
+  CL@ 2171.0 h_loc 1.84 GTdist    129 jonly False 
+  CL@ 2206.7 h_loc 1.83 GTdist     93 jonly True 
+  CL@ 2221.0 h_loc 1.70 GTdist     79 jonly False 
+  CL@ 2786.0 h_loc 1.41 GTdist    486 jonly False 
+  CL@ 2794.0 h_loc 0.74 GTdist    494 jonly True 
+  CL@ 2851.7 h_loc 1.42 GTdist    474 jonly False 
+  CL@ 2926.0 h_loc 1.10 GTdist    400 jonly False 
+  CL@ 2947.3 h_loc 1.42 GTdist    379 jonly True 
+  CL@ 2959.0 h_loc 1.36 GTdist    367 jonly False 
+  CL@ 3014.0 h_loc 1.23 GTdist    312 jonly False 
+  CL@ 3021.7 h_loc 1.23 GTdist    304 jonly True 
+  CL@ 3087.7 h_loc 1.28 GTdist    238 jonly True 
+  CL@ 3132.0 h_loc 0.87 GTdist    194 jonly True 
+  CL@ 3142.3 h_loc 0.99 GTdist    184 jonly False 
+  CL@ 3183.3 h_loc 0.93 GTdist    143 jonly True 
+  CL@ 3201.0 h_loc 0.98 GTdist    125 jonly False 
+  CL@ 3242.0 h_loc 0.71 GTdist     84 jonly False 
+  CL@ 3474.0 h_loc 1.21 GTdist    148 jonly True 
+  CL@ 3550.3 h_loc 1.75 GTdist    224 jonly True 
+  CL@ 3582.0 h_loc 1.55 GTdist    256 jonly True 
+  CL@ 3592.3 h_loc 1.74 GTdist    266 jonly False 
+  CL@ 3627.3 h_loc 1.54 GTdist    301 jonly False 
+  CL@ 3666.0 h_loc 1.63 GTdist    340 jonly False 
+  CL@ 3706.0 h_loc 1.61 GTdist    380 jonly False 
+  CL@ 3745.0 h_loc 1.58 GTdist    419 jonly False 
+  CL@ 3759.3 h_loc 1.63 GTdist    433 jonly True 
+  CL@ 3895.0 h_loc 1.30 GTdist    448 jonly False 
+  CL@ 3932.0 h_loc 1.68 GTdist    411 jonly True 
+  CL@ 3980.7 h_loc 1.38 GTdist    362 jonly True 
+  CL@ 3995.0 h_loc 1.38 GTdist    348 jonly False 
+  CL@ 4073.0 h_loc 1.79 GTdist    270 jonly False 
+  CL@ 4122.3 h_loc 1.69 GTdist    221 jonly True 
+  CL@ 4130.0 h_loc 1.69 GTdist    213 jonly False 
+  CL@ 4171.0 h_loc 1.59 GTdist    172 jonly True 
+  CL@ 4213.3 h_loc 1.39 GTdist    130 jonly True 
+  CL@ 4219.0 h_loc 1.48 GTdist    124 jonly False 
+  CL@ 4299.3 h_loc 0.84 GTdist     44 jonly False qual@4299 leak 9 run 21
+  CL@ 4309.0 h_loc 0.84 GTdist     34 jonly True qual@4309 leak 9 run 21
+  CL@ 4350.3 h_loc 0.67 GTdist      7 jonly False qual@4350 leak 9 run 21
+  CL@ 4451.3 h_loc 0.94 GTdist    108 jonly False 
+  CL@ 4510.0 h_loc 1.07 GTdist    167 jonly True 
+  CL@ 4517.7 h_loc 1.12 GTdist    175 jonly False 
+  CL@ 4575.0 h_loc 1.17 GTdist    232 jonly False 
+  CL@ 4658.0 h_loc 1.40 GTdist    315 jonly False 
+  CL@ 4689.0 h_loc 1.33 GTdist    346 jonly True 
+  CL@ 4756.0 h_loc 0.81 GTdist    413 jonly False qual@4728 leak 11 run 19
+  CL@ 4889.0 h_loc 1.35 GTdist    357 jonly False 
+  CL@ 4980.0 h_loc 1.37 GTdist    266 jonly True 
+  CL@ 4983.7 h_loc 1.37 GTdist    262 jonly False 
+  CL@ 5051.3 h_loc 0.49 GTdist    195 jonly True 
+  CL@ 5085.3 h_loc 1.43 GTdist    161 jonly True 
+  CL@ 5096.3 h_loc 1.44 GTdist    150 jonly False 
+  CL@ 5126.0 h_loc 0.52 GTdist    120 jonly True 
+  CL@ 5132.0 h_loc 0.52 GTdist    114 jonly False 
+  CL@ 5188.3 h_loc 1.23 GTdist     58 jonly False 
+  CL@ 5198.7 h_loc 0.95 GTdist     47 jonly True 
+-- xmatch 候補 (li_turn>=0.9, nm<=1, npre>=3, npost>=1, seg 変化, mg gap>=120) --
+  CL@ 2315.0 GTdist     15 member Q@2313 li_turn 1.00 nm 0 npre 5 npost 1 gap 247

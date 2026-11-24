@@ -1,0 +1,579 @@
+[
+ {
+  "tag": "best_x",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "26",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_pcNone",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "None",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_pc24",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "24",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_pc28",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "28",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_pc30",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "30",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_pc34",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "34",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_lm0.3",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "26",
+   "loc_mid": "0.3",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_lm0.6",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "False",
+   "promo_cnt_min": "26",
+   "loc_mid": "0.6",
+   "x_on": "True"
+  },
+  "tp": 40,
+  "fp": 5,
+  "prec": 0.8888888888888888,
+  "rec": 0.9090909090909091,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    6,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_nb30",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "True",
+   "promo_cnt_min": "26",
+   "nb_min": "30.0",
+   "x_on": "True"
+  },
+  "tp": 38,
+  "fp": 5,
+  "prec": 0.8837209302325582,
+  "rec": 0.8636363636363636,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    4,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_nb45",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "True",
+   "promo_cnt_min": "26",
+   "nb_min": "45.0",
+   "x_on": "True"
+  },
+  "tp": 38,
+  "fp": 5,
+  "prec": 0.8837209302325582,
+  "rec": 0.8636363636363636,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    4,
+    0
+   ]
+  }
+ },
+ {
+  "tag": "best_nb60",
+  "over": {
+   "loc_gate": "True",
+   "loc_cap": "1",
+   "nb_on": "True",
+   "promo_cnt_min": "26",
+   "nb_min": "60.0",
+   "x_on": "True"
+  },
+  "tp": 38,
+  "fp": 5,
+  "prec": 0.8837209302325582,
+  "rec": 0.8636363636363636,
+  "per": {
+   "pool2": [
+    2,
+    0
+   ],
+   "hillerod": [
+    4,
+    0
+   ],
+   "gltc": [
+    3,
+    1
+   ],
+   "irish": [
+    6,
+    0
+   ],
+   "court1": [
+    5,
+    1
+   ],
+   "court3": [
+    6,
+    0
+   ],
+   "court2sf": [
+    4,
+    3
+   ],
+   "court4": [
+    4,
+    0
+   ],
+   "court4d2": [
+    4,
+    0
+   ]
+  }
+ }
+]

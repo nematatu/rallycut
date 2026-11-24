@@ -1,0 +1,31 @@
+CL pred 2118.7 rep Q j_only False mgap_len 42 turn 0.2142857142857143 swapCmax 0.09090909090909091 li_qual - li_qual_ns - li_mturn 0.4117647058823529 li_swapCmax 0.0
+   Q@ 2118.7 gap_len     42 gap_end  2160.7 turn 0.2142857142857143 swapC 0.09090909090909091 nm 5 li[swapC 0.0 n5 turn 0.4117647058823529 sig 0.0 marg 1.7844279996999282 seg 3->3 npre 6 npost 5]
+CL pred 2159.7 rep J j_only True mgap_len 54 turn 0.09523809523809523 swapCmax 0.0 li_qual - li_qual_ns - li_mturn 0.4444444444444444 li_swapCmax 0.0
+   J@ 2159.7 gap_len     54 gap_end  2214.0 turn 0.09523809523809523 swapC 0.0 nm 8 li[swapC 0.0 n5 turn 0.4444444444444444 sig 0.0 marg 1.8318831981491122 seg 3->3 npre 6 npost 5]
+CL pred 2171.0 rep R j_only False mgap_len 44 turn 0.1428571428571429 swapCmax 0.08333333333333333 li_qual - li_qual_ns - li_mturn 0.4117647058823529 li_swapCmax 0.0
+   Q@ 2169.7 gap_len     44 gap_end  2214.0 turn 0.1428571428571429 swapC 0.08333333333333333 nm 5 li[swapC 0.0 n5 turn 0.4117647058823529 sig 0.0 marg 1.8402624486155486 seg 3->3 npre 6 npost 5]
+   R@ 2171.0 gap_len     43 gap_end  2214.0 turn 0.1428571428571429 swapC 0.08333333333333333 nm 5 li[swapC 0.0 n5 turn 0.4117647058823529 sig 0.0 marg 1.8402624486155486 seg 3->3 npre 6 npost 5]
+CL pred 2206.7 rep J j_only True mgap_len 7 turn 0.18181818181818177 swapCmax 0.0 li_qual - li_qual_ns - li_mturn 0.25 li_swapCmax 0.0
+   J@ 2206.7 gap_len      7 gap_end  2214.0 turn 0.18181818181818177 swapC 0.0 nm 8 li[swapC 0.0 n6 turn 0.25 sig 0.0 marg 1.826053076291801 seg 3->3 npre 6 npost 6]
+CL pred 2221.0 rep R j_only False mgap_len 84 turn 0.0714285714285714 swapCmax 0.3076923076923077 li_qual - li_qual_ns - li_mturn 0.7142857142857143 li_swapCmax 0.3333333333333333
+   Q@ 2220.3 gap_len     84 gap_end  2304.7 turn 0.0714285714285714 swapC 0.3076923076923077 nm 5 li[swapC 0.2857142857142857 n4 turn 0.5 sig 0.0 marg 1.4954041138067387 seg 3->3 npre 6 npost 4]
+   R@ 2221.0 gap_len     84 gap_end  2304.7 turn 0.0714285714285714 swapC 0.3076923076923077 nm 5 li[swapC 0.2857142857142857 n4 turn 0.5 sig 0.0 marg 1.4954041138067387 seg 3->3 npre 6 npost 4]
+   Q@ 2240.0 gap_len     65 gap_end  2304.7 turn 0.0714285714285714 swapC 0.3076923076923077 nm 5 li[swapC 0.3333333333333333 n3 turn 0.5714285714285714 sig 0.0 marg 1.5754009830614097 seg 3->3 npre 5 npost 4]
+   Q@ 2246.3 gap_len     58 gap_end  2304.7 turn 0.0 swapC 0.3076923076923077 nm 5 li[swapC 0.2 n3 turn 0.6428571428571428 sig 0.0 marg 1.7048232216764 seg 3->3 npre 5 npost 4]
+   R@ 2250.0 gap_len     55 gap_end  2304.7 turn 0.0 swapC 0.3076923076923077 nm 5 li[swapC 0.2 n3 turn 0.6428571428571428 sig 0.0 marg 1.7048232216764 seg 3->3 npre 5 npost 4]
+   Q@ 2253.0 gap_len     52 gap_end  2304.7 turn 0.0 swapC 0.23076923076923078 nm 5 li[swapC 0.2 n3 turn 0.6666666666666667 sig 0.0 marg 1.6389185249444687 seg 3->3 npre 5 npost 4]
+   Q@ 2281.0 gap_len     24 gap_end  2304.7 turn 0.0714285714285714 swapC 0.23076923076923078 nm 5 li[swapC 0.25 n3 turn 0.7142857142857143 sig None marg 0.0 seg 3->3 npre 6 npost 3]
+CL pred 2277.0 rep J j_only True mgap_len 41 turn 0.2727272727272727 swapCmax 0.375 li_qual - li_qual_ns - li_mturn 0.7142857142857143 li_swapCmax 0.25
+   J@ 2263.7 gap_len     41 gap_end  2304.7 turn 0.2727272727272727 swapC 0.375 nm 8 li[swapC 0.25 n3 turn 0.6923076923076923 sig None marg 0.0 seg 3->3 npre 5 npost 3]
+   J@ 2277.0 gap_len     28 gap_end  2304.7 turn 0.2727272727272727 swapC 0.375 nm 8 li[swapC 0.25 n3 turn 0.7142857142857143 sig None marg 0.0 seg 3->3 npre 5 npost 3]
+CL pred 2315.0 rep R j_only False mgap_len 247 turn 0.5294117647058824 swapCmax 0.375 li_qual - li_qual_ns - li_mturn None li_swapCmax None
+   Q@ 2313.3 gap_len    247 gap_end  2560.0 turn 0.5294117647058824 swapC 0.375 nm 4 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 5 npost 1]
+   R@ 2315.0 gap_len    245 gap_end  2560.0 turn 0.5294117647058824 swapC 0.375 nm 4 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 5 npost 1]
+   Q@ 2339.0 gap_len    221 gap_end  2560.0 turn 0.5882352941176471 swapC 0.0 nm 4 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 5 npost 1]
+   Q@ 2346.7 gap_len    213 gap_end  2560.0 turn 0.5882352941176471 swapC 0.2857142857142857 nm 4 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 5 npost 1]
+CL pred 2336.7 rep J j_only True mgap_len 223 turn 0.5416666666666667 swapCmax 0.18181818181818182 li_qual - li_qual_ns - li_mturn None li_swapCmax None
+   J@ 2336.7 gap_len    223 gap_end  2560.0 turn 0.5416666666666667 swapC 0.18181818181818182 nm 6 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 5 npost 1]
+CL pred 2378.7 rep J j_only True mgap_len 181 turn 0.44999999999999996 swapCmax 0.5454545454545454 li_qual - li_qual_ns - li_mturn None li_swapCmax None
+   J@ 2378.7 gap_len    181 gap_end  2560.0 turn 0.44999999999999996 swapC 0.5454545454545454 nm 6 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 3 npost 1]
+CL pred 2382.0 rep Q j_only False mgap_len 178 turn 0.5333333333333333 swapCmax 0.2857142857142857 li_qual - li_qual_ns - li_mturn None li_swapCmax None
+   Q@ 2382.0 gap_len    178 gap_end  2560.0 turn 0.5333333333333333 swapC 0.2857142857142857 nm 4 li[swapC None n0 turn 1.0 sig None marg 0.0 seg 3->4 npre 1 npost 1]
