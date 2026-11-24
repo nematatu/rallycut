@@ -1,0 +1,44 @@
+{
+ "precision": 0.5,
+ "recall": 0.5,
+ "tp": 1,
+ "fp": 1,
+ "preds": [
+  {
+   "t": 468.9599914550781,
+   "reason": "DP[R ev1.86 swap1.0 members[469]]"
+  },
+  {
+   "t": 1054.56005859375,
+   "reason": "DP[R ev2.40 swap0.5 members[1055]]"
+  }
+ ],
+ "gt": [
+  453,
+  1011
+ ],
+ "rows": [
+  {
+   "gt": 453,
+   "pred": 468.9599914550781,
+   "err": 15.959991455078125,
+   "ok": true,
+   "reason": "DP[R ev1.86 swap1.0 members[469]]"
+  },
+  {
+   "gt": 1011,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": null,
+   "pred": 1054.56005859375,
+   "err": null,
+   "ok": false,
+   "reason": "DP[R ev2.40 swap0.5 members[1055]]"
+  }
+ ],
+ "score": 3.6629492596792472
+}

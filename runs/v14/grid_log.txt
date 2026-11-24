@@ -1,0 +1,123 @@
+lam=0.3 wswap=0.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.05/R0.11 F1 0.07 (TP1/FP19) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=0.3 wswap=0.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.31/R0.44 F1 0.36 (TP4/FP9) pool2 0.50/0.50 hillerod 0.40/0.50 gltc 0.17/0.33
+lam=0.3 wswap=0.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.18/R0.33 F1 0.23 (TP3/FP14) pool2 0.25/0.50 hillerod 0.17/0.25 gltc 0.14/0.33
+lam=0.3 wswap=0.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.42/R0.56 F1 0.48 (TP5/FP7) pool2 0.50/0.50 hillerod 0.60/0.75 gltc 0.20/0.33
+lam=0.3 wswap=0.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.07/R0.11 F1 0.09 (TP1/FP13) pool2 0.00/0.00 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=0.3 wswap=0.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.31/R0.44 F1 0.36 (TP4/FP9) pool2 0.50/0.50 hillerod 0.40/0.50 gltc 0.17/0.33
+lam=0.3 wswap=0.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.15/R0.22 F1 0.18 (TP2/FP11) pool2 0.00/0.00 hillerod 0.40/0.50 gltc 0.00/0.00
+lam=0.3 wswap=0.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.36/R0.44 F1 0.40 (TP4/FP7) pool2 0.50/0.50 hillerod 0.50/0.50 gltc 0.20/0.33
+lam=0.3 wswap=1.5 wint=0.0 G=True gate=1.0 hybrid=False: P0.05/R0.11 F1 0.07 (TP1/FP18) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=0.3 wswap=1.5 wint=0.0 G=True gate=0.0 hybrid=True: P0.18/R0.22 F1 0.20 (TP2/FP9) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.3 wswap=1.5 wint=0.0 G=False gate=1.0 hybrid=False: P0.19/R0.33 F1 0.24 (TP3/FP13) pool2 0.25/0.50 hillerod 0.20/0.25 gltc 0.14/0.33
+lam=0.3 wswap=1.5 wint=0.0 G=False gate=0.0 hybrid=True: P0.27/R0.33 F1 0.30 (TP3/FP8) pool2 0.50/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.3 wswap=1.5 wint=1.5 G=True gate=1.0 hybrid=False: P0.06/R0.11 F1 0.08 (TP1/FP15) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.12/0.33
+lam=0.3 wswap=1.5 wint=1.5 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.3 wswap=1.5 wint=1.5 G=False gate=1.0 hybrid=False: P0.25/R0.33 F1 0.29 (TP3/FP9) pool2 0.33/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.3 wswap=1.5 wint=1.5 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.3 wswap=3.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.17/R0.33 F1 0.22 (TP3/FP15) pool2 0.25/0.50 hillerod 0.33/0.50 gltc 0.00/0.00
+lam=0.3 wswap=3.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.3 wswap=3.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.19/R0.33 F1 0.24 (TP3/FP13) pool2 0.25/0.50 hillerod 0.20/0.25 gltc 0.14/0.33
+lam=0.3 wswap=3.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.3 wswap=3.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.19/R0.33 F1 0.24 (TP3/FP13) pool2 0.00/0.00 hillerod 0.40/0.50 gltc 0.12/0.33
+lam=0.3 wswap=3.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.3 wswap=3.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.25/R0.33 F1 0.29 (TP3/FP9) pool2 0.33/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.3 wswap=3.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=0.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.05/R0.11 F1 0.07 (TP1/FP19) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=0.6 wswap=0.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.17/R0.22 F1 0.19 (TP2/FP10) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.17/0.33
+lam=0.6 wswap=0.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.18/R0.33 F1 0.23 (TP3/FP14) pool2 0.25/0.50 hillerod 0.17/0.25 gltc 0.14/0.33
+lam=0.6 wswap=0.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.27/R0.33 F1 0.30 (TP3/FP8) pool2 0.50/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.6 wswap=0.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.07/R0.11 F1 0.09 (TP1/FP13) pool2 0.00/0.00 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=0.6 wswap=0.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.17/R0.22 F1 0.19 (TP2/FP10) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.17/0.33
+lam=0.6 wswap=0.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.00/R0.00 F1 0.00 (TP0/FP12) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=0.6 wswap=0.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=1.5 wint=0.0 G=True gate=1.0 hybrid=False: P0.06/R0.11 F1 0.07 (TP1/FP17) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=0.6 wswap=1.5 wint=0.0 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=1.5 wint=0.0 G=False gate=1.0 hybrid=False: P0.13/R0.22 F1 0.17 (TP2/FP13) pool2 0.25/0.50 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=0.6 wswap=1.5 wint=0.0 G=False gate=0.0 hybrid=True: P0.27/R0.33 F1 0.30 (TP3/FP8) pool2 0.50/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.6 wswap=1.5 wint=1.5 G=True gate=1.0 hybrid=False: P0.07/R0.11 F1 0.08 (TP1/FP14) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.14/0.33
+lam=0.6 wswap=1.5 wint=1.5 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=1.5 wint=1.5 G=False gate=1.0 hybrid=False: P0.25/R0.33 F1 0.29 (TP3/FP9) pool2 0.33/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.6 wswap=1.5 wint=1.5 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=3.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.17/R0.33 F1 0.22 (TP3/FP15) pool2 0.25/0.50 hillerod 0.33/0.50 gltc 0.00/0.00
+lam=0.6 wswap=3.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=3.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.13/R0.22 F1 0.17 (TP2/FP13) pool2 0.25/0.50 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=0.6 wswap=3.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=3.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.20/R0.33 F1 0.25 (TP3/FP12) pool2 0.00/0.00 hillerod 0.40/0.50 gltc 0.14/0.33
+lam=0.6 wswap=3.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=0.6 wswap=3.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.25/R0.33 F1 0.29 (TP3/FP9) pool2 0.33/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=0.6 wswap=3.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=1.0 wswap=0.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.06/R0.11 F1 0.07 (TP1/FP17) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=0.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.17/R0.22 F1 0.19 (TP2/FP10) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.17/0.33
+lam=1.0 wswap=0.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.12/R0.22 F1 0.16 (TP2/FP14) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.14/0.33
+lam=1.0 wswap=0.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=0.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.07/R0.11 F1 0.09 (TP1/FP13) pool2 0.00/0.00 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=1.0 wswap=0.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.18/R0.22 F1 0.20 (TP2/FP9) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.17/0.33
+lam=1.0 wswap=0.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.00/R0.00 F1 0.00 (TP0/FP12) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=0.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=1.5 wint=0.0 G=True gate=1.0 hybrid=False: P0.06/R0.11 F1 0.08 (TP1/FP16) pool2 0.25/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=1.5 wint=0.0 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=1.0 wswap=1.5 wint=0.0 G=False gate=1.0 hybrid=False: P0.07/R0.11 F1 0.09 (TP1/FP13) pool2 0.00/0.00 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=1.0 wswap=1.5 wint=0.0 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=1.5 wint=1.5 G=True gate=1.0 hybrid=False: P0.08/R0.11 F1 0.09 (TP1/FP12) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.17/0.33
+lam=1.0 wswap=1.5 wint=1.5 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=1.0 wswap=1.5 wint=1.5 G=False gate=1.0 hybrid=False: P0.25/R0.33 F1 0.29 (TP3/FP9) pool2 0.33/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=1.0 wswap=1.5 wint=1.5 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=3.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.19/R0.33 F1 0.24 (TP3/FP13) pool2 0.25/0.50 hillerod 0.40/0.50 gltc 0.00/0.00
+lam=1.0 wswap=3.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=1.0 wswap=3.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.07/R0.11 F1 0.09 (TP1/FP13) pool2 0.00/0.00 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=1.0 wswap=3.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.0 wswap=3.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.15/R0.22 F1 0.18 (TP2/FP11) pool2 0.00/0.00 hillerod 0.25/0.25 gltc 0.17/0.33
+lam=1.0 wswap=3.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.20/R0.22 F1 0.21 (TP2/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.20/0.33
+lam=1.0 wswap=3.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.25/R0.33 F1 0.29 (TP3/FP9) pool2 0.33/0.50 hillerod 0.25/0.25 gltc 0.20/0.33
+lam=1.0 wswap=3.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.07/R0.11 F1 0.08 (TP1/FP14) pool2 0.00/0.00 hillerod 0.20/0.25 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.10/R0.11 F1 0.11 (TP1/FP9) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.07/R0.11 F1 0.09 (TP1/FP13) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.14/0.33
+lam=1.5 wswap=0.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.00/R0.00 F1 0.00 (TP0/FP13) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.10/R0.11 F1 0.11 (TP1/FP9) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.00/R0.00 F1 0.00 (TP0/FP11) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=0.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=0.0 G=True gate=1.0 hybrid=False: P0.13/R0.22 F1 0.17 (TP2/FP13) pool2 0.00/0.00 hillerod 0.40/0.50 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=0.0 G=True gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=0.0 G=False gate=1.0 hybrid=False: P0.08/R0.11 F1 0.10 (TP1/FP11) pool2 0.00/0.00 hillerod 0.25/0.25 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=0.0 G=False gate=0.0 hybrid=True: P0.12/R0.11 F1 0.12 (TP1/FP7) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=1.5 G=True gate=1.0 hybrid=False: P0.00/R0.00 F1 0.00 (TP0/FP11) pool2 0.00/0.00 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=1.5 G=True gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=1.5 G=False gate=1.0 hybrid=False: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.00/0.00 hillerod 0.33/0.25 gltc 0.00/0.00
+lam=1.5 wswap=1.5 wint=1.5 G=False gate=0.0 hybrid=True: P0.12/R0.11 F1 0.12 (TP1/FP7) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=0.0 G=True gate=1.0 hybrid=False: P0.13/R0.22 F1 0.17 (TP2/FP13) pool2 0.00/0.00 hillerod 0.40/0.50 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=0.0 G=True gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=0.0 G=False gate=1.0 hybrid=False: P0.08/R0.11 F1 0.10 (TP1/FP11) pool2 0.00/0.00 hillerod 0.25/0.25 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=0.0 G=False gate=0.0 hybrid=True: P0.12/R0.11 F1 0.12 (TP1/FP7) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=1.5 G=True gate=1.0 hybrid=False: P0.09/R0.11 F1 0.10 (TP1/FP10) pool2 0.00/0.00 hillerod 0.25/0.25 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=1.5 G=True gate=0.0 hybrid=True: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=1.5 G=False gate=1.0 hybrid=False: P0.11/R0.11 F1 0.11 (TP1/FP8) pool2 0.00/0.00 hillerod 0.33/0.25 gltc 0.00/0.00
+lam=1.5 wswap=3.0 wint=1.5 G=False gate=0.0 hybrid=True: P0.12/R0.11 F1 0.12 (TP1/FP7) pool2 0.50/0.50 hillerod 0.00/0.00 gltc 0.00/0.00
+
+TOP5:
+  {'lam': 0.3, 'w_swap': 0.0, 'w_int': 0.0, 'use_G': False, 'gate_alpha': 0.0, 'hybrid': True, 'precision': 0.4166666666666667, 'recall': 0.5555555555555556, 'f1': 0.4761904761904762, 'tp': 5, 'fp': 7}
+  {'lam': 0.3, 'w_swap': 0.0, 'w_int': 1.5, 'use_G': False, 'gate_alpha': 0.0, 'hybrid': True, 'precision': 0.36363636363636365, 'recall': 0.4444444444444444, 'f1': 0.39999999999999997, 'tp': 4, 'fp': 7}
+  {'lam': 0.3, 'w_swap': 0.0, 'w_int': 0.0, 'use_G': True, 'gate_alpha': 0.0, 'hybrid': True, 'precision': 0.3076923076923077, 'recall': 0.4444444444444444, 'f1': 0.3636363636363637, 'tp': 4, 'fp': 9}
+  {'lam': 0.3, 'w_swap': 0.0, 'w_int': 1.5, 'use_G': True, 'gate_alpha': 0.0, 'hybrid': True, 'precision': 0.3076923076923077, 'recall': 0.4444444444444444, 'f1': 0.3636363636363637, 'tp': 4, 'fp': 9}
+  {'lam': 0.3, 'w_swap': 1.5, 'w_int': 0.0, 'use_G': False, 'gate_alpha': 0.0, 'hybrid': True, 'precision': 0.2727272727272727, 'recall': 0.3333333333333333, 'f1': 0.3, 'tp': 3, 'fp': 8}
+== pool2: P0.50/R0.50 score 3.7
+  GT   453 ✓ 予測   469.0 (誤差 +16s) [DP[R ev1.86 swap1.0 members[469]]]
+  GT  1011 ✗ 見逃し
+  予測  1054.6 ✗ 誤検出 [DP[R ev2.40 swap0.5 members[1055]]]
+== hillerod: P0.60/R0.75 score 6.5
+  GT  1765 ✗ 見逃し
+  GT  2152 ✓ 予測  2129.0 (誤差 -23s) [DP[S ev0.86 swap0.5 members[2129]]]
+  GT  3305 ✓ 予測  3287.0 (誤差 -18s) [DP[R ev0.93 swap0.0 members[3287]]]
+  GT  3862 ✓ 予測  3852.3 (誤差 -10s) [DP[R ev1.95 swap0.0 members[3852]]]
+  予測  1677.4 ✗ 誤検出 [DP[R ev2.40 swap0.0 members[1677]]]
+  予測  2641.6 ✗ 誤検出 [DP[R ev2.11 swap0.0 members[2642]]]
+== gltc: P0.20/R0.33 score 7.6
+  GT   979 ✗ 見逃し
+  GT  1722 ✗ 見逃し
+  GT  3037 ✓ 予測  3054.0 (誤差 +17s) [DP[R ev2.59 swap0.5 members[3054]]]
+  予測   715.0 ✗ 誤検出 [DP[R ev1.83 swap1.0 members[715]]]
+  予測  1153.7 ✗ 誤検出 [DP[R ev1.75 swap0.0 members[1154]]]
+  予測  1832.0 ✗ 誤検出 [DP[R ev2.36 swap0.5 members[1832]]]
+  予測  2531.0 ✗ 誤検出 [DP[R ev1.52 swap0.5 members[2531]]]
+saved runs/v14/best_v14.json

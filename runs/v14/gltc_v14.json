@@ -1,0 +1,78 @@
+{
+ "precision": 0.4,
+ "recall": 0.6666666666666666,
+ "tp": 2,
+ "fp": 3,
+ "preds": [
+  {
+   "t": 715.0,
+   "reason": "DP[R ev1.83 swap1.0 members[715]]"
+  },
+  {
+   "t": 1153.6666259765625,
+   "reason": "DP[R ev1.75 swap0.0 members[1154]]"
+  },
+  {
+   "t": 1733.3333740234375,
+   "reason": "DP[S ev2.99 swap0.0 members[1733, 1748]]"
+  },
+  {
+   "t": 2531.0,
+   "reason": "DP[R ev1.52 swap0.5 members[2531]]"
+  },
+  {
+   "t": 3054.0,
+   "reason": "DP[R ev2.59 swap0.5 members[3054]]"
+  }
+ ],
+ "gt": [
+  979,
+  1722,
+  3037
+ ],
+ "rows": [
+  {
+   "gt": 979,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 1722,
+   "pred": 1733.3333740234375,
+   "err": 11.3333740234375,
+   "ok": true,
+   "reason": "DP[S ev2.99 swap0.0 members[1733, 1748]]"
+  },
+  {
+   "gt": 3037,
+   "pred": 3054.0,
+   "err": 17.0,
+   "ok": true,
+   "reason": "DP[R ev2.59 swap0.5 members[3054]]"
+  },
+  {
+   "gt": null,
+   "pred": 715.0,
+   "err": null,
+   "ok": false,
+   "reason": "DP[R ev1.83 swap1.0 members[715]]"
+  },
+  {
+   "gt": null,
+   "pred": 1153.6666259765625,
+   "err": null,
+   "ok": false,
+   "reason": "DP[R ev1.75 swap0.0 members[1154]]"
+  },
+  {
+   "gt": null,
+   "pred": 2531.0,
+   "err": null,
+   "ok": false,
+   "reason": "DP[R ev1.52 swap0.5 members[2531]]"
+  }
+ ],
+ "score": 8.226481013800841
+}

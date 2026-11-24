@@ -1,0 +1,216 @@
+{
+ "lam": 0.3,
+ "w_swap": 0.0,
+ "w_int": 0.0,
+ "use_G": false,
+ "gate_alpha": 0.0,
+ "hybrid": true,
+ "precision": 0.5,
+ "recall": 0.6666666666666666,
+ "f1": 0.5714285714285715,
+ "tp": 6,
+ "fp": 6,
+ "per": {
+  "pool2": {
+   "precision": 0.5,
+   "recall": 0.5,
+   "tp": 1,
+   "fp": 1,
+   "preds": [
+    {
+     "t": 468.9599914550781,
+     "reason": "DP[R ev1.86 swap1.0 members[469]]"
+    },
+    {
+     "t": 1054.56005859375,
+     "reason": "DP[R ev2.40 swap0.5 members[1055]]"
+    }
+   ],
+   "gt": [
+    453,
+    1011
+   ],
+   "rows": [
+    {
+     "gt": 453,
+     "pred": 468.9599914550781,
+     "err": 15.959991455078125,
+     "ok": true,
+     "reason": "DP[R ev1.86 swap1.0 members[469]]"
+    },
+    {
+     "gt": 1011,
+     "pred": null,
+     "err": null,
+     "ok": false,
+     "reason": null
+    },
+    {
+     "gt": null,
+     "pred": 1054.56005859375,
+     "err": null,
+     "ok": false,
+     "reason": "DP[R ev2.40 swap0.5 members[1055]]"
+    }
+   ],
+   "score": 3.6629492596792472
+  },
+  "hillerod": {
+   "precision": 0.6,
+   "recall": 0.75,
+   "tp": 3,
+   "fp": 2,
+   "preds": [
+    {
+     "t": 1677.43994140625,
+     "reason": "DP[R ev2.40 swap0.0 members[1677]]"
+    },
+    {
+     "t": 2128.9599609375,
+     "reason": "DP[S ev1.76 swap0.5 members[2129]]"
+    },
+    {
+     "t": 2641.60009765625,
+     "reason": "DP[R ev2.11 swap0.0 members[2642]]"
+    },
+    {
+     "t": 3287.0400390625,
+     "reason": "DP[R ev0.93 swap0.0 members[3287]]"
+    },
+    {
+     "t": 3852.320068359375,
+     "reason": "DP[R ev1.95 swap0.0 members[3852]]"
+    }
+   ],
+   "gt": [
+    1765,
+    2152,
+    3305,
+    3862
+   ],
+   "rows": [
+    {
+     "gt": 1765,
+     "pred": null,
+     "err": null,
+     "ok": false,
+     "reason": null
+    },
+    {
+     "gt": 2152,
+     "pred": 2128.9599609375,
+     "err": -23.0400390625,
+     "ok": true,
+     "reason": "DP[S ev1.76 swap0.5 members[2129]]"
+    },
+    {
+     "gt": 3305,
+     "pred": 3287.0400390625,
+     "err": -17.9599609375,
+     "ok": true,
+     "reason": "DP[R ev0.93 swap0.0 members[3287]]"
+    },
+    {
+     "gt": 3862,
+     "pred": 3852.320068359375,
+     "err": -9.679931640625,
+     "ok": true,
+     "reason": "DP[R ev1.95 swap0.0 members[3852]]"
+    },
+    {
+     "gt": null,
+     "pred": 1677.43994140625,
+     "err": null,
+     "ok": false,
+     "reason": "DP[R ev2.40 swap0.0 members[1677]]"
+    },
+    {
+     "gt": null,
+     "pred": 2641.60009765625,
+     "err": null,
+     "ok": false,
+     "reason": "DP[R ev2.11 swap0.0 members[2642]]"
+    }
+   ],
+   "score": 7.439824870993184
+  },
+  "gltc": {
+   "precision": 0.4,
+   "recall": 0.6666666666666666,
+   "tp": 2,
+   "fp": 3,
+   "preds": [
+    {
+     "t": 715.0,
+     "reason": "DP[R ev1.83 swap1.0 members[715]]"
+    },
+    {
+     "t": 1153.6666259765625,
+     "reason": "DP[R ev1.75 swap0.0 members[1154]]"
+    },
+    {
+     "t": 1733.3333740234375,
+     "reason": "DP[S ev2.99 swap0.0 members[1733, 1748]]"
+    },
+    {
+     "t": 2531.0,
+     "reason": "DP[R ev1.52 swap0.5 members[2531]]"
+    },
+    {
+     "t": 3054.0,
+     "reason": "DP[R ev2.59 swap0.5 members[3054]]"
+    }
+   ],
+   "gt": [
+    979,
+    1722,
+    3037
+   ],
+   "rows": [
+    {
+     "gt": 979,
+     "pred": null,
+     "err": null,
+     "ok": false,
+     "reason": null
+    },
+    {
+     "gt": 1722,
+     "pred": 1733.3333740234375,
+     "err": 11.3333740234375,
+     "ok": true,
+     "reason": "DP[S ev2.99 swap0.0 members[1733, 1748]]"
+    },
+    {
+     "gt": 3037,
+     "pred": 3054.0,
+     "err": 17.0,
+     "ok": true,
+     "reason": "DP[R ev2.59 swap0.5 members[3054]]"
+    },
+    {
+     "gt": null,
+     "pred": 715.0,
+     "err": null,
+     "ok": false,
+     "reason": "DP[R ev1.83 swap1.0 members[715]]"
+    },
+    {
+     "gt": null,
+     "pred": 1153.6666259765625,
+     "err": null,
+     "ok": false,
+     "reason": "DP[R ev1.75 swap0.0 members[1154]]"
+    },
+    {
+     "gt": null,
+     "pred": 2531.0,
+     "err": null,
+     "ok": false,
+     "reason": "DP[R ev1.52 swap0.5 members[2531]]"
+    }
+   ],
+   "score": 8.226481013800841
+  }
+ }
+}
