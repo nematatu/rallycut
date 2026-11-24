@@ -1,0 +1,44 @@
+=== GT ごとの診断 ===
+GT 815: クラスタ pred 818 (Δ+3) cnt 32 seg 818 rest 9
+   members: Q@783(swapC=1.0,n=2,sig=None,turn=0.75,gap=171), Q@803(swapC=1.0,n=2,sig=None,turn=0.5714285714285714,gap=151), Q@818(swapC=1.0,n=1,sig=None,turn=0.75,gap=136)
+   swapA: 落ち: qual=None (swapC>=0.5 & n>=2 & sig=1 & play>=0.5 のメンバーなし)
+   swapB: 受理可
+   match: 落ち: swapC_maxgap 1.0 > veto 0.25
+GT 1538: クラスタ pred 1556 (Δ+18) cnt 39 seg 738 rest 4
+   members: Q@1556(swapC=None,n=0,sig=0.0,turn=1.0,gap=325)
+   swapA: 落ち: qual=None (swapC>=0.5 & n>=2 & sig=1 & play>=0.5 のメンバーなし)
+   swapB: 落ち: swapC_max None < 0.5 (n>=2 のみ)
+   match: 受理可
+GT 2628: クラスタ pred 2605 (Δ-23) cnt 23 seg 1049 rest 2
+   members: Q@2605(swapC=0.3333333333333333,n=2,sig=0.0,turn=0.625,gap=100)
+   swapA: 落ち: qual=None (swapC>=0.5 & n>=2 & sig=1 & play>=0.5 のメンバーなし)
+   swapB: 落ち: swapC_max 0.3333333333333333 < 0.5 (n>=2 のみ); cnt 23 < 30
+   match: 落ち: turn_maxgap 0.625 < 0.85 (直前受理=match); swapC_maxgap 0.3333333333333333 > veto 0.25
+GT 2628: クラスタ pred 2639 (Δ+11) cnt 24 seg 1083 rest 2
+   members: Q@2639(swapC=0.3333333333333333,n=2,sig=0.0,turn=0.5714285714285714,gap=66)
+   swapA: 落ち: qual=None (swapC>=0.5 & n>=2 & sig=1 & play>=0.5 のメンバーなし)
+   swapB: 落ち: swapC_max 0.3333333333333333 < 0.5 (n>=2 のみ); cnt 24 < 30
+   match: 落ち: turn_maxgap 0.5714285714285714 < 0.85 (直前受理=match); swapC_maxgap 0.3333333333333333 > veto 0.25
+GT 3310: ±30s 内に候補なし → 候補生成 (L1-F ラリー) の段階で喪失
+GT 4240: クラスタ pred 4254 (Δ+14) cnt 55 seg 2698 rest 17
+   members: Q@4211(swapC=1.0,n=2,sig=1.0,turn=0.16666666666666663,gap=144), Q@4219(swapC=1.0,n=2,sig=1.0,turn=0.16666666666666663,gap=136), Q@4239(swapC=1.0,n=2,sig=1.0,turn=0.16666666666666663,gap=116), Q@4254(swapC=1.0,n=2,sig=1.0,turn=0.16666666666666663,gap=101)
+   swapA: 落ち: turn_maxgap 0.16666666666666663 < 0.3
+   swapB: 落ち: turn_maxgap 0.16666666666666663 < 0.4
+   match: 落ち: turn_maxgap 0.16666666666666663 < 0.85 (直前受理=match); swapC_maxgap 1.0 > veto 0.25; rest 17 > 10
+GT 4830: クラスタ pred 4866 (Δ+36) cnt 93 seg 3310 rest 3
+   members: Q@4839(swapC=1.0,n=1,sig=1.0,turn=0.875,gap=105), Q@4844(swapC=1.0,n=1,sig=None,turn=0.8571428571428572,gap=99), Q@4854(swapC=1.0,n=1,sig=None,turn=0.8333333333333334,gap=89), Q@4866(swapC=1.0,n=1,sig=1.0,turn=0.8333333333333334,gap=77)
+   swapA: 落ち: qual=None (swapC>=0.5 & n>=2 & sig=1 & play>=0.5 のメンバーなし)
+   swapB: 落ち: swapC_max None < 0.5 (n>=2 のみ)
+   match: 落ち: swapC_maxgap 1.0 > veto 0.25
+
+=== 試合ウィンドウ別の idtrack 在席 (sel クラスタ) ===
+  M1 (95-1538): c18:0.00 c30:0.00 c0:0.00 c9:0.00 c7:0.00 c1:0.00
+  M2 (1880-3310): c18:0.00 c30:0.00 c0:0.00 c9:0.00 c7:0.00 c1:0.00
+  M3 (3670-4830): c18:0.00 c30:0.00 c0:0.00 c9:0.00 c7:0.00 c1:0.00
+  M4d (5280-5670): c18:0.00 c30:0.00 c0:0.00 c9:0.00 c7:0.00 c1:0.00
+
+=== hop 統計の比較 (v15_assign 出力) ===
+  pool2: nonplayer_rate 0.40, band_nonplayer_rate 0.54, base_rallies_nonmain 39/117, id_rallies 125
+  hillerod: nonplayer_rate 0.53, band_nonplayer_rate 0.70, base_rallies_nonmain 80/177, id_rallies 189
+  gltc: nonplayer_rate 0.37, band_nonplayer_rate 0.37, base_rallies_nonmain 31/217, id_rallies 244
+  irish: nonplayer_rate 0.73, band_nonplayer_rate 0.80, base_rallies_nonmain 278/334, id_rallies 395
