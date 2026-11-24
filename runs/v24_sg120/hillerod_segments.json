@@ -1,0 +1,59 @@
+{
+ "video": "hillerod",
+ "seg_gap": 120.0,
+ "net_split": 231.43516289223166,
+ "segments": [
+  {
+   "seg": 0,
+   "start": 1120.1600341796875,
+   "end": 4124.47998046875,
+   "n_rallies": 166,
+   "n_tracklets": 373,
+   "n_clusters": 24,
+   "selected": [
+    {
+     "dur_sec": 523.7,
+     "spread": 105.2,
+     "mean_speed": 0.488,
+     "anchor_pos_std": 83.0,
+     "n_det": 1092
+    },
+    {
+     "dur_sec": 252.5,
+     "spread": 220.6,
+     "mean_speed": 0.489,
+     "anchor_pos_std": 203.7,
+     "n_det": 544
+    },
+    {
+     "dur_sec": 155.0,
+     "spread": 158.8,
+     "mean_speed": 0.318,
+     "anchor_pos_std": 171.2,
+     "n_det": 323
+    },
+    {
+     "dur_sec": 142.6,
+     "spread": 215.6,
+     "mean_speed": 0.488,
+     "anchor_pos_std": 207.8,
+     "n_det": 309
+    },
+    {
+     "dur_sec": 141.1,
+     "spread": 199.4,
+     "mean_speed": 0.356,
+     "anchor_pos_std": 149.8,
+     "n_det": 294
+    },
+    {
+     "dur_sec": 124.8,
+     "spread": 199.6,
+     "mean_speed": 0.213,
+     "anchor_pos_std": 203.2,
+     "n_det": 260
+    }
+   ]
+  }
+ ]
+}
