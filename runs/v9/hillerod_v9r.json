@@ -1,0 +1,76 @@
+{
+ "video": "hillerod",
+ "params": {
+  "span_min": 20.0,
+  "cover_max": 0.25,
+  "pseudo_max": 3.0,
+  "cnt_min": 26,
+  "cnt_long": 18,
+  "span_long": 90.0,
+  "comp_min": 0.1
+ },
+ "L1": {
+  "act_v": 0.4,
+  "gap": 1.2,
+  "min_rally": 1.8,
+  "smooth_k": 3
+ },
+ "n_rallies": 177,
+ "preds": [
+  {
+   "t": 2336.320068359375,
+   "reason": "静穏スパン 27s 本数56 組成0.12"
+  },
+  {
+   "t": 3832.639892578125,
+   "reason": "静穏スパン 60s 本数103 組成0.17"
+  }
+ ],
+ "gt": [
+  1765,
+  2152,
+  3305,
+  3862
+ ],
+ "tp": 1,
+ "fp": 1,
+ "precision": 0.5,
+ "recall": 0.25,
+ "rows": [
+  {
+   "gt": 1765,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 2152,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 3305,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 3862,
+   "pred": 3832.639892578125,
+   "err": -29.360107421875,
+   "ok": true,
+   "reason": "静穏スパン 60s 本数103 組成0.17"
+  },
+  {
+   "gt": null,
+   "pred": 2336.320068359375,
+   "err": null,
+   "ok": false,
+   "reason": "静穏スパン 27s 本数56 組成0.12"
+  }
+ ]
+}

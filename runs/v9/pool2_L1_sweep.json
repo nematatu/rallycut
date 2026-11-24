@@ -1,0 +1,1174 @@
+[
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 0.7,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 90,
+   "separation_rate": 0.9,
+   "n_segments_in_play": 155,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 0.9,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 90,
+   "separation_rate": 0.9,
+   "n_segments_in_play": 143,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.4,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 90,
+   "separation_rate": 0.9,
+   "n_segments_in_play": 115,
+   "contaminated": 1,
+   "contamination_rate": 0.008695652173913044
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 0.7,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 89,
+   "separation_rate": 0.89,
+   "n_segments_in_play": 135,
+   "contaminated": 1,
+   "contamination_rate": 0.007407407407407408
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.45,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 88,
+   "separation_rate": 0.88,
+   "n_segments_in_play": 104,
+   "contaminated": 1,
+   "contamination_rate": 0.009615384615384616
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.45,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 88,
+   "separation_rate": 0.88,
+   "n_segments_in_play": 100,
+   "contaminated": 2,
+   "contamination_rate": 0.02
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.4,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 88,
+   "separation_rate": 0.88,
+   "n_segments_in_play": 108,
+   "contaminated": 3,
+   "contamination_rate": 0.027777777777777776
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.3,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 90,
+   "separation_rate": 0.9,
+   "n_segments_in_play": 114,
+   "contaminated": 6,
+   "contamination_rate": 0.05263157894736842
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.35,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 88,
+   "separation_rate": 0.88,
+   "n_segments_in_play": 119,
+   "contaminated": 4,
+   "contamination_rate": 0.03361344537815126
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 0.9,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 87,
+   "separation_rate": 0.87,
+   "n_segments_in_play": 122,
+   "contaminated": 3,
+   "contamination_rate": 0.02459016393442623
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.35,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 89,
+   "separation_rate": 0.89,
+   "n_segments_in_play": 114,
+   "contaminated": 6,
+   "contamination_rate": 0.05263157894736842
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 1.2,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 87,
+   "separation_rate": 0.87,
+   "n_segments_in_play": 117,
+   "contaminated": 5,
+   "contamination_rate": 0.042735042735042736
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 0.7,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 86,
+   "separation_rate": 0.86,
+   "n_segments_in_play": 116,
+   "contaminated": 4,
+   "contamination_rate": 0.034482758620689655
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.45,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 84,
+   "separation_rate": 0.84,
+   "n_segments_in_play": 91,
+   "contaminated": 3,
+   "contamination_rate": 0.03296703296703297
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.55,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 88,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.45,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 84,
+   "separation_rate": 0.84,
+   "n_segments_in_play": 88,
+   "contaminated": 4,
+   "contamination_rate": 0.045454545454545456
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.55,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 79,
+   "separation_rate": 0.79,
+   "n_segments_in_play": 86,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.55,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 86,
+   "contaminated": 1,
+   "contamination_rate": 0.011627906976744186
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.55,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 81,
+   "separation_rate": 0.81,
+   "n_segments_in_play": 83,
+   "contaminated": 2,
+   "contamination_rate": 0.024096385542168676
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.3,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 86,
+   "separation_rate": 0.86,
+   "n_segments_in_play": 102,
+   "contaminated": 8,
+   "contamination_rate": 0.0784313725490196
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 1.2,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 83,
+   "separation_rate": 0.83,
+   "n_segments_in_play": 100,
+   "contaminated": 6,
+   "contamination_rate": 0.06
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 0.7,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 75,
+   "separation_rate": 0.75,
+   "n_segments_in_play": 101,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 0.9,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 75,
+   "separation_rate": 0.75,
+   "n_segments_in_play": 98,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.55,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 80,
+   "contaminated": 4,
+   "contamination_rate": 0.05
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.35,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 83,
+   "separation_rate": 0.83,
+   "n_segments_in_play": 97,
+   "contaminated": 8,
+   "contamination_rate": 0.08247422680412371
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.4,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 82,
+   "separation_rate": 0.82,
+   "n_segments_in_play": 94,
+   "contaminated": 7,
+   "contamination_rate": 0.07446808510638298
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 0.7,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 78,
+   "separation_rate": 0.78,
+   "n_segments_in_play": 85,
+   "contaminated": 4,
+   "contamination_rate": 0.047058823529411764
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 0.7,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 73,
+   "separation_rate": 0.73,
+   "n_segments_in_play": 93,
+   "contaminated": 1,
+   "contamination_rate": 0.010752688172043012
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 0.9,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 73,
+   "separation_rate": 0.73,
+   "n_segments_in_play": 84,
+   "contaminated": 2,
+   "contamination_rate": 0.023809523809523808
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 0.9,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 78,
+   "separation_rate": 0.78,
+   "n_segments_in_play": 102,
+   "contaminated": 8,
+   "contamination_rate": 0.0784313725490196
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.45,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 80,
+   "contaminated": 8,
+   "contamination_rate": 0.1
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 1.2,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 76,
+   "separation_rate": 0.76,
+   "n_segments_in_play": 80,
+   "contaminated": 5,
+   "contamination_rate": 0.0625
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.25,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 95,
+   "contaminated": 10,
+   "contamination_rate": 0.10526315789473684
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.3,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 87,
+   "contaminated": 10,
+   "contamination_rate": 0.11494252873563218
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.35,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 80,
+   "separation_rate": 0.8,
+   "n_segments_in_play": 88,
+   "contaminated": 11,
+   "contamination_rate": 0.125
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.4,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 78,
+   "separation_rate": 0.78,
+   "n_segments_in_play": 87,
+   "contaminated": 11,
+   "contamination_rate": 0.12643678160919541
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 1.2,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 73,
+   "separation_rate": 0.73,
+   "n_segments_in_play": 72,
+   "contaminated": 6,
+   "contamination_rate": 0.08333333333333333
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 0.9,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 71,
+   "separation_rate": 0.71,
+   "n_segments_in_play": 73,
+   "contaminated": 7,
+   "contamination_rate": 0.0958904109589041
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.7,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 62,
+   "separation_rate": 0.62,
+   "n_segments_in_play": 56,
+   "contaminated": 2,
+   "contamination_rate": 0.03571428571428571
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 0.7,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 59,
+   "separation_rate": 0.59,
+   "n_segments_in_play": 58,
+   "contaminated": 1,
+   "contamination_rate": 0.017241379310344827
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 0.7,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 57,
+   "separation_rate": 0.57,
+   "n_segments_in_play": 62,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 0.9,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 57,
+   "separation_rate": 0.57,
+   "n_segments_in_play": 60,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.4,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 71,
+   "separation_rate": 0.71,
+   "n_segments_in_play": 74,
+   "contaminated": 11,
+   "contamination_rate": 0.14864864864864866
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.7,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 56,
+   "separation_rate": 0.56,
+   "n_segments_in_play": 56,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 0.9,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 59,
+   "separation_rate": 0.59,
+   "n_segments_in_play": 54,
+   "contaminated": 2,
+   "contamination_rate": 0.037037037037037035
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.25,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 73,
+   "separation_rate": 0.73,
+   "n_segments_in_play": 84,
+   "contaminated": 15,
+   "contamination_rate": 0.17857142857142858
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 0.7,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 60,
+   "separation_rate": 0.6,
+   "n_segments_in_play": 54,
+   "contaminated": 3,
+   "contamination_rate": 0.05555555555555555
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.7,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 56,
+   "separation_rate": 0.56,
+   "n_segments_in_play": 55,
+   "contaminated": 1,
+   "contamination_rate": 0.01818181818181818
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.7,
+   "gap": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 54,
+   "separation_rate": 0.54,
+   "n_segments_in_play": 59,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.7,
+   "gap": 1.6
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 54,
+   "separation_rate": 0.54,
+   "n_segments_in_play": 59,
+   "contaminated": 0,
+   "contamination_rate": 0.0
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.3,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 71,
+   "separation_rate": 0.71,
+   "n_segments_in_play": 75,
+   "contaminated": 14,
+   "contamination_rate": 0.18666666666666668
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.4,
+   "still_dur": 1.2,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 60,
+   "separation_rate": 0.6,
+   "n_segments_in_play": 51,
+   "contaminated": 5,
+   "contamination_rate": 0.09803921568627451
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 0.7,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 68,
+   "separation_rate": 0.68,
+   "n_segments_in_play": 85,
+   "contaminated": 16,
+   "contamination_rate": 0.18823529411764706
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.3,
+   "still_dur": 1.2,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 57,
+   "separation_rate": 0.57,
+   "n_segments_in_play": 45,
+   "contaminated": 5,
+   "contamination_rate": 0.1111111111111111
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.35,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 68,
+   "separation_rate": 0.68,
+   "n_segments_in_play": 67,
+   "contaminated": 16,
+   "contamination_rate": 0.23880597014925373
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 1.2,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 65,
+   "separation_rate": 0.65,
+   "n_segments_in_play": 77,
+   "contaminated": 18,
+   "contamination_rate": 0.23376623376623376
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 0.9,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 54,
+   "separation_rate": 0.54,
+   "n_segments_in_play": 46,
+   "contaminated": 6,
+   "contamination_rate": 0.13043478260869565
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 0.7,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 63,
+   "separation_rate": 0.63,
+   "n_segments_in_play": 62,
+   "contaminated": 15,
+   "contamination_rate": 0.24193548387096775
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.25,
+   "gap": 2.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 58,
+   "separation_rate": 0.58,
+   "n_segments_in_play": 66,
+   "contaminated": 16,
+   "contamination_rate": 0.24242424242424243
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 1.2,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 60,
+   "separation_rate": 0.6,
+   "n_segments_in_play": 56,
+   "contaminated": 16,
+   "contamination_rate": 0.2857142857142857
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.25,
+   "gap": 2.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 55,
+   "separation_rate": 0.55,
+   "n_segments_in_play": 62,
+   "contaminated": 15,
+   "contamination_rate": 0.24193548387096775
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.3,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 58,
+   "separation_rate": 0.58,
+   "n_segments_in_play": 56,
+   "contaminated": 17,
+   "contamination_rate": 0.30357142857142855
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 0.7,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 53,
+   "separation_rate": 0.53,
+   "n_segments_in_play": 42,
+   "contaminated": 11,
+   "contamination_rate": 0.2619047619047619
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 0.9,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 56,
+   "separation_rate": 0.56,
+   "n_segments_in_play": 66,
+   "contaminated": 25,
+   "contamination_rate": 0.3787878787878788
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.22,
+   "still_dur": 1.2,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 45,
+   "separation_rate": 0.45,
+   "n_segments_in_play": 36,
+   "contaminated": 14,
+   "contamination_rate": 0.3888888888888889
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 0.9,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 52,
+   "separation_rate": 0.52,
+   "n_segments_in_play": 50,
+   "contaminated": 23,
+   "contamination_rate": 0.46
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 1.2,
+   "burst_v": 0.7
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 43,
+   "separation_rate": 0.43,
+   "n_segments_in_play": 50,
+   "contaminated": 23,
+   "contamination_rate": 0.46
+  }
+ },
+ {
+  "method": "B",
+  "params": {
+   "act_v": 0.25,
+   "gap": 3.0
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 40,
+   "separation_rate": 0.4,
+   "n_segments_in_play": 41,
+   "contaminated": 18,
+   "contamination_rate": 0.43902439024390244
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 1.2,
+   "burst_v": 0.9
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 41,
+   "separation_rate": 0.41,
+   "n_segments_in_play": 40,
+   "contaminated": 21,
+   "contamination_rate": 0.525
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 0.9,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 44,
+   "separation_rate": 0.44,
+   "n_segments_in_play": 35,
+   "contaminated": 20,
+   "contamination_rate": 0.5714285714285714
+  }
+ },
+ {
+  "method": "A",
+  "params": {
+   "still_v": 0.15,
+   "still_dur": 1.2,
+   "burst_v": 1.2
+  },
+  "eval": {
+   "n_points": 101,
+   "n_pairs": 100,
+   "separated": 34,
+   "separation_rate": 0.34,
+   "n_segments_in_play": 28,
+   "contaminated": 18,
+   "contamination_rate": 0.6428571428571429
+  }
+ }
+]
