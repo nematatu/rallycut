@@ -1,0 +1,75 @@
+{
+ "video": "pool2",
+ "params": {
+  "win": 20,
+  "thr": 0.5,
+  "min_len": 15,
+  "cnt_region": 30,
+  "cnt_longseg": 18,
+  "ls_pct": 97.5,
+  "ls_min": 16.0,
+  "walk_seg": 6.0,
+  "walk_gap": 8.0,
+  "depth": 0.2,
+  "walk_min": 8.0,
+  "cnt_rescue": 20,
+  "rescue_frac": 0.75,
+  "land_frac": 0.6,
+  "region_len_max": 60,
+  "refractory": 45.0
+ },
+ "LS": 16.0,
+ "n_rallies": 117,
+ "preds": [
+  {
+   "t": 384.239990234375,
+   "reason": "R-rescue: 領域 384-419 (len 35, minCov 0.10, 直前3セグ最大 15s), 本数29"
+  },
+  {
+   "t": 740.1599731445312,
+   "reason": "R-main: 領域 746-766 (len 20, minCov 0.20, 直前3セグ最大 5s), 本数30"
+  },
+  {
+   "t": 997.4400024414062,
+   "reason": "S: 長大セグメント 1017-1037 (20s, LS=16) -> 遡行 997 (遡行距離 19s, 着地セグ 9s), 本数23"
+  }
+ ],
+ "gt": [
+  453,
+  1011
+ ],
+ "tp": 1,
+ "fp": 2,
+ "precision": 0.3333333333333333,
+ "recall": 0.5,
+ "rows": [
+  {
+   "gt": 453,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 1011,
+   "pred": 997.4400024414062,
+   "err": -13.55999755859375,
+   "ok": true,
+   "reason": "S: 長大セグメント 1017-1037 (20s, LS=16) -> 遡行 997 (遡行距離 19s, 着地セグ 9s), 本数23"
+  },
+  {
+   "gt": null,
+   "pred": 384.239990234375,
+   "err": null,
+   "ok": false,
+   "reason": "R-rescue: 領域 384-419 (len 35, minCov 0.10, 直前3セグ最大 15s), 本数29"
+  },
+  {
+   "gt": null,
+   "pred": 740.1599731445312,
+   "err": null,
+   "ok": false,
+   "reason": "R-main: 領域 746-766 (len 20, minCov 0.20, 直前3セグ最大 5s), 本数30"
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+[
+ {
+  "a": 0,
+  "b": 1176,
+  "last_rally_end": 0.0,
+  "cnt_oracle": 0,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 1198,
+  "b": 1367,
+  "last_rally_end": 1196.9599609375,
+  "cnt_oracle": 3,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 1378,
+  "b": 1527,
+  "last_rally_end": 1377.9200439453125,
+  "cnt_oracle": 9,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 1533,
+  "b": 1594,
+  "last_rally_end": 1528.6400146484375,
+  "cnt_oracle": 15,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 1679,
+  "b": 1712,
+  "last_rally_end": 1677.43994140625,
+  "cnt_oracle": 21,
+  "min_cov": 0.0,
+  "label": "M1G1\u5185\u505c\u6b62"
+ },
+ {
+  "a": 1737,
+  "b": 1758,
+  "last_rally_end": 1735.0400390625,
+  "cnt_oracle": 22,
+  "min_cov": 0.0,
+  "label": "GT1765"
+ },
+ {
+  "a": 1815,
+  "b": 1846,
+  "last_rally_end": 1811.8399658203125,
+  "cnt_oracle": 2,
+  "min_cov": 0.25,
+  "label": ""
+ },
+ {
+  "a": 1867,
+  "b": 1982,
+  "last_rally_end": 1865.5999755859375,
+  "cnt_oracle": 7,
+  "min_cov": 0.0,
+  "label": "M1G2\u5185\u505c\u6b62"
+ },
+ {
+  "a": 2302,
+  "b": 2320,
+  "last_rally_end": 2295.52001953125,
+  "cnt_oracle": 11,
+  "min_cov": 0.25,
+  "label": ""
+ },
+ {
+  "a": 2338,
+  "b": 2365,
+  "last_rally_end": 2336.320068359375,
+  "cnt_oracle": 13,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 2387,
+  "b": 2414,
+  "last_rally_end": 2387.679931640625,
+  "cnt_oracle": 16,
+  "min_cov": 0.15000000000000002,
+  "label": ""
+ },
+ {
+  "a": 2617,
+  "b": 2641,
+  "last_rally_end": 2616.639892578125,
+  "cnt_oracle": 35,
+  "min_cov": 0.1,
+  "label": ""
+ },
+ {
+  "a": 2646,
+  "b": 2672,
+  "last_rally_end": 2641.60009765625,
+  "cnt_oracle": 36,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 2822,
+  "b": 2841,
+  "last_rally_end": 2815.199951171875,
+  "cnt_oracle": 51,
+  "min_cov": 0.25,
+  "label": "M2G1\u5185\u505c\u6b62"
+ },
+ {
+  "a": 2977,
+  "b": 2992,
+  "last_rally_end": 2976.9599609375,
+  "cnt_oracle": 63,
+  "min_cov": 0.25,
+  "label": "M2G1\u5185\u505c\u6b62"
+ },
+ {
+  "a": 3115,
+  "b": 3138,
+  "last_rally_end": 3116.639892578125,
+  "cnt_oracle": 74,
+  "min_cov": 0.35000000000000003,
+  "label": "M2G1\u5185\u505c\u6b62"
+ },
+ {
+  "a": 3296,
+  "b": 3315,
+  "last_rally_end": 3287.0400390625,
+  "cnt_oracle": 86,
+  "min_cov": 0.35000000000000003,
+  "label": "GT3305"
+ },
+ {
+  "a": 3406,
+  "b": 3496,
+  "last_rally_end": 3404.639892578125,
+  "cnt_oracle": 7,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 3544,
+  "b": 3585,
+  "last_rally_end": 3542.239990234375,
+  "cnt_oracle": 14,
+  "min_cov": 0.0,
+  "label": "ZONE"
+ },
+ {
+  "a": 3665,
+  "b": 3787,
+  "last_rally_end": 3663.199951171875,
+  "cnt_oracle": 20,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 3804,
+  "b": 3832,
+  "last_rally_end": 3802.8798828125,
+  "cnt_oracle": 28,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 3852,
+  "b": 3888,
+  "last_rally_end": 3852.320068359375,
+  "cnt_oracle": 31,
+  "min_cov": 0.0,
+  "label": "GT3862"
+ },
+ {
+  "a": 3907,
+  "b": 3927,
+  "last_rally_end": 3906.56005859375,
+  "cnt_oracle": 3,
+  "min_cov": 0.25,
+  "label": ""
+ },
+ {
+  "a": 4012,
+  "b": 4078,
+  "last_rally_end": 4010.239990234375,
+  "cnt_oracle": 9,
+  "min_cov": 0.0,
+  "label": ""
+ }
+]

@@ -1,0 +1,99 @@
+{
+ "video": "hillerod",
+ "params": {
+  "win": 20,
+  "thr": 0.5,
+  "min_len": 15,
+  "cnt_region": 30,
+  "cnt_longseg": 18,
+  "ls_pct": 97.5,
+  "ls_min": 16.0,
+  "walk_seg": 6.0,
+  "walk_gap": 8.0,
+  "depth": 0.2,
+  "walk_min": 8.0,
+  "cnt_rescue": 20,
+  "rescue_frac": 0.75,
+  "land_frac": 0.6,
+  "region_len_max": 60,
+  "refractory": 45.0
+ },
+ "LS": 28.992041015624988,
+ "n_rallies": 177,
+ "preds": [
+  {
+   "t": 1677.43994140625,
+   "reason": "R-rescue: 領域 1679-1712 (len 33, minCov 0.00, 直前3セグ最大 41s), 本数21"
+  },
+  {
+   "t": 2128.9599609375,
+   "reason": "S: 長大セグメント 2144-2188 (45s, LS=29) -> 遡行 2129 (遡行距離 15s, 着地セグ 7s), 本数20"
+  },
+  {
+   "t": 2616.639892578125,
+   "reason": "R-main: 領域 2617-2641 (len 24, minCov 0.10, 直前3セグ最大 22s), 本数37"
+  },
+  {
+   "t": 3287.0400390625,
+   "reason": "R-rescue: 領域 3296-3315 (len 19, minCov 0.35, 直前3セグ最大 30s), 本数51"
+  },
+  {
+   "t": 3852.320068359375,
+   "reason": "R-main: 領域 3852-3888 (len 36, minCov 0.00, 直前3セグ最大 8s), 本数32"
+  }
+ ],
+ "gt": [
+  1765,
+  2152,
+  3305,
+  3862
+ ],
+ "tp": 3,
+ "fp": 2,
+ "precision": 0.6,
+ "recall": 0.75,
+ "rows": [
+  {
+   "gt": 1765,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 2152,
+   "pred": 2128.9599609375,
+   "err": -23.0400390625,
+   "ok": true,
+   "reason": "S: 長大セグメント 2144-2188 (45s, LS=29) -> 遡行 2129 (遡行距離 15s, 着地セグ 7s), 本数20"
+  },
+  {
+   "gt": 3305,
+   "pred": 3287.0400390625,
+   "err": -17.9599609375,
+   "ok": true,
+   "reason": "R-rescue: 領域 3296-3315 (len 19, minCov 0.35, 直前3セグ最大 30s), 本数51"
+  },
+  {
+   "gt": 3862,
+   "pred": 3852.320068359375,
+   "err": -9.679931640625,
+   "ok": true,
+   "reason": "R-main: 領域 3852-3888 (len 36, minCov 0.00, 直前3セグ最大 8s), 本数32"
+  },
+  {
+   "gt": null,
+   "pred": 1677.43994140625,
+   "err": null,
+   "ok": false,
+   "reason": "R-rescue: 領域 1679-1712 (len 33, minCov 0.00, 直前3セグ最大 41s), 本数21"
+  },
+  {
+   "gt": null,
+   "pred": 2616.639892578125,
+   "err": null,
+   "ok": false,
+   "reason": "R-main: 領域 2617-2641 (len 24, minCov 0.10, 直前3セグ最大 22s), 本数37"
+  }
+ ]
+}

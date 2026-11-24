@@ -1,0 +1,122 @@
+[
+ {
+  "a": 73,
+  "b": 116,
+  "last_rally_end": 68.63999938964844,
+  "cnt_oracle": 9,
+  "min_cov": 0.05,
+  "label": ""
+ },
+ {
+  "a": 178,
+  "b": 196,
+  "last_rally_end": 176.63999938964844,
+  "cnt_oracle": 17,
+  "min_cov": 0.05,
+  "label": "G1\u30a4\u30f3\u30bf\u30fc\u30d0\u30eb"
+ },
+ {
+  "a": 217,
+  "b": 238,
+  "last_rally_end": 215.0399932861328,
+  "cnt_oracle": 18,
+  "min_cov": 0.2,
+  "label": "G1\u30a4\u30f3\u30bf\u30fc\u30d0\u30eb"
+ },
+ {
+  "a": 288,
+  "b": 320,
+  "last_rally_end": 289.67999267578125,
+  "cnt_oracle": 23,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 340,
+  "b": 361,
+  "last_rally_end": 333.3599853515625,
+  "cnt_oracle": 26,
+  "min_cov": 0.25,
+  "label": ""
+ },
+ {
+  "a": 384,
+  "b": 419,
+  "last_rally_end": 384.239990234375,
+  "cnt_oracle": 29,
+  "min_cov": 0.1,
+  "label": ""
+ },
+ {
+  "a": 429,
+  "b": 451,
+  "last_rally_end": 425.0400085449219,
+  "cnt_oracle": 34,
+  "min_cov": 0.15000000000000002,
+  "label": "GT453"
+ },
+ {
+  "a": 470,
+  "b": 488,
+  "last_rally_end": 468.9599914550781,
+  "cnt_oracle": 1,
+  "min_cov": 0.05,
+  "label": "GT453"
+ },
+ {
+  "a": 529,
+  "b": 601,
+  "last_rally_end": 519.8400268554688,
+  "cnt_oracle": 5,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 700,
+  "b": 720,
+  "last_rally_end": 700.0800170898438,
+  "cnt_oracle": 20,
+  "min_cov": 0.3,
+  "label": "G2\u30a4\u30f3\u30bf\u30fc\u30d0\u30eb"
+ },
+ {
+  "a": 746,
+  "b": 766,
+  "last_rally_end": 740.1599731445312,
+  "cnt_oracle": 24,
+  "min_cov": 0.2,
+  "label": ""
+ },
+ {
+  "a": 841,
+  "b": 859,
+  "last_rally_end": 838.7999877929688,
+  "cnt_oracle": 33,
+  "min_cov": 0.35,
+  "label": ""
+ },
+ {
+  "a": 928,
+  "b": 947,
+  "last_rally_end": 922.5599975585938,
+  "cnt_oracle": 40,
+  "min_cov": 0.35,
+  "label": ""
+ },
+ {
+  "a": 1059,
+  "b": 1092,
+  "last_rally_end": 1054.56005859375,
+  "cnt_oracle": 3,
+  "min_cov": 0.0,
+  "label": ""
+ },
+ {
+  "a": 1196,
+  "b": 1216,
+  "last_rally_end": 1194.0,
+  "cnt_oracle": 13,
+  "min_cov": 0.0,
+  "label": "G3\u30a4\u30f3\u30bf\u30fc\u30d0\u30eb(\u30c1\u30a7\u30f3\u30b8\u6709)"
+ }
+]
