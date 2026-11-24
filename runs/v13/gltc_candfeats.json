@@ -1,0 +1,656 @@
+{
+ "LS": 26.86662597656249,
+ "region_len_max": 80.59987792968747,
+ "events": [
+  {
+   "kind": "S",
+   "key": 105.33333587646484,
+   "pred": 99.66666412353516,
+   "seg": [
+    105.33333587646484,
+    139.6666717529297
+   ],
+   "walk": 5.6666717529296875,
+   "land_dur": 22.666664123535156,
+   "gap": [
+    99.66666412353516,
+    105.33333587646484
+   ],
+   "gap_len": 5.6666717529296875,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.16666666666666666,
+   "any_pres": 0.3888888888888889,
+   "longest_absent": 1.999969482421875,
+   "gap_spd": 0.2718088521167125,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 7,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 360,
+   "pred": 358.6666564941406,
+   "region": [
+    360,
+    376
+   ],
+   "minCov": 0.2,
+   "prev3": 13.666656494140625,
+   "gap": [
+    358.6666564941406,
+    375.3333435058594
+   ],
+   "gap_len": 16.66668701171875,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.3333333333333333,
+   "any_pres": 0.9215686274509803,
+   "longest_absent": 0.666656494140625,
+   "gap_spd": 0.3415893961116548,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 27,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 387,
+   "pred": 386.3333435058594,
+   "region": [
+    387,
+    407
+   ],
+   "minCov": 0.25,
+   "prev3": 13.666656494140625,
+   "gap": [
+    386.3333435058594,
+    401.6666564941406
+   ],
+   "gap_len": 15.33331298828125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.2553191489361702,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.29145780183854525,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 29,
+   "label": ""
+  },
+  {
+   "kind": "S",
+   "key": 413.0,
+   "pred": 406.3333435058594,
+   "seg": [
+    413.0,
+    442.0
+   ],
+   "walk": 6.666656494140625,
+   "land_dur": 4.66668701171875,
+   "gap": [
+    406.3333435058594,
+    413.0
+   ],
+   "gap_len": 6.666656494140625,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.19047619047619047,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.2524678895154605,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 30,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 628,
+   "pred": 628.6666870117188,
+   "region": [
+    628,
+    644
+   ],
+   "minCov": 0.25,
+   "prev3": 18.6666259765625,
+   "gap": [
+    628.6666870117188,
+    643.0
+   ],
+   "gap_len": 14.33331298828125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.8181818181818182,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.3087120846285334,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 48,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 717,
+   "pred": 715.0,
+   "region": [
+    717,
+    742
+   ],
+   "minCov": 0.05,
+   "prev3": 16.6666259765625,
+   "gap": [
+    715.0,
+    735.3333129882812
+   ],
+   "gap_len": 20.33331298828125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.8709677419354839,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.3537105139917505,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 53,
+   "label": ""
+  },
+  {
+   "kind": "S",
+   "key": 771.6666870117188,
+   "pred": 769.3333129882812,
+   "seg": [
+    771.6666870117188,
+    799.3333129882812
+   ],
+   "walk": 2.3333740234375,
+   "land_dur": 5.33331298828125,
+   "gap": [
+    769.3333129882812,
+    771.6666870117188
+   ],
+   "gap_len": 2.3333740234375,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.5,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.25229623209427743,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 56,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 884,
+   "pred": 882.6666870117188,
+   "region": [
+    884,
+    903
+   ],
+   "minCov": 0.3,
+   "prev3": 15.0,
+   "gap": [
+    882.6666870117188,
+    895.0
+   ],
+   "gap_len": 12.33331298828125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.47368421052631576,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.21941090861879156,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 63,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 1155,
+   "pred": 1153.6666259765625,
+   "region": [
+    1155,
+    1190
+   ],
+   "minCov": 0.1,
+   "prev3": 13.333251953125,
+   "gap": [
+    1153.6666259765625,
+    1172.3333740234375
+   ],
+   "gap_len": 18.666748046875,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.38596491228070173,
+   "any_pres": 0.9824561403508771,
+   "longest_absent": 0.3333282470703125,
+   "gap_spd": 0.2598222429147789,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 83,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 1221,
+   "pred": 1221.6666259765625,
+   "region": [
+    1221,
+    1247
+   ],
+   "minCov": 0.15000000000000002,
+   "prev3": 15.0,
+   "gap": [
+    1221.6666259765625,
+    1233.6666259765625
+   ],
+   "gap_len": 12.0,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.8648648648648649,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.6325426218121802,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 88,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 1344,
+   "pred": 1342.3333740234375,
+   "region": [
+    1344,
+    1360
+   ],
+   "minCov": 0.2,
+   "prev3": 13.666748046875,
+   "gap": [
+    1342.3333740234375,
+    1359.6666259765625
+   ],
+   "gap_len": 17.333251953125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.07547169811320754,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.09398372886465897,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 96,
+   "label": ""
+  },
+  {
+   "kind": "S",
+   "key": 1365.6666259765625,
+   "pred": 1363.3333740234375,
+   "seg": [
+    1365.6666259765625,
+    1397.6666259765625
+   ],
+   "walk": 2.333251953125,
+   "land_dur": 3.666748046875,
+   "gap": [
+    1363.3333740234375,
+    1365.6666259765625
+   ],
+   "gap_len": 2.333251953125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.5,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.28301470224259395,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 97,
+   "label": ""
+  },
+  {
+   "kind": "S",
+   "key": 1400.0,
+   "pred": 1397.6666259765625,
+   "seg": [
+    1400.0,
+    1432.0
+   ],
+   "walk": 2.3333740234375,
+   "land_dur": 32.0,
+   "gap": [
+    1397.6666259765625,
+    1400.0
+   ],
+   "gap_len": 2.3333740234375,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.75,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.3131306207012985,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 98,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 1751,
+   "pred": 1748.3333740234375,
+   "region": [
+    1751,
+    1771
+   ],
+   "minCov": 0.35,
+   "prev3": 3.0,
+   "gap": [
+    1748.3333740234375,
+    1755.6666259765625
+   ],
+   "gap_len": 7.333251953125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.9130434782608695,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.2797740615552544,
+   "color_same": 0.15877688391137212,
+   "color_swap": 0.27809181974811814,
+   "cnt_from_start": 118,
+   "label": "GT1722"
+  },
+  {
+   "kind": "S",
+   "key": 1774.3333740234375,
+   "pred": 1733.3333740234375,
+   "seg": [
+    1774.3333740234375,
+    1802.6666259765625
+   ],
+   "walk": 41.0,
+   "land_dur": 8.0,
+   "gap": [
+    1733.3333740234375,
+    1735.0
+   ],
+   "gap_len": 1.6666259765625,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.5,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.3120337823465901,
+   "color_same": 0.4262195530711949,
+   "color_swap": 0.2624573361008681,
+   "cnt_from_start": 115,
+   "label": "GT1722"
+  },
+  {
+   "kind": "R",
+   "key": 1837,
+   "pred": 1832.0,
+   "region": [
+    1837,
+    1867
+   ],
+   "minCov": 0.0,
+   "prev3": 28.333251953125,
+   "gap": [
+    1832.0,
+    1836.6666259765625
+   ],
+   "gap_len": 4.6666259765625,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 1.0,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.31607670902574864,
+   "color_same": 0.11297871820595826,
+   "color_swap": 0.6116388506035216,
+   "cnt_from_start": 123,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 1937,
+   "pred": 1931.0,
+   "region": [
+    1937,
+    1960
+   ],
+   "minCov": 0.05,
+   "prev3": 13.3333740234375,
+   "gap": [
+    1931.0,
+    1937.3333740234375
+   ],
+   "gap_len": 6.3333740234375,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.35,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.3099264197560093,
+   "color_same": 0.21416965569409652,
+   "color_swap": 0.6381791384776152,
+   "cnt_from_start": 128,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2000,
+   "pred": 1992.3333740234375,
+   "region": [
+    2000,
+    2031
+   ],
+   "minCov": 0.2,
+   "prev3": 12.3333740234375,
+   "gap": [
+    1992.3333740234375,
+    2003.0
+   ],
+   "gap_len": 10.6666259765625,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.6363636363636364,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.3006028930591456,
+   "color_same": 0.23455147404795962,
+   "color_swap": 0.5369169032516619,
+   "cnt_from_start": 132,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2123,
+   "pred": 2121.0,
+   "region": [
+    2123,
+    2149
+   ],
+   "minCov": 0.0,
+   "prev3": 11.333251953125,
+   "gap": [
+    2121.0,
+    2149.0
+   ],
+   "gap_len": 28.0,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.7764705882352941,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.26488944428418104,
+   "color_same": 0.05913269387844204,
+   "color_swap": 0.5271549231974764,
+   "cnt_from_start": 143,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2256,
+   "pred": 2251.0,
+   "region": [
+    2256,
+    2271
+   ],
+   "minCov": 0.3,
+   "prev3": 9.0,
+   "gap": [
+    2251.0,
+    2262.666748046875
+   ],
+   "gap_len": 11.666748046875,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.9722222222222222,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.24882809747144488,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 151,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2536,
+   "pred": 2531.0,
+   "region": [
+    2536,
+    2578
+   ],
+   "minCov": 0.2,
+   "prev3": 14.666748046875,
+   "gap": [
+    2531.0,
+    2538.333251953125
+   ],
+   "gap_len": 7.333251953125,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 1.0,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.09807912253108261,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 169,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2791,
+   "pred": 2789.0,
+   "region": [
+    2791,
+    2821
+   ],
+   "minCov": 0.0,
+   "prev3": 14.0,
+   "gap": [
+    2789.0,
+    2821.0
+   ],
+   "gap_len": 32.0,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 1.0,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.1823738937579514,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 190,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2849,
+   "pred": 2843.666748046875,
+   "region": [
+    2849,
+    2876
+   ],
+   "minCov": 0.0,
+   "prev3": 22.666748046875,
+   "gap": [
+    2843.666748046875,
+    2849.333251953125
+   ],
+   "gap_len": 5.66650390625,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.7777777777777778,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.2869394948759876,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 191,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 2955,
+   "pred": 2953.333251953125,
+   "region": [
+    2955,
+    2971
+   ],
+   "minCov": 0.25,
+   "prev3": 10.0,
+   "gap": [
+    2953.333251953125,
+    2969.0
+   ],
+   "gap_len": 15.666748046875,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 1.0,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.2204313486032113,
+   "color_same": null,
+   "color_swap": null,
+   "cnt_from_start": 199,
+   "label": ""
+  },
+  {
+   "kind": "R",
+   "key": 3056,
+   "pred": 3054.0,
+   "region": [
+    3056,
+    3121
+   ],
+   "minCov": 0.0,
+   "prev3": 22.666748046875,
+   "gap": [
+    3054.0,
+    3070.0
+   ],
+   "gap_len": 16.0,
+   "n_inside": 0,
+   "inside_cov": 0.0,
+   "both_pres": 0.8571428571428571,
+   "any_pres": 1.0,
+   "longest_absent": 0.0,
+   "gap_spd": 0.19185023837036547,
+   "color_same": 0.09416999370835687,
+   "color_swap": 0.3635463809017758,
+   "cnt_from_start": 206,
+   "label": "GT3037"
+  }
+ ]
+}
