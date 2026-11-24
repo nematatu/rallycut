@@ -1,0 +1,97 @@
+{
+ "video": "court3",
+ "norm_scale": 1.0,
+ "j_scale": 0.6730769230769231,
+ "preds": [
+  {
+   "t": 706.0,
+   "reason": "swapA: cnt45 seg706 swapCmax0.6666666666666666 turn0.3571428571428571 gap136 rest11 veto0.6666666666666666 [R@706]"
+  },
+  {
+   "t": 1503.0,
+   "reason": "jointA: cnt52 seg797 swapCmax0.16666666666666666 turn0.6470588235294117 gap1 rest5 veto0.16666666666666666 [J@1503]"
+  },
+  {
+   "t": 2255.0,
+   "reason": "jointB: cnt46 seg752 swapCmax0.5555555555555556 turn0.4375 gap155 rest8 veto0.5555555555555556 [J@2255]"
+  },
+  {
+   "t": 2840.0,
+   "reason": "match: cnt34 seg585 swapCmax0.0 turn0.6666666666666667 gap33 rest3 veto0.0 [R@2840]"
+  },
+  {
+   "t": 4504.66650390625,
+   "reason": "joint: cnt60 seg1665 swapCmaxNone turn1.0 gap42 rest2 vetoNone [J@4505]"
+  }
+ ],
+ "gt": [
+  690,
+  1468,
+  2262,
+  2828,
+  3757,
+  4454
+ ],
+ "tp": 3,
+ "fp": 2,
+ "precision": 0.6,
+ "recall": 0.5,
+ "rows": [
+  {
+   "gt": 690,
+   "pred": 706.0,
+   "err": 16.0,
+   "ok": true,
+   "reason": "swapA: cnt45 seg706 swapCmax0.6666666666666666 turn0.3571428571428571 gap136 rest11 veto0.6666666666666666 [R@706]"
+  },
+  {
+   "gt": 1468,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 2262,
+   "pred": 2255.0,
+   "err": -7.0,
+   "ok": true,
+   "reason": "jointB: cnt46 seg752 swapCmax0.5555555555555556 turn0.4375 gap155 rest8 veto0.5555555555555556 [J@2255]"
+  },
+  {
+   "gt": 2828,
+   "pred": 2840.0,
+   "err": 12.0,
+   "ok": true,
+   "reason": "match: cnt34 seg585 swapCmax0.0 turn0.6666666666666667 gap33 rest3 veto0.0 [R@2840]"
+  },
+  {
+   "gt": 3757,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 4454,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": null,
+   "pred": 1503.0,
+   "err": null,
+   "ok": false,
+   "reason": "jointA: cnt52 seg797 swapCmax0.16666666666666666 turn0.6470588235294117 gap1 rest5 veto0.16666666666666666 [J@1503]"
+  },
+  {
+   "gt": null,
+   "pred": 4504.66650390625,
+   "err": null,
+   "ok": false,
+   "reason": "joint: cnt60 seg1665 swapCmaxNone turn1.0 gap42 rest2 vetoNone [J@4505]"
+  }
+ ]
+}
