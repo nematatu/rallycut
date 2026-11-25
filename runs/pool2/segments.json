@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "start": "00:01:00",
+    "end": "00:06:00",
+    "start_sec": 60.0,
+    "end_sec": 360.0,
+    "title": "P1-gray+P5-khaki_vs_P8-gray+P13-gray",
+    "file": "01_P1-gray+P5-khaki_vs_P8-gray+P13-gray.mp4"
+  },
+  {
+    "id": 2,
+    "start": "00:10:30",
+    "end": "00:13:30",
+    "start_sec": 630.0,
+    "end_sec": 810.0,
+    "title": "P1-gray+P5-khaki+P33-gray_vs_P24-olive",
+    "file": "02_P1-gray+P5-khaki+P33-gray_vs_P24-olive.mp4"
+  }
+]

@@ -1,0 +1,83 @@
+[
+  {
+    "id": 1,
+    "start": "00:00:00",
+    "end": "00:20:23",
+    "start_sec": 0.0,
+    "end_sec": 1223.0,
+    "title": "?_vs_A-gray+B-gray+C-green+D-teal",
+    "file": "01_?_vs_A-gray+B-gray+C-green+D-teal.webm"
+  },
+  {
+    "id": 2,
+    "start": "00:20:23",
+    "end": "00:26:47",
+    "start_sec": 1223.0,
+    "end_sec": 1607.0,
+    "title": "D-olive_vs_A-teal+B-green+C-blue",
+    "file": "02_D-olive_vs_A-teal+B-green+C-blue.webm"
+  },
+  {
+    "id": 3,
+    "start": "00:26:47",
+    "end": "00:33:12",
+    "start_sec": 1607.0,
+    "end_sec": 1992.0,
+    "title": "C-gray+D-green_vs_A-blue+B-gray",
+    "file": "03_C-gray+D-green_vs_A-blue+B-gray.webm"
+  },
+  {
+    "id": 4,
+    "start": "00:33:12",
+    "end": "00:41:04",
+    "start_sec": 1992.0,
+    "end_sec": 2464.0,
+    "title": "C-green_vs_A-teal+B-gray+D-gray",
+    "file": "04_C-green_vs_A-teal+B-gray+D-gray.webm"
+  },
+  {
+    "id": 5,
+    "start": "00:41:04",
+    "end": "00:55:39",
+    "start_sec": 2464.0,
+    "end_sec": 3339.0,
+    "title": "D-gray_vs_A-gray+B-gray+C-gray",
+    "file": "05_D-gray_vs_A-gray+B-gray+C-gray.webm"
+  },
+  {
+    "id": 6,
+    "start": "00:55:39",
+    "end": "01:00:42",
+    "start_sec": 3339.0,
+    "end_sec": 3642.0,
+    "title": "D-teal_vs_A-gray+B-green+C-gray",
+    "file": "06_D-teal_vs_A-gray+B-green+C-gray.webm"
+  },
+  {
+    "id": 7,
+    "start": "01:00:42",
+    "end": "01:28:27",
+    "start_sec": 3642.0,
+    "end_sec": 5307.0,
+    "title": "?_vs_A-teal+B-gray+C-green+D-green",
+    "file": "07_?_vs_A-teal+B-gray+C-green+D-green.webm"
+  },
+  {
+    "id": 8,
+    "start": "01:28:27",
+    "end": "01:39:53",
+    "start_sec": 5307.0,
+    "end_sec": 5993.0,
+    "title": "?_vs_A-blue+B-gray+C-green+D-gray",
+    "file": "08_?_vs_A-blue+B-gray+C-green+D-gray.webm"
+  },
+  {
+    "id": 9,
+    "start": "01:39:53",
+    "end": "01:43:40",
+    "start_sec": 5993.0,
+    "end_sec": 6219.881,
+    "title": "D-olive_vs_A-gray+B-blue+C-green",
+    "file": "09_D-olive_vs_A-gray+B-blue+C-green.webm"
+  }
+]

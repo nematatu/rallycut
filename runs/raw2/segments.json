@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "start": "00:00:00",
+    "end": "00:04:30",
+    "start_sec": 0.0,
+    "end_sec": 270.0,
+    "title": "P7-olive_vs_P6-brown+P3-green+P4-gray",
+    "file": "01_P7-olive_vs_P6-brown+P3-green+P4-gray.webm"
+  },
+  {
+    "id": 2,
+    "start": "00:46:00",
+    "end": "00:49:30",
+    "start_sec": 2760.0,
+    "end_sec": 2970.0,
+    "title": "P7-olive_vs_P24-gray+P26-brown+P109-gray",
+    "file": "02_P7-olive_vs_P24-gray+P26-brown+P109-gray.webm"
+  },
+  {
+    "id": 3,
+    "start": "01:20:00",
+    "end": "01:24:00",
+    "start_sec": 4800.0,
+    "end_sec": 5040.0,
+    "title": "P120-gray_vs_P26-brown+P27-brown+P88-brown",
+    "file": "03_P120-gray_vs_P26-brown+P27-brown+P88-brown.webm"
+  },
+  {
+    "id": 4,
+    "start": "01:33:00",
+    "end": "01:36:00",
+    "start_sec": 5580.0,
+    "end_sec": 5760.0,
+    "title": "P25-olive+P21-gray_vs_P27-brown+P4-gray",
+    "file": "04_P25-olive+P21-gray_vs_P27-brown+P4-gray.webm"
+  }
+]

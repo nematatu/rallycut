@@ -1,0 +1,12 @@
+*
+!*/
+!*.py
+!*.md
+!*.json
+!*.txt
+!*.sh
+!*.yaml
+!*.yml
+!.gitignore
+testdata/
+.venv/
