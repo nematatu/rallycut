@@ -1,0 +1,60 @@
+{
+ "video": "court2sf",
+ "preds": [],
+ "gt": [
+  768,
+  1396,
+  2096,
+  3495,
+  4721,
+  5944
+ ],
+ "tp": 0,
+ "fp": 0,
+ "precision": 0.0,
+ "recall": 0.0,
+ "rows": [
+  {
+   "gt": 768,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 1396,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 2096,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 3495,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 4721,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 5944,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  }
+ ]
+}
