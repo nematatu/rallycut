@@ -1,0 +1,88 @@
+{
+ "video": "gltc",
+ "variant": "F_filter",
+ "n_filtered": 5576,
+ "n_samples": 15287,
+ "n_rallies": 220,
+ "n_base_rallies": 217,
+ "band_f": {
+  "full": 27,
+  "mid": 28
+ },
+ "band_base": {
+  "full": 25,
+  "mid": 26
+ },
+ "v12_with_f": {
+  "tp": 0,
+  "fp": 6,
+  "precision": 0.0,
+  "recall": 0.0,
+  "rows": [
+   {
+    "gt": 979,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 1722,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3037,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 358.6666564941406,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 360-377 (len 17, minCov 0.15, 直前3セグ最大 14s), 本数31"
+   },
+   {
+    "gt": null,
+    "pred": 866.3333129882812,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 876-905 (len 29, minCov 0.20, 直前3セグ最大 13s), 本数36"
+   },
+   {
+    "gt": null,
+    "pred": 1342.3333740234375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 1344-1361 (len 17, minCov 0.15, 直前3セグ最大 13s), 本数36"
+   },
+   {
+    "gt": null,
+    "pred": 1831.3333740234375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 1832-1868 (len 36, minCov 0.00, 直前3セグ最大 19s), 本数30"
+   },
+   {
+    "gt": null,
+    "pred": 2353.666748046875,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 2355-2376 (len 21, minCov 0.00, 直前3セグ最大 13s), 本数30"
+   },
+   {
+    "gt": null,
+    "pred": 2784.666748046875,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 2821-2843 (22s, LS=21) -> 遡行 2785 (遡行距離 37s, 着地セグ 4s), 本数29"
+   }
+  ],
+  "LS": 20.84170532226563
+ }
+}

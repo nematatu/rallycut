@@ -1,0 +1,129 @@
+{
+ "video": "court3",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  4,
+  21,
+  0,
+  11,
+  23,
+  13
+ ],
+ "n_id_rallies": 316,
+ "n_base_rallies": 299,
+ "band_base": {
+  "full": 65,
+  "mid": 66
+ },
+ "band_id": {
+  "full": 77,
+  "mid": 79
+ },
+ "hop": {
+  "switches": 4743,
+  "labeled": 26344,
+  "nonplayer": 16758,
+  "nonplayer_rate": 0.636122077133313,
+  "band_labeled": 6799,
+  "band_nonplayer": 4787,
+  "band_nonplayer_rate": 0.704074128548316
+ },
+ "base_rallies_nonmain_supported": 246,
+ "v12_with_id": {
+  "tp": 0,
+  "fp": 5,
+  "precision": 0.0,
+  "recall": 0.0,
+  "rows": [
+   {
+    "gt": 690,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 1468,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2262,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2828,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3757,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 4454,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 1060.3333740234375,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 1071-1111 (40s, LS=28) -> 遡行 1060 (遡行距離 11s, 着地セグ 13s), 本数71"
+   },
+   {
+    "gt": null,
+    "pred": 2023.6666259765625,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 2030-2055 (len 25, minCov 0.00, 直前3セグ最大 16s), 本数68"
+   },
+   {
+    "gt": null,
+    "pred": 2740.666748046875,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 2740-2757 (len 17, minCov 0.15, 直前3セグ最大 21s), 本数59"
+   },
+   {
+    "gt": null,
+    "pred": 3531.0,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3533-3558 (len 25, minCov 0.00, 直前3セグ最大 19s), 本数49"
+   },
+   {
+    "gt": null,
+    "pred": 4135.33349609375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 4137-4154 (len 17, minCov 0.10, 直前3セグ最大 14s), 本数40"
+   }
+  ],
+  "LS": 27.6251220703125
+ },
+ "v12_base_repro": {
+  "tp": 0,
+  "fp": 7,
+  "precision": 0.0,
+  "recall": 0.0
+ }
+}

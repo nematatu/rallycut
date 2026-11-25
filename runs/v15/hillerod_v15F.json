@@ -1,0 +1,74 @@
+{
+ "video": "hillerod",
+ "variant": "F_filter",
+ "n_filtered": 5518,
+ "n_samples": 10600,
+ "n_rallies": 155,
+ "n_base_rallies": 177,
+ "band_f": {
+  "full": 46,
+  "mid": 48
+ },
+ "band_base": {
+  "full": 61,
+  "mid": 64
+ },
+ "v12_with_f": {
+  "tp": 0,
+  "fp": 3,
+  "precision": 0.0,
+  "recall": 0.0,
+  "rows": [
+   {
+    "gt": 1765,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2152,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3305,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3862,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 2119.840087890625,
+    "err": null,
+    "ok": false,
+    "reason": "R-rescue: 領域 2124-2143 (len 19, minCov 0.30, 直前3セグ最大 22s), 本数42"
+   },
+   {
+    "gt": null,
+    "pred": 2714.39990234375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 2716-2756 (len 40, minCov 0.15, 直前3セグ最大 13s), 本数34"
+   },
+   {
+    "gt": null,
+    "pred": 3542.239990234375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3541-3585 (len 44, minCov 0.00, 直前3セグ最大 4s), 本数56"
+   }
+  ],
+  "LS": 17.424023437500004
+ }
+}

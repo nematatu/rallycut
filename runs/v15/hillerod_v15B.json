@@ -1,0 +1,115 @@
+{
+ "video": "hillerod",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  1,
+  0,
+  9,
+  6,
+  5,
+  14
+ ],
+ "n_id_rallies": 195,
+ "n_base_rallies": 177,
+ "band_base": {
+  "full": 61,
+  "mid": 64
+ },
+ "band_id": {
+  "full": 57,
+  "mid": 59
+ },
+ "hop": {
+  "switches": 3990,
+  "labeled": 10565,
+  "nonplayer": 5884,
+  "nonplayer_rate": 0.5569332702318978,
+  "band_labeled": 3342,
+  "band_nonplayer": 2365,
+  "band_nonplayer_rate": 0.7076600837821664
+ },
+ "base_rallies_nonmain_supported": 96,
+ "v12_with_id": {
+  "tp": 1,
+  "fp": 5,
+  "precision": 0.16666666666666666,
+  "recall": 0.25,
+  "rows": [
+   {
+    "gt": 1765,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2152,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3305,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3862,
+    "pred": 3868.639892578125,
+    "err": 6.639892578125,
+    "ok": true,
+    "reason": "S: 長大セグメント 3879-3909 (31s, LS=31) -> 遡行 3869 (遡行距離 10s, 着地セグ 2s), 本数24"
+   },
+   {
+    "gt": null,
+    "pred": 1721.1199951171875,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 1723-1757 (len 34, minCov 0.00, 直前3セグ最大 16s), 本数31"
+   },
+   {
+    "gt": null,
+    "pred": 1988.3199462890625,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 2002-2035 (33s, LS=31) -> 遡行 1988 (遡行距離 14s, 着地セグ 7s), 本数19"
+   },
+   {
+    "gt": null,
+    "pred": 2453.919921875,
+    "err": null,
+    "ok": false,
+    "reason": "R-rescue: 領域 2460-2483 (len 23, minCov 0.05, 直前3セグ最大 48s), 本数26"
+   },
+   {
+    "gt": null,
+    "pred": 3116.639892578125,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3118-3153 (len 35, minCov 0.15, 直前3セグ最大 31s), 本数48"
+   },
+   {
+    "gt": null,
+    "pred": 3534.56005859375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3535-3614 (len 79, minCov 0.00, 直前3セグ最大 4s), 本数30"
+   }
+  ],
+  "LS": 30.719970703125
+ },
+ "v12_base_repro": {
+  "tp": 3,
+  "fp": 2,
+  "precision": 0.6,
+  "recall": 0.75
+ }
+}

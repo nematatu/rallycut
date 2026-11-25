@@ -1,0 +1,185 @@
+{
+ "video": "court5",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  31,
+  11,
+  14,
+  6,
+  13,
+  29
+ ],
+ "n_id_rallies": 635,
+ "n_base_rallies": 624,
+ "band_base": {
+  "full": 120,
+  "mid": 122
+ },
+ "band_id": {
+  "full": 127,
+  "mid": 132
+ },
+ "hop": {
+  "switches": 18574,
+  "labeled": 51489,
+  "nonplayer": 39048,
+  "nonplayer_rate": 0.7583755753656121,
+  "band_labeled": 10989,
+  "band_nonplayer": 8853,
+  "band_nonplayer_rate": 0.8056238056238056
+ },
+ "base_rallies_nonmain_supported": 564,
+ "v12_with_id": {
+  "tp": 1,
+  "fp": 10,
+  "precision": 0.09090909090909091,
+  "recall": 0.1111111111111111,
+  "rows": [
+   {
+    "gt": 5085,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 5885,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 6895,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 7615,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 8445,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 9435,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 10085,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 10945,
+    "pred": 10967.3330078125,
+    "err": 22.3330078125,
+    "ok": true,
+    "reason": "R-main: 領域 10966-10998 (len 32, minCov 0.00, 直前3セグ最大 9s), 本数53"
+   },
+   {
+    "gt": 11715,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 1647.6666259765625,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 1648-1718 (len 70, minCov 0.00, 直前3セグ最大 6s), 本数34"
+   },
+   {
+    "gt": null,
+    "pred": 3421.666748046875,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3421-3454 (len 33, minCov 0.00, 直前3セグ最大 6s), 本数45"
+   },
+   {
+    "gt": null,
+    "pred": 5159.33349609375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 5160-5178 (len 18, minCov 0.10, 直前3セグ最大 7s), 本数95"
+   },
+   {
+    "gt": null,
+    "pred": 5674.33349609375,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 5684-5758 (73s, LS=34) -> 遡行 5674 (遡行距離 10s, 着地セグ 18s), 本数41"
+   },
+   {
+    "gt": null,
+    "pred": 6527.66650390625,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 6550-6585 (35s, LS=34) -> 遡行 6528 (遡行距離 22s, 着地セグ 2s), 本数49"
+   },
+   {
+    "gt": null,
+    "pred": 8016.66650390625,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 8018-8033 (len 15, minCov 0.20, 直前3セグ最大 33s), 本数92"
+   },
+   {
+    "gt": null,
+    "pred": 8401.0,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 8419-8486 (67s, LS=34) -> 遡行 8401 (遡行距離 18s, 着地セグ 7s), 本数20"
+   },
+   {
+    "gt": null,
+    "pred": 9658.0,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 9670-9725 (55s, LS=34) -> 遡行 9658 (遡行距離 12s, 着地セグ 4s), 本数95"
+   },
+   {
+    "gt": null,
+    "pred": 10266.6669921875,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 10270-10318 (len 48, minCov 0.20, 直前3セグ最大 4s), 本数40"
+   },
+   {
+    "gt": null,
+    "pred": 11750.3330078125,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 11752-11797 (len 45, minCov 0.00, 直前3セグ最大 28s), 本数54"
+   }
+  ],
+  "LS": 33.666162109375
+ },
+ "v12_base_repro": {
+  "tp": 3,
+  "fp": 14,
+  "precision": 0.17647058823529413,
+  "recall": 0.3333333333333333
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "video": "pool2",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  8,
+  2,
+  6,
+  4
+ ],
+ "n_id_rallies": 120,
+ "n_base_rallies": 117,
+ "points_base": {
+  "n_points": 101,
+  "n_pairs": 100,
+  "separated": 90,
+  "separation_rate": 0.9,
+  "n_segments_in_play": 115,
+  "contaminated": 1,
+  "contamination_rate": 0.008695652173913044
+ },
+ "points_id": {
+  "n_points": 101,
+  "n_pairs": 100,
+  "separated": 87,
+  "separation_rate": 0.87,
+  "n_segments_in_play": 119,
+  "contaminated": 8,
+  "contamination_rate": 0.06722689075630252
+ },
+ "band_base": {
+  "full": 2,
+  "mid": 3
+ },
+ "band_id": {
+  "full": 3,
+  "mid": 4
+ },
+ "hop": {
+  "switches": 2998,
+  "labeled": 10675,
+  "nonplayer": 4278,
+  "nonplayer_rate": 0.4007494145199063,
+  "band_labeled": 465,
+  "band_nonplayer": 251,
+  "band_nonplayer_rate": 0.5397849462365591
+ },
+ "base_rallies_nonmain_supported": 39,
+ "v12_with_id": {
+  "tp": 0,
+  "fp": 2,
+  "precision": 0.0,
+  "recall": 0.0,
+  "rows": [
+   {
+    "gt": 453,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 1011,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 375.6000061035156,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 381-417 (len 36, minCov 0.15, 直前3セグ最大 7s), 本数30"
+   },
+   {
+    "gt": null,
+    "pred": 1055.52001953125,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 1064-1091 (len 27, minCov 0.00, 直前3セグ最大 25s), 本数62"
+   }
+  ],
+  "LS": 22.09801483154296
+ },
+ "v12_base_repro": {
+  "tp": 2,
+  "fp": 0,
+  "precision": 1.0,
+  "recall": 1.0
+ }
+}

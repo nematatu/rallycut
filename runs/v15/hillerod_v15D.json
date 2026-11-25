@@ -1,0 +1,101 @@
+{
+ "video": "hillerod",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  1,
+  0,
+  11,
+  15,
+  6,
+  16
+ ],
+ "n_id_rallies": 197,
+ "n_base_rallies": 177,
+ "band_base": {
+  "full": 61,
+  "mid": 64
+ },
+ "band_id": {
+  "full": 49,
+  "mid": 52
+ },
+ "hop": {
+  "switches": 3752,
+  "labeled": 10483,
+  "nonplayer": 5518,
+  "nonplayer_rate": 0.5263760373938758,
+  "band_labeled": 3284,
+  "band_nonplayer": 2297,
+  "band_nonplayer_rate": 0.6994518879415347
+ },
+ "base_rallies_nonmain_supported": 80,
+ "v12_with_id": {
+  "tp": 1,
+  "fp": 3,
+  "precision": 0.25,
+  "recall": 0.25,
+  "rows": [
+   {
+    "gt": 1765,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2152,
+    "pred": 2181.280029296875,
+    "err": 29.280029296875,
+    "ok": true,
+    "reason": "S: 長大セグメント 2204-2270 (66s, LS=36) -> 遡行 2181 (遡行距離 23s, 着地セグ 18s), 本数28"
+   },
+   {
+    "gt": 3305,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3862,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 1727.3599853515625,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 1729-1757 (len 28, minCov 0.00, 直前3セグ最大 12s), 本数32"
+   },
+   {
+    "gt": null,
+    "pred": 3449.280029296875,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3451-3466 (len 15, minCov 0.20, 直前3セグ最大 9s), 本数86"
+   },
+   {
+    "gt": null,
+    "pred": 3831.679931640625,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 3832-3849 (len 17, minCov 0.20, 直前3セグ最大 7s), 本数34"
+   }
+  ],
+  "LS": 36.19200439453124
+ },
+ "v12_base_repro": {
+  "tp": 3,
+  "fp": 2,
+  "precision": 0.6,
+  "recall": 0.75
+ }
+}

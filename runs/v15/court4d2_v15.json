@@ -1,0 +1,115 @@
+{
+ "video": "court4d2",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  3,
+  27,
+  8,
+  5,
+  4,
+  0
+ ],
+ "n_id_rallies": 288,
+ "n_base_rallies": 310,
+ "band_base": {
+  "full": 39,
+  "mid": 42
+ },
+ "band_id": {
+  "full": 55,
+  "mid": 59
+ },
+ "hop": {
+  "switches": 9124,
+  "labeled": 31426,
+  "nonplayer": 16813,
+  "nonplayer_rate": 0.5350028638706803,
+  "band_labeled": 6061,
+  "band_nonplayer": 3746,
+  "band_nonplayer_rate": 0.6180498267612605
+ },
+ "base_rallies_nonmain_supported": 179,
+ "v12_with_id": {
+  "tp": 2,
+  "fp": 3,
+  "precision": 0.4,
+  "recall": 0.3333333333333333,
+  "rows": [
+   {
+    "gt": 881,
+    "pred": 907.6666870117188,
+    "err": 26.66668701171875,
+    "ok": true,
+    "reason": "R-main: 領域 908-924 (len 16, minCov 0.20, 直前3セグ最大 24s), 本数40"
+   },
+   {
+    "gt": 1658,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2300,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3326,
+    "pred": 3349.666748046875,
+    "err": 23.666748046875,
+    "ok": true,
+    "reason": "R-main: 領域 3351-3390 (len 39, minCov 0.15, 直前3セグ最大 18s), 本数32"
+   },
+   {
+    "gt": 4343,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 5246,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 2760.333251953125,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 2774-2827 (53s, LS=48) -> 遡行 2760 (遡行距離 14s, 着地セグ 12s), 本数104"
+   },
+   {
+    "gt": null,
+    "pred": 4400.33349609375,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 4399-4418 (len 19, minCov 0.15, 直前3セグ最大 6s), 本数57"
+   },
+   {
+    "gt": null,
+    "pred": 4834.66650390625,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 4843-4941 (98s, LS=48) -> 遡行 4835 (遡行距離 8s, 着地セグ 3s), 本数28"
+   }
+  ],
+  "LS": 47.94165954589843
+ },
+ "v12_base_repro": {
+  "tp": 0,
+  "fp": 8,
+  "precision": 0.0,
+  "recall": 0.0
+ }
+}

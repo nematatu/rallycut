@@ -1,0 +1,101 @@
+{
+ "video": "ptcourt4",
+ "sel": {
+  "court_min": 150.0,
+  "spd_min": 0.15,
+  "spread_min": 60.0,
+  "kmax": 6
+ },
+ "player_cluster_ids": [
+  6,
+  41,
+  29,
+  9,
+  12,
+  1
+ ],
+ "n_id_rallies": 177,
+ "n_base_rallies": 166,
+ "band_base": {
+  "full": 39,
+  "mid": 39
+ },
+ "band_id": {
+  "full": 32,
+  "mid": 36
+ },
+ "hop": {
+  "switches": 5900,
+  "labeled": 19379,
+  "nonplayer": 14724,
+  "nonplayer_rate": 0.7597915269105733,
+  "band_labeled": 4321,
+  "band_nonplayer": 3704,
+  "band_nonplayer_rate": 0.857208979402916
+ },
+ "base_rallies_nonmain_supported": 146,
+ "v12_with_id": {
+  "tp": 0,
+  "fp": 3,
+  "precision": 0.0,
+  "recall": 0.0,
+  "rows": [
+   {
+    "gt": 1191,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 1881,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 2943,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": 3471,
+    "pred": null,
+    "err": null,
+    "ok": false,
+    "reason": null
+   },
+   {
+    "gt": null,
+    "pred": 962.0,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 963-979 (len 16, minCov 0.20, 直前3セグ最大 9s), 本数44"
+   },
+   {
+    "gt": null,
+    "pred": 2013.6666259765625,
+    "err": null,
+    "ok": false,
+    "reason": "R-main: 領域 2016-2045 (len 29, minCov 0.00, 直前3セグ最大 9s), 本数59"
+   },
+   {
+    "gt": null,
+    "pred": 3211.0,
+    "err": null,
+    "ok": false,
+    "reason": "S: 長大セグメント 3229-3320 (92s, LS=55) -> 遡行 3211 (遡行距離 18s, 着地セグ 13s), 本数58"
+   }
+  ],
+  "LS": 55.46660156249997
+ },
+ "v12_base_repro": {
+  "tp": 1,
+  "fp": 3,
+  "precision": 0.25,
+  "recall": 0.25
+ }
+}
