@@ -1,0 +1,73 @@
+{
+ "video": "hillerod",
+ "fb32": false,
+ "identity_health": 0.057803468208092484,
+ "li_level": 0,
+ "reliability": 1.0,
+ "rel_q": 0.08,
+ "distrust": 0.0,
+ "vtype": [
+  "ok"
+ ],
+ "contra": 0.06,
+ "under60": 0.10714285714285714,
+ "solo_active": false,
+ "preds": [
+  {
+   "t": 1735.0,
+   "reason": "swapA: cnt20 seg1735 swapCmax1.0 turn0.8 gap66 (orig 66) rest5 veto1.0 li[swapC1.0 n1 turn0.8888888888888888 sig1.0 maxNone] [R@1735]"
+  },
+  {
+   "t": 2124.0,
+   "reason": "match: cnt23 seg389 swapCmax0.0 turn0.6666666666666667 gap30 (orig 30) rest5 veto0.0 li[swapC1.0 n1 turn0.8571428571428572 sigNone max0.5] [R@2124]"
+  },
+  {
+   "t": 3286.0,
+   "reason": "swapB: cnt73 seg1162 swapCmax0.5 turn0.5555555555555556 gap79 (orig 79) rest12 veto0.5 li[swapC0.0 n3 turn0.4 sig0.0 max0.0] [R@3286]"
+  },
+  {
+   "t": 3858.080078125,
+   "reason": "match: cnt30 seg572 swapCmax0.0 turn0.6923076923076923 gap173 (orig 173) rest5 veto0.0 li[swapC0.5 n2 turn0.7142857142857143 sigNone max0.5] [Q@3858]"
+  }
+ ],
+ "gt": [
+  1765,
+  2152,
+  3305,
+  3862
+ ],
+ "tp": 4,
+ "fp": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 1765,
+   "pred": 1735.0,
+   "err": -30.0,
+   "ok": true,
+   "reason": "swapA: cnt20 seg1735 swapCmax1.0 turn0.8 gap66 (orig 66) rest5 veto1.0 li[swapC1.0 n1 turn0.8888888888888888 sig1.0 maxNone] [R@1735]"
+  },
+  {
+   "gt": 2152,
+   "pred": 2124.0,
+   "err": -28.0,
+   "ok": true,
+   "reason": "match: cnt23 seg389 swapCmax0.0 turn0.6666666666666667 gap30 (orig 30) rest5 veto0.0 li[swapC1.0 n1 turn0.8571428571428572 sigNone max0.5] [R@2124]"
+  },
+  {
+   "gt": 3305,
+   "pred": 3286.0,
+   "err": -19.0,
+   "ok": true,
+   "reason": "swapB: cnt73 seg1162 swapCmax0.5 turn0.5555555555555556 gap79 (orig 79) rest12 veto0.5 li[swapC0.0 n3 turn0.4 sig0.0 max0.0] [R@3286]"
+  },
+  {
+   "gt": 3862,
+   "pred": 3858.080078125,
+   "err": -3.919921875,
+   "ok": true,
+   "reason": "match: cnt30 seg572 swapCmax0.0 turn0.6923076923076923 gap173 (orig 173) rest5 veto0.0 li[swapC0.5 n2 turn0.7142857142857143 sigNone max0.5] [Q@3858]"
+  }
+ ]
+}

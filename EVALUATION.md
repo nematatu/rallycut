@@ -3568,3 +3568,120 @@ TOYOTA INTERNATIONAL CHALLENGE Court 1 2026-11-25
 取得後は testdata/ に置き、GT を検出前に目視のみで作り
 (gt/ground_truth_v31.json)、runs/v31/run_v31h.py の NAME 等を書き換えて
 全段を実行し、P31F 無変更で評価すること。検出はブロック単位で再開可能。
+
+## v32 の作業 (2026-11-26) — 改善しなかった。P32F は P30F とビット同一
+
+**結論: 改善しなかった。** v31 診断に直結する2つの修正
+(候補輸入規則の変更、同一性死時の base ラリーフォールバック) を
+実装して測ったが、全構成が開発14動画で悪化した。dutch1 は
+候補カバー 8/8 を達成しても TP0 のままで、base ラリーで構造特徴を
+再構築すると今度はノイズラリーが真の休憩を橋渡しして gap が
+崩壊する (GT3487 候補の gap 994→25 秒)。よって P32F の選択器は
+P30F とビット同一とし (開発14動画 TP58/FP20、P 0.74/R 0.69)、
+fb32 は実装済みだが既定 OFF とする。held-out #15 は今回も未実施
+(後述。形式一覧は取得できたが実ダウンロードがボット確認で停止)。
+
+### 検証基盤
+
+- `gen_v32.py`: 輸入規則変種の v20→v23→v27 チェーンを
+  runs/v32/<rule>/ に再生成する (ベースライン dir は不変)。
+  再生成がベースラインを完全再現することを pool2 で検証済み
+  (候補 JSON の全フィールド diff 0)。
+- `pipeline_v32.py`: pipeline_v30.py のフォーク + fb32。
+  fb32_on=False で P30F と pred レベルでビット同一を14動画で検証済み。
+
+### 実験1: 候補輸入規則 (diag_v32.py / gen_v32.py / grid_v32_imp.py)
+
+カバー (v20 統合候補、±30 秒、v16+J+V 合成 pred で測定):
+旧規則 75/84 → dist30 76/84、usable30 76/84。dutch1 は両規則で
+6/8→8/8 (GT3487 に 3460/3495、GT4300 に 4318/4320 が復活し、
+狙い通り)。ただし irish は dist30 で 6/6→5/6 に後退した
+(輸入増で gap_end グループ化が変わり、GT3310 をカバーしていた
+V 合成 pred が許容外へ移動)。
+
+end-to-end (P30F 無変更、開発14動画、対照 TP58/FP20):
+- dist30 全動画: TP56/FP25 (P 0.69/R 0.67)。irish TP6→5・FP0→1、
+  court1 TP5→4・FP1→3、court5d2 FP7→9。dutch1 は TP0/FP2 で
+  件数不変 (FP の pred が 3100→3182 に移動したのみ)。
+- usable30 全動画: TP55/FP26 (P 0.68/R 0.65)。dist30 の退化に加え
+  court5 TP7→6・FP2→3。「使える」の定義 (gap_len>=40) では
+  輸入が氾濫する (court5d2 で輸入 56→181、V 18→56 件)。
+- iddead ゲート限定: G1 (li_level==0 かつ under60>=0.5 =
+  dutch1+court1) に dist30 を限定すると TP57/FP22 で悪化
+  (court1 の退化をそのまま取り込む)。G4 (under60>=0.6 =
+  dutch1 のみ) では TP58/FP20 でベースラインと完全一致
+  (dutch1 の件数が変わらないため当然)。
+- 判定: 不採用。v31 (g) の v27 レベルマージと同じく、カバーの
+  回復は選択器の受理に結びつかない。復活候補の同一性証拠が
+  ノイズであることが根本原因 (実験2の診断参照)。
+
+### 実験2: 同一性死フォールバック fb32 (grid_v32_fb.py)
+
+pipeline_v32.select は、動画の identity_health H が閾値未満の
+とき構造特徴の基礎ラリーを F (v16/v18 の L1 フィルタ済み) から
+base (未フィルタ、l1 npz の rallies_base) に差し替える
+(cnt/cnt_fb/cnt_u/rest/ctx/n_after、および fb32_gap=True では
+候補 gap/gap_len を base の next_subst_start で再構築)。
+グリッド (閾値 {1.0, 0.15, 0.12, 0.10, 0.06} × gap {有, 無}、
+ベースライン候補) は全構成で悪化した:
+- 最良でも thr=0.06/gap無しで TP56/FP22 (発火は hillerod・court3・
+  court2sf・court4 の4動画のみなのに hillerod が TP4→2)。
+- gap 再構築は全閾値で gap 無しより悪い (thr=1.0: TP32/FP42
+  vs TP52/FP28)。H は dutch1 (0.096) と健常動画を分離しない
+  (12/14 動画が H<0.15、court2sf 0.019、court3 0.047)。
+- dutch1 は全構成で TP0 (gap 有りで FP 2→1 のみ)。ラリー数は
+  設計通り回復する (区間2: union 22→base 60 本、区間3: 6→53 本)
+  が、選択は変わらなかった。
+
+併用 (dist30/usable30 候補 + fb32、dutch1): TP0/FP2〜3 で不変。
+
+### dutch1 のクラスタ診断 (diag_v32b.py)
+
+dist30+fb32(gap有り) で GT3487/4300 のクラスタを実測:
+- GT3487 の V 候補クラスタ @3460: cnt(base) 59 と本数は回復したが、
+  base gap は 25 秒に崩壊した。base ラリー 531 本には非選手の
+  動き (審判・隣接コート・ウォームアップ) が大量に含まれ、
+  真の休憩 (BANDS では 3487→3585 の約98秒) がノイズラリーで
+  橋渡しされる。turn 0.31 / swapC 0.17 / li_swapC 0.0 で、
+  gap 25 のクラスタを受理する経路は存在しない。
+- GT4300 のクラスタ @4320: gap 24、turn 0.38、swapC 0.23、
+  li_swapC 0.4。同様に受理不能。
+- FP @3182 は turn 0.464 と全 GT クラスタより高く、base cnt 165
+  で swapA が発火する (カスケード増幅は base 化でむしろ強まる)。
+**結論: dutch1 では同一性フィルタがラリーを壊すが、フィルタを
+外すとノイズが休憩を壊す。現行の検出・ラリー定義のままでは、
+構造特徴の基礎ラリーの選び方に解はない。** 次に手を付けるなら
+ラリー定義そのもの (選手らしい動きへの事前フィルタを同一性と
+独立に作る) か、スコアボード等の別信号になる。
+
+### v32 の実装
+
+- `pipeline_v32.py`: P32F = P30F ビット同一 (fb32_on=False)。
+  fb32 機構 (fb32_on / fb32_h_thr / fb32_gap) は実装済み・既定 OFF。
+- `gen_v32.py` / `grid_v32_imp.py` / `grid_v32_fb.py` /
+  `diag_v32.py` / `diag_v32b.py`: 生成・評価・診断スクリプト。
+- 候補と結果: runs/v32/dist30/・runs/v32/usable30/ (v20/v23/v27)、
+  runs/v32/gatedG1・gatedG4 (混合 dir)、runs/v32/grid_*.json、
+  runs/v32/*_v32_v32final.json (P32F の最終結果)。
+- `runs/v32/run_v32h.py`: held-out #15 用ラッパー (P32F 版)。
+
+### 開発評価 (14 動画、GT84 件)
+
+P32F は P30F と pred レベルでビット同一: **P 0.74 / R 0.69
+(TP58/FP20)**。動画別内訳は v31 節の表と同一。
+
+### held-out #15: 未実施 (ダウンロードがボット確認で停止)
+
+v31 で未試行だった候補 TOYOTA INTERNATIONAL CHALLENGE Court 1
+2026-11-25 (YouTube aZ8s3UJH0wY、別大会・別会場・別カメラ、
+全長 39,197 秒) を試した。android クライアントで形式一覧の
+取得には成功したが、実ダウンロード (format 18、冒頭 9,900 秒の
+セクション取得) が "Sign in to confirm you're not a bot" で
+停止した。ハードストップ規則に従い、クッキー等の認証迂回は
+使わず、再試行もしない。DimVDjESnjA / gba3cMyirbQ は v31 で
+403 済みのため再試行しない。
+**再開手順は v31 節の通り** (Mac 側で取得 → testdata/toyota1_v32.mp4
+→ GT を目視で作成し gt/ground_truth_v32.json → runs/v32/run_v32h.py
+の geometry/extract/stages/l1/features/v18/v19/v20f/v23f/v27f/select
+を順に実行)。P32F は P30F とビット同一のため、held-out を行えば
+それは P30F の汎化測定になる。
