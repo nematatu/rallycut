@@ -1,0 +1,49 @@
+{
+ "video": "pool2",
+ "identity_health": 0.152,
+ "li_level": 0,
+ "reliability": 0.4937304075235109,
+ "rel_q": 0.2413793103448276,
+ "distrust": 0.5062695924764891,
+ "vtype": [
+  "over",
+  "contra"
+ ],
+ "contra": 0.20689655172413793,
+ "under60": 0.3076923076923077,
+ "solo_active": true,
+ "preds": [
+  {
+   "t": 425.0400085449219,
+   "reason": "swapA: cnt31 seg425 swapCmax1.0 turn0.5454545454545454 gap41 (orig 41) rest5 veto1.0 li[swapC0.5 n2 turn0.8 sig1.0 max0.5] [Q@425]"
+  },
+  {
+   "t": 1007.0,
+   "reason": "swapA: cnt41 seg582 swapCmax1.0 turn0.4545454545454546 gap27 (orig 27) rest32 veto0.8333333333333334 li[swapC0.8 n3 turn0.4444444444444444 sig1.0 max0.8] [R@1007]"
+  }
+ ],
+ "gt": [
+  453,
+  1011
+ ],
+ "tp": 2,
+ "fp": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 453,
+   "pred": 425.0400085449219,
+   "err": -27.959991455078125,
+   "ok": true,
+   "reason": "swapA: cnt31 seg425 swapCmax1.0 turn0.5454545454545454 gap41 (orig 41) rest5 veto1.0 li[swapC0.5 n2 turn0.8 sig1.0 max0.5] [Q@425]"
+  },
+  {
+   "gt": 1011,
+   "pred": 1007.0,
+   "err": -4.0,
+   "ok": true,
+   "reason": "swapA: cnt41 seg582 swapCmax1.0 turn0.4545454545454546 gap27 (orig 27) rest32 veto0.8333333333333334 li[swapC0.8 n3 turn0.4444444444444444 sig1.0 max0.8] [R@1007]"
+  }
+ ]
+}
