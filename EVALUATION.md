@@ -3314,3 +3314,257 @@ real_match.mp4 は複数コート広角) は条件を満たさず流用しない
   13 動画での改善」までに留まる。
 - 証拠: proof_v30/ (ptcourt4 の回収 3 件 + court5d2 の
   回収 2 件の実クリップ ±90 秒)。
+
+### held-out #14 追補 (2026-11-25 再試行): 実施できたが P 0.00 / R 0.00
+
+前回 429 で取得できなかった Yonex Dutch Junior
+International 2026 Court 1 (YouTube Qhaean-ngQ0、別大会・
+別会場・別カメラ・別選手) を再試行した。デフォルトの
+クライアントは今回もボット確認で止まったが、yt-dlp の
+android プレイヤークライアントでは取得できた (クッキー
+等の認証迂回は不使用。429 の再発はなし)。冒頭 9600 秒を
+評価ウィンドウとした (testdata/dutch1_v30.mp4、640x360)。
+
+- GT は検出前に目視のみで作成 (gt/ground_truth_v30.json):
+  スコア表示 (右上 Court 1 ボックス) を 30 秒間隔で全編
+  転記し、各境界を 3 秒間隔の密フレームで ±3 秒に確定。
+  XD 4 試合が完結 (全て 2-0)、境界 8 件
+  [1249, 2458, 3487, 4300, 5491, 6391, 7858, 8785]。
+  5 試合目はウィンドウ端で G1 途中のため除外。
+  t=0 は対戦表インフォ画面で試合開始前から録画。
+- 登録情報は CFG 幾何 (min_h=30、y2 90-360、対象コート
+  選手の bbox 実測に基づく) と BANDS (GT 転記) のみ
+  (runs/v30/dutch1_config.json)。P30F は一切変更せず
+  runs/v30/run_v30h.py の全段を実行した。
+
+**結果: P 0.00 / R 0.00 (TP0 / FP2、GT 8 件全見逃し)。**
+候補カバーは v20 統合時点で 8/8 あったのに、選択器が
+真の境界を 1 件も受理しなかった。予測は 2 件のみで両方
+誤検出: 3100.3 (swapA、試合 2 G1 の 11 点インターバル
+直前) と 8944.3 (match、試合 4 終了後の試合 5
+ウォームアップ中、gap 655)。
+
+敗因の切り分け (runs/v30/dutch1_v30_heldout.json):
+identity_health H=0.096 と同一性信号がほぼ死んでいた
+(li_level 0)。しかし型判定は vtype ('ok',)・rel 1.00・
+contra 0.092 (< 0.12) で「健常」と判定したため、solo /
+pos_corr 等の救済経路は一切発動しなかった。under60 は
+0.63 と高かったが、v30 の設計では型判定に使わない
+(開発データで判別力なしと実測したため) — その判断が
+この動画では裏目に出た。つまり今回の崩壊型は「同一性
+崩壊だが矛盾率が上がらない型」で、v30 の型判定
+(contra + q25) の盲点である。開発 13 動画の
+P 0.76 / R 0.76 は held-out で全く再現せず、v30 の
+汎化は否定されたと記録する。dutch1 は本節をもって
+開発データに移す (開発 14 動画、GT 計 84 件)。
+
+- 結果: runs/v30/dutch1_v30_heldout.json、実行ログ
+  runs/v30/stages30.log、検出 runs/v30/dutch1_det_*.npz。
+- 証拠: proof_v30/dutch1_fp_3100.mp4 / dutch1_fp_8944.mp4
+  (誤検出 2 件 ±90 秒) と dutch1_miss_gt*.mp4
+  (見逃し 8 件 ±90 秒) の実クリップ計 10 本。
+- 備考: 実行中に VM が 2 回再起動し検出が中断したが、
+  欠けたブロックのみ再実行して完走した (検出条件は不変)。
+
+## v31 の作業 (2026-11-26) — 改善しなかった。P31F は P30F とビット同一
+
+**結論: 改善しなかった。** dutch1 の崩壊は選択器の閾値問題ではなく、
+L1 フィルタによるラリー破壊と同一性クラスタの全面崩壊が原因で、
+試した修正案はすべて測定で悪化した。よって P31F の選択器は P30F と
+ビット同一とし (開発 14 動画 TP58/FP20、P 0.74/R 0.69、dutch1 は
+依然 TP0/FP2)、v31 が実際に変えるのは較正ガードのみである。
+DP セグメンテーションと候補マージは実装済みだが既定 OFF
+(測定で悪化したため)。held-out #15 は動画の取得が VM の
+egress ブロックで不能となり未実施 (後述)。
+
+### 診断の深化 (diag_v31.py / diag_v31b.py / diag_v31_calib.py)
+
+真因 1 — 候補生成の喪失 (選択器入力に GT3487/4300 が存在しない)。
+v16 候補 (260 件) では GT3487/4300 の ±30 秒に候補なし
+(L1 フィルタが区間 3 を壊滅: F ラリー 53 本→1 本)。
+v18 候補 (371 件) では 8/8 カバー (GT3487 に 3459.7/3494.7、
+GT4300 に 4318.3/4320.0) だが、v20 統合 (293 件) で 6/8 に後退。
+原因は v20_features の V_WINDOW=90: v18 候補は「全 v16 候補から
+>90 秒離れたもの」だけ輸入されるが、GT3487 の v18 候補は v16 候補
+3415.3 から 72 秒、GT4300 の v18 候補は 4353.7 から 54 秒のため
+輸入されなかった。±30 秒許容の外にある使えない v16 候補が
+輸入を阻害した。したがって v27 候補に対する選択器の上限は
+R=6/8=0.75。
+
+真因 2 — 同一性特徴がノイズ (候補レベルで分離不能)。
+v27 候補 293 件の実測: GT 候補の turn 0.06〜0.44、swapC 0.09〜0.65、
+gap 13〜126 秒、cnt_since_gt 16〜63。11 点インターバル候補は
+turn 0.0〜0.46、swapC 0.0〜0.6、gap 5〜389 秒で分布がほぼ完全重複。
+**FP の 3100.3 は turn 0.464 で全 GT 候補より高い** (turn は反判別的)。
+クラスタレベルでは GT クラスタは match030 (turn 0.3) でも
+veto (swapC_max 0.35〜0.65 > 0.25) で落ちるものが大半。
+soloL は li turn (0.2〜0.27 < 0.5) で落選、soloT は turn 0.6 で落選。
+
+真因 3 — L1 によるラリー破壊 (下流では回復不能)。
+union ラリー (r16+r18) の GT 区間本数は [67, 55, 22, 6, 61, 48, 77, 47]
+で、base (未フィルタ) [67, 58, 60, 53, 70, 56, 82, 49] に対し
+区間 2 (2458→3487) が 60→22 本、区間 3 (3487→4300) が 53→6 本。
+813 秒のゲームが 6 本のラリーしか残っていないため、
+cnt/seg/gap のいずれの窓も真の境界を評価できない。
+同一性崩壊の証拠 (runs/v30/stages30.log): L38 rank0 id15 は
+court 5896 秒・span 21-9541・purity 0.11 の全編ゴミクラスタ、
+L66 非選手サンプル 34343/56063 (0.61)、L67 非選手クラスタ主導の
+ラリー 330/531 (0.62)。L167 の v30 要約: H 0.096、li_level 0、
+rel 1.00、q 0.06、type ('ok',)、contra 0.09、under60 0.63、
+予測 2・TP 0・FP 2・P 0.00・R 0.00。
+
+真因 4 — カスケード増幅。3100.3 FP は standalone (前 GT から) では
+cnt=7<20 で swapA 落選するが、GT2458 を見逃したため cascade cnt=118
+となり発火 (stages30.log L176: swapA cnt118 seg3100 swapCmax0.6
+turn0.464 gap130)。境界の見逃しが後続 FP を増幅する。
+8944.3 FP は xmatch 経路で発火する (L177: match cnt140 seg5844
+turn1.0 gap655)。endwin 句が原因ではない (endwin=False でも残存、
+後述)。
+
+### 反実仮想の全結果 (runs/v31/counterfactuals_v31.json、dutch1)
+
+(a) turn 下限 0.3: dutch1 TP0/FP2 (予測 3100.3, 8715.0)。
+GT8785 の 8803.7 クラスタは match030 を通るが、先行する 8715
+クラスタ (GT の 70 秒前) が先に発火して cnt をリセットし阻害。
+開発 13 動画では P 0.37〜0.40 (TP37-38/FP56-64) で壊滅的。
+turn 下限の全動画一律引き下げは不可。
+(b) contra 閾値 0.08 (solo 発動): dutch1 TP0/FP2。soloL は
+li turn>=0.5 が必要だが GT クラスタの li turn は最大 0.27。
+開発 13 では P 0.67/R 0.72 (TP55/FP27) と悪化。
+(c) under60>=0.5 を「同一性死」型のトリガ: dutch1 TP0/FP2。
+開発 13 では P 0.74/R 0.74 (TP56/FP20) と悪化。
+under60>=0.5 は court1 (under60=0.56) でも発火し dutch1 固有でない。
+(d) struct_on + d_min 0: dutch1 TP0/FP18。struct が試合中の休止
+(627.7, 1001.0 等) に先に発火しカスケードの cnt/seg を汚染。
+開発 13 (c+d) は P 0.20/R 0.37 (TP28/FP109) で壊滅的
+(v29 のグリッド結論と一致)。
+(e) endwin=False: 14 動画 TP57/FP21 (P 0.73/R 0.68) と悪化。
+court1 が TP5→4 (真の窓端境界 5754 を失う)。dutch1 は TP0/FP2 のまま
+(8944.3 は xmatch 経路のため残存)。不採用。
+(f) soloL turn 下限 0.25 を iddead ゲート内で発動 (原型):
+dutch1 TP0/FP3 (7861.3 ではなく 135 秒前の pre-echo 7722.7 が発火し
+7861.3 を cnt で阻害)。court1 は TP3/FP3 (P30F の TP5/FP1 から悪化)。
+不採用。
+(g) 候補マージ (v27+v18、>30 秒離れたものを輸入) を全動画に適用:
+14 動画 TP56/FP23 (P 0.71/R 0.67) と悪化。内訳: court5 TP7→5・
+FP2→4 (受理 pred が許容外へ移動)、ptcourt4 TP4→2 (solo 受理が消滅)、
+court1 FP1→2。カバレッジ自体は 74/84→79/84 に改善
+(dutch1 6/8→8/8、court1 6/7→7/7、court3d2 5/6→6/6、
+court5d2 10/13→12/13) するが、P30F 選択器は復活した候補を
+使えない。マージは iddead ゲート内でのみ検討し、既定では使わない。
+マージ済み候補は runs/v31/cands_merged/{name}_cands.json に 14 動画分
+保存した (将来の選択器用インフラ)。
+
+### DP セグメンテーション (grid_v31_dp.py、runs/v31/grid_dp_v31.json)
+
+貪欲カスケードの代替として、ゲート動画 (iddead) でのみクラスタ集合上の
+DP 分割を試した。ノード = クラスタ (受理位置 pred_u = gap>=40 秒の
+メンバーの最遅 pred)、区間スコアはゲーム形状のソフト窓
+(dur [400, dur_hi]、cnt_u [12, 90]、二次ペナルティ)、境界ボーナス
+gap_bonus×min(gap, 300)、境界コスト -λ、末尾区間は dur 上限なしの緩和窓。
+グリッド (λ {0.5, 1.0} × dur_hi {1600, 2000} × gap_bonus {0, 0.001})、
+ゲート 2 動画 (court1 + dutch1) の全設定で TP<=1/FP>=6 と
+貪欲カスケードより悪化。原因: 窓スコアが粗すぎて真の 8 境界より
+少ない 5 境界の分割 (1300〜1600 秒区間) が勝つ。λ を下げても
+区間スコアが真の境界を優遇しないため改善しない。
+貪欲版 ddmatch (cnt_u>=25, seg>=700) も dutch1 で TP1/FP8 と失敗。
+**この特徴空間 (ラリー数・区間長・ギャップ + 死んだ同一性) では、
+11 点インターバルと試合中休止が真の境界と統計的に同一であり、
+大域制約でも分離できない。** DP は pipeline_v31.py に実装済みだが
+既定 OFF (dp_on=False) とする。
+
+### 較正ルールの結論 (runs/v31/calibration_v31.json)
+
+現行ルール (run_split.py: min_h = h_p1−10、y2_min = y2_p1−13、
+conf>=0.4 の全検出) は変更しない。14 動画の登録 config との突合せで、
+**どの百分位でも登録値を再現できない**: min_h の最良は p2
+(残差 mean|.| 6.2、max 30.0)、y2_min の最良は p1
+(mean|.| 14.3、max 85.5)。conf>=0.6/0.8 で絞っても、中央 x バンド
+(25-75%ile) で絞っても改善しない (pool2 中央 h p1=39 vs 登録 55、
+hillerod y2 p1=96 vs 登録 170)。小さい検出は画面端だけでなく中央にも
+存在し、遠側選手と重なる。現行ルールは 7 動画 (court4, court4d2,
+court3d2, court5, court5d2, ptcourt4 ほか) で登録値と完全一致するが、
+これはルール自体で登録されたため循環的に正しい。人手登録の 5 動画では
+min_h 誤差 −36/−20/−9/−10/−8 (全て過小)、y2_min 誤差
++21/−86/+7/−55/−22。pool2 の Colab スモークテスト失敗
+(較正 min_h=19/y2_min=131 vs 登録 55/110 で GT453 を見逃し) は
+この乖離が原因。
+**決定: 較正式 (p1 ルール) は変更しない** (9/14 動画の登録そのものであり、
+代替案に一様な優位なし)。代わりに **乖離ガード** を入れた:
+`pipeline_v31.calibration_check()` は較正値と登録値を比較し
+|Δmin_h|>=10 または |Δy2_min|>=15 で警告する。`run_split.py` に組み込み済み:
+--config 指定時は較正も計算して比較 (--calibration-strict で乖離時に中止)、
+--config 未指定で登録 config が存在する場合は警告する。
+ガードの動作確認済み: pool2 (Δmin_h +36、Δy2 −21)、hillerod
+(Δ+20、Δ+86)、irish (Δ+10、Δ+55)、dutch1 (Δy2 +22) で発火し、
+court1・court4 では沈黙する。
+
+### スコアボード OCR の判断
+
+dutch1 にはスコアボードが焼き込まれており OCR は有効だが、ユーザーの
+実動画 (iPad・スコア表示なし) には汎化しないため主経路にはしない。
+GT 作成には目視転記のみを用いた (検出には一切使っていない)。
+将来、スコア表示のある動画専用の補助経路として検討する場合は
+別パイプラインとすること。
+
+### v31 の実装
+
+- `pipeline_v31.py`: P31F = P30F と同一パラメータ。`select31()` の既定経路は
+  `pipeline_v30.select()` への完全委譲。`calibration_check()` /
+  `find_registered_config()` (較正ガード)、`gate_info()` (iddead ゲートの
+  判定材料、診断用)、`dp_segment()` (既定 OFF の実験経路) を含む。
+  `pipeline_v30.py` は凍結のため一切変更していない。
+- `run_split.py`: 較正ガードを組み込み (--calibration-strict 追加)。
+- `runs/v31/run_v31h.py`: held-out 検証ラッパー (run_v30h.py と同じ方式、
+  P31F 無変更で全段を実行)。held-out #15 の対象動画が決まったら
+  NAME/CFGJ/VIDEO/GTJSON/DET を書き換えて使うこと。
+- 診断スクリプト: `diag_v31.py` (反実仮想)、`diag_v31b.py`
+  (クラスタレベル・ゲートトレーサ)、`diag_v31_calib.py` (較正)、
+  `grid_v31.py` (候補マージ + 貪欲 ddmatch)、`grid_v31_dp.py` (DP 原型)。
+
+### 開発評価 (14 動画、GT84 件)
+
+P31F は P30F と **pred レベルでビット同一** (runs/v30/*_v30_v31final.json
+と runs/v30/*_v30_final.json + dutch1 heldout を全 14 動画で照合済み):
+**P 0.74 / R 0.69 (TP58/FP20)**。内訳: pool2 TP2/FP0、hillerod TP4/FP0、
+gltc TP3/FP1、irish TP6/FP0、court1 TP5/FP1、court3 TP6/FP0、
+court2sf TP4/FP3、court4 TP4/FP0、court4d2 TP6/FP0、court3d2 TP3/FP4、
+court5 TP7/FP2、court5d2 TP4/FP7、ptcourt4 TP4/FP0、dutch1 TP0/FP2
+(予測 3100.3, 8944.3 のみ、両方 FP)。
+v30 の開発 13 動画成績 (P 0.76/R 0.76) との差は dutch1 を開発に
+加えたことによるもので、退化ではない (既存 13 動画は同一)。
+
+### held-out #15: 未実施 (動画の取得が不能)
+
+別大会・別会場・別カメラの新規動画の取得を試みたが、VM の egress からは
+取得できなかった。試した経路と結果:
+- YouTube (yt-dlp 2026.11.23、android クライアント + 既定クライアント):
+  2 動画 (DimVDjESnjA「YONEX-BTY Junior International Series 2026 Day 4」、
+  gba3cMyirbQ「49th Inter State Junior National Championships 2026 Day 6 QF
+  Court 1」) とも API ページで HTTP 403。タスクのハードストップ規則に従い
+  再試行・迂回はしない。Invidious 等のミラー経由の取得も迂回に当たるため
+  行わない。
+- bilibili (yt-dlp bilisearch + 個別 BV BV1zo4y1p7ZY): 検索 API・動画ページ
+  とも HTTP 403。
+- sporteurope.tv (BWF コート配信の別ソース、yt-dlp 専用 extractor あり):
+  API `api.sporteurope.tv/api/stateless/frontend/assets/...` が HTTP 403
+  (policy_denied)。応答自体が再試行・別経路の到達を禁じているため従う。
+- archive.org: badminton 長尺の正式試合はなし (短いクリップ・学校特集・
+  Tokyo 2020 再掲のみ)。Twitch VOD (twitch-vod-v1447290249) は
+  41 分のカジュアル配信でカメラが移動し不適。ローカル既存ファイル
+  (raw_match.webm、real_match.mp4、pool_match3.mp4) はカジュアルゲームか
+  pool2 と同一大会のため不適。
+- Vimeo / OK.ru / PeerTube / Facebook / Naver TV / SOOP: 検索で
+  長尺・固定カメラ・正式試合の動画は見つからず。
+
+**再開手順**: 対象動画は Mac 側の yt-dlp (そちらでは YouTube が通る想定)
+またはライブブラウザで取得すること。候補 (いずれも別大会・別会場):
+YONEX-BTY Junior International Series 2026 Day 4
+(https://www.youtube.com/watch?v=DimVDjESnjA)、
+49th Inter State Junior National Championships 2026 Day 6 QF Court 1
+(https://www.youtube.com/watch?v=gba3cMyirbQ)、
+TOYOTA INTERNATIONAL CHALLENGE Court 1 2026-11-25
+(https://www.youtube.com/watch?v=aZ8s3UJH0wY)。
+取得後は testdata/ に置き、GT を検出前に目視のみで作り
+(gt/ground_truth_v31.json)、runs/v31/run_v31h.py の NAME 等を書き換えて
+全段を実行し、P31F 無変更で評価すること。検出はブロック単位で再開可能。

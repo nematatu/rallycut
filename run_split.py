@@ -298,6 +298,9 @@ def main():
     ap.add_argument('--config', default=None,
                     help='幾何 config JSON (min_h/y2_min/y2_max[/bands])。'
                          '指定時は自動較正をせずこれを使う')
+    ap.add_argument('--calibration-strict', action='store_true',
+                    help='較正ガード: 較正値と登録値の乖離が大きい場合に中止する '
+                         '(v31: pool2 の GT453 見逃しの再発防止)')
     args = ap.parse_args()
 
     video = Path(args.video).resolve()
@@ -315,12 +318,29 @@ def main():
     patch_yolo_gpu()
     t_all = time.time()
     det_pattern = detect(name, video, dur_full, args.t1)
+    # v31 較正ガード: 登録 config (人手測定) と自動較正値を突き合わせる。
+    # pool2 では較正 min_h=19/y2_min=131 が登録 55/110 と大きく乖離し
+    # GT453 を見逃した (runs/v31/calibration_v31.json)。
+    from pipeline_v31 import calibration_check, find_registered_config
     if args.config:
         cfg = json.loads(Path(args.config).read_text())
         cfg.setdefault('bands', [])
         print(f"geometry: --config を使用 min_h={cfg['min_h']} "
               f"y2_min={cfg['y2_min']} y2_max={cfg['y2_max']}", flush=True)
+        cal = geometry(det_pattern, height)
+        ok, msgs = calibration_check(cal, cfg)
+        for m in msgs:
+            print(m, flush=True)
+        if not ok and args.calibration_strict:
+            raise SystemExit('較正ガードにより中止 (--calibration-strict)。'
+                             '登録値と較正値の乖離を確認すること。')
     else:
+        reg = find_registered_config(name)
+        if reg is not None:
+            print(f'CALIBRATION WARNING: 登録 config {reg} が存在するのに '
+                  f'--config が指定されていない。自動較正で実行する。'
+                  f'登録値を使う場合は --config {reg} を指定すること。',
+                  flush=True)
         cfg = geometry(det_pattern, height)
 
     gt_path = WORK / f'{name}_gt.json'
