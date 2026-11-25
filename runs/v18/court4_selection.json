@@ -1,0 +1,65 @@
+{
+ "video": "court4",
+ "method": "tracklet block court_sec",
+ "qual": {
+  "spd_min": 0.15,
+  "spread_min": 60.0
+ },
+ "block": {
+  "gap": 60.0,
+  "min_block": 240.0,
+  "court_min": 45.0,
+  "kmax": 6
+ },
+ "blocks": [
+  {
+   "block": [
+    0.0,
+    3499.666748046875
+   ],
+   "picks": [
+    {
+     "id": 2,
+     "court_sec": 1389
+    },
+    {
+     "id": 8,
+     "court_sec": 1153
+    },
+    {
+     "id": 9,
+     "court_sec": 1038
+    },
+    {
+     "id": 5,
+     "court_sec": 947
+    },
+    {
+     "id": 23,
+     "court_sec": 663
+    },
+    {
+     "id": 13,
+     "court_sec": 232
+    }
+   ],
+   "qual_in_block": 13
+  }
+ ],
+ "sel_ids": [
+  2,
+  8,
+  9,
+  5,
+  23,
+  13
+ ],
+ "old_sel_ids": [
+  2,
+  8,
+  9,
+  5,
+  23,
+  13
+ ]
+}

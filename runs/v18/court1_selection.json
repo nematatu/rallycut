@@ -1,0 +1,181 @@
+{
+ "video": "court1",
+ "method": "tracklet block court_sec",
+ "qual": {
+  "spd_min": 0.15,
+  "spread_min": 60.0
+ },
+ "block": {
+  "gap": 60.0,
+  "min_block": 240.0,
+  "court_min": 45.0,
+  "kmax": 6
+ },
+ "blocks": [
+  {
+   "block": [
+    0.0,
+    443.3333282470703
+   ],
+   "picks": [
+    {
+     "id": 10,
+     "court_sec": 402
+    },
+    {
+     "id": 4,
+     "court_sec": 220
+    }
+   ],
+   "qual_in_block": 2
+  },
+  {
+   "block": [
+    443.3333282470703,
+    3488.0
+   ],
+   "picks": [
+    {
+     "id": 31,
+     "court_sec": 1009
+    },
+    {
+     "id": 28,
+     "court_sec": 1007
+    },
+    {
+     "id": 4,
+     "court_sec": 643
+    },
+    {
+     "id": 30,
+     "court_sec": 541
+    },
+    {
+     "id": 16,
+     "court_sec": 378
+    },
+    {
+     "id": 10,
+     "court_sec": 296
+    }
+   ],
+   "qual_in_block": 12
+  },
+  {
+   "block": [
+    3488.0,
+    4123.1666259765625
+   ],
+   "picks": [
+    {
+     "id": 28,
+     "court_sec": 335
+    },
+    {
+     "id": 30,
+     "court_sec": 245
+    },
+    {
+     "id": 31,
+     "court_sec": 142
+    },
+    {
+     "id": 5,
+     "court_sec": 67
+    },
+    {
+     "id": 8,
+     "court_sec": 56
+    },
+    {
+     "id": 17,
+     "court_sec": 53
+    }
+   ],
+   "qual_in_block": 6
+  },
+  {
+   "block": [
+    4123.1666259765625,
+    5037.833251953125
+   ],
+   "picks": [
+    {
+     "id": 34,
+     "court_sec": 585
+    },
+    {
+     "id": 20,
+     "court_sec": 246
+    },
+    {
+     "id": 8,
+     "court_sec": 125
+    },
+    {
+     "id": 37,
+     "court_sec": 112
+    },
+    {
+     "id": 5,
+     "court_sec": 96
+    },
+    {
+     "id": 15,
+     "court_sec": 84
+    }
+   ],
+   "qual_in_block": 10
+  },
+  {
+   "block": [
+    5037.833251953125,
+    5939.66650390625
+   ],
+   "picks": [
+    {
+     "id": 40,
+     "court_sec": 574
+    },
+    {
+     "id": 37,
+     "court_sec": 301
+    },
+    {
+     "id": 17,
+     "court_sec": 52
+    },
+    {
+     "id": 5,
+     "court_sec": 47
+    }
+   ],
+   "qual_in_block": 4
+  }
+ ],
+ "sel_ids": [
+  28,
+  31,
+  4,
+  30,
+  10,
+  40,
+  34,
+  16,
+  37,
+  15,
+  17,
+  5,
+  8,
+  20
+ ],
+ "old_sel_ids": [
+  28,
+  31,
+  4,
+  30,
+  10,
+  40
+ ]
+}

@@ -1,0 +1,173 @@
+{
+ "video": "ptcourt4",
+ "method": "tracklet block court_sec",
+ "qual": {
+  "spd_min": 0.15,
+  "spread_min": 60.0
+ },
+ "block": {
+  "gap": 60.0,
+  "min_block": 240.0,
+  "court_min": 45.0,
+  "kmax": 6
+ },
+ "blocks": [
+  {
+   "block": [
+    0.0,
+    1246.3333740234375
+   ],
+   "picks": [
+    {
+     "id": 9,
+     "court_sec": 763
+    },
+    {
+     "id": 29,
+     "court_sec": 679
+    },
+    {
+     "id": 1,
+     "court_sec": 354
+    },
+    {
+     "id": 8,
+     "court_sec": 262
+    },
+    {
+     "id": 16,
+     "court_sec": 190
+    },
+    {
+     "id": 6,
+     "court_sec": 136
+    }
+   ],
+   "qual_in_block": 12
+  },
+  {
+   "block": [
+    1246.3333740234375,
+    2090.666748046875
+   ],
+   "picks": [
+    {
+     "id": 6,
+     "court_sec": 604
+    },
+    {
+     "id": 32,
+     "court_sec": 434
+    },
+    {
+     "id": 35,
+     "court_sec": 404
+    },
+    {
+     "id": 1,
+     "court_sec": 343
+    },
+    {
+     "id": 12,
+     "court_sec": 182
+    },
+    {
+     "id": 29,
+     "court_sec": 119
+    }
+   ],
+   "qual_in_block": 14
+  },
+  {
+   "block": [
+    2090.666748046875,
+    2355.1666259765625
+   ],
+   "picks": [
+    {
+     "id": 26,
+     "court_sec": 171
+    },
+    {
+     "id": 41,
+     "court_sec": 114
+    },
+    {
+     "id": 30,
+     "court_sec": 112
+    },
+    {
+     "id": 6,
+     "court_sec": 103
+    },
+    {
+     "id": 29,
+     "court_sec": 102
+    },
+    {
+     "id": 36,
+     "court_sec": 81
+    }
+   ],
+   "qual_in_block": 7
+  },
+  {
+   "block": [
+    2355.1666259765625,
+    3599.666748046875
+   ],
+   "picks": [
+    {
+     "id": 41,
+     "court_sec": 831
+    },
+    {
+     "id": 20,
+     "court_sec": 585
+    },
+    {
+     "id": 12,
+     "court_sec": 424
+    },
+    {
+     "id": 33,
+     "court_sec": 411
+    },
+    {
+     "id": 26,
+     "court_sec": 337
+    },
+    {
+     "id": 6,
+     "court_sec": 327
+    }
+   ],
+   "qual_in_block": 14
+  }
+ ],
+ "sel_ids": [
+  6,
+  41,
+  29,
+  9,
+  12,
+  1,
+  20,
+  26,
+  32,
+  33,
+  35,
+  36,
+  8,
+  30,
+  16
+ ],
+ "old_sel_ids": [
+  6,
+  41,
+  29,
+  9,
+  12,
+  1
+ ]
+}
