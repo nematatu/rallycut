@@ -1,0 +1,151 @@
+{
+ "video": "hillerod",
+ "seg_gap": 60.0,
+ "net_split": 231.43516289223166,
+ "segments": [
+  {
+   "seg": 0,
+   "start": 1120.1600341796875,
+   "end": 1196.9599609375,
+   "n_rallies": 5,
+   "n_tracklets": 6,
+   "n_clusters": 4,
+   "n_relaxed": 3,
+   "selected": []
+  },
+  {
+   "seg": 1,
+   "start": 1270.4000244140625,
+   "end": 1524.800048828125,
+   "n_rallies": 9,
+   "n_tracklets": 20,
+   "n_clusters": 8,
+   "n_relaxed": 6,
+   "selected": [
+    {
+     "dur_sec": 26.4,
+     "spread": 80.3,
+     "mean_speed": 0.362,
+     "anchor_pos_std": 73.2,
+     "n_det": 55
+    }
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 1594.4000244140625,
+   "end": 1862.239990234375,
+   "n_rallies": 19,
+   "n_tracklets": 66,
+   "n_clusters": 15,
+   "n_relaxed": 6,
+   "selected": [
+    {
+     "dur_sec": 69.1,
+     "spread": 60.7,
+     "mean_speed": 0.293,
+     "anchor_pos_std": 58.5,
+     "n_det": 144
+    },
+    {
+     "dur_sec": 60.0,
+     "spread": 251.3,
+     "mean_speed": 0.673,
+     "anchor_pos_std": 231.6,
+     "n_det": 134
+    },
+    {
+     "dur_sec": 35.5,
+     "spread": 262.2,
+     "mean_speed": 0.167,
+     "anchor_pos_std": 304.1,
+     "n_det": 74
+    },
+    {
+     "dur_sec": 29.8,
+     "spread": 209.8,
+     "mean_speed": 0.545,
+     "anchor_pos_std": 116.2,
+     "n_det": 105
+    },
+    {
+     "dur_sec": 28.3,
+     "spread": 238.6,
+     "mean_speed": 0.405,
+     "anchor_pos_std": 288.3,
+     "n_det": 59
+    },
+    {
+     "dur_sec": 15.4,
+     "spread": 162.6,
+     "mean_speed": 0.609,
+     "anchor_pos_std": 188.7,
+     "n_det": 32
+    }
+   ]
+  },
+  {
+   "seg": 3,
+   "start": 1981.1199951171875,
+   "end": 4010.239990234375,
+   "n_rallies": 129,
+   "n_tracklets": 276,
+   "n_clusters": 18,
+   "n_relaxed": 6,
+   "selected": [
+    {
+     "dur_sec": 500.1,
+     "spread": 107.8,
+     "mean_speed": 0.483,
+     "anchor_pos_std": 100.0,
+     "n_det": 1044
+    },
+    {
+     "dur_sec": 218.9,
+     "spread": 207.4,
+     "mean_speed": 0.503,
+     "anchor_pos_std": 217.1,
+     "n_det": 456
+    },
+    {
+     "dur_sec": 157.4,
+     "spread": 180.9,
+     "mean_speed": 0.329,
+     "anchor_pos_std": 179.4,
+     "n_det": 328
+    },
+    {
+     "dur_sec": 128.6,
+     "spread": 214.6,
+     "mean_speed": 0.348,
+     "anchor_pos_std": 162.4,
+     "n_det": 268
+    },
+    {
+     "dur_sec": 108.5,
+     "spread": 188.4,
+     "mean_speed": 0.474,
+     "anchor_pos_std": 159.4,
+     "n_det": 226
+    },
+    {
+     "dur_sec": 103.2,
+     "spread": 199.7,
+     "mean_speed": 0.64,
+     "anchor_pos_std": 148.6,
+     "n_det": 215
+    }
+   ]
+  },
+  {
+   "seg": 4,
+   "start": 4078.8798828125,
+   "end": 4124.47998046875,
+   "n_rallies": 4,
+   "n_tracklets": 6,
+   "n_clusters": 5,
+   "n_relaxed": 3,
+   "selected": []
+  }
+ ]
+}

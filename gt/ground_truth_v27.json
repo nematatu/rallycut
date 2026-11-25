@@ -1,0 +1,94 @@
+{
+ "boundaries_game_end": [
+  5085,
+  5885,
+  6895,
+  7615,
+  8445,
+  9435,
+  10085,
+  10945,
+  11715
+ ],
+ "duration_sec": 12000,
+ "how_determined": "検出を走らせる前に目視のみで作成。配信のスコア表示 (左上) を 120 秒間隔で 4200-13200s 転記し、ゲーム終了 (21 到達) のブラケットを特定。各境界はブラケット内を 10 秒間隔の密転記で確認し、スコアが最終値に到達した区間の中点を正とした。不確かさは各境界 ±5 秒。窓は元配信 (17795s) の 0-12000s で、最初の試合の開始前 (0-約4370s は空コート/ウォームアップ) から 4 試合完結を含む。",
+ "matches": [
+  {
+   "event": "XD-U19 R1",
+   "players": "R BARO / RISA vs BLAKEMAN / JOY",
+   "games": [
+    [
+     18,
+     21
+    ],
+    [
+     16,
+     21
+    ]
+   ],
+   "ends": [
+    5085,
+    5885
+   ]
+  },
+  {
+   "event": "WS-U19 R2",
+   "players": "FIDHA MARIYAM ANTONY vs MUDRA MAYEKAR",
+   "games": [
+    [
+     21,
+     18
+    ],
+    [
+     14,
+     21
+    ],
+    [
+     21,
+     17
+    ]
+   ],
+   "ends": [
+    6895,
+    7615,
+    8445
+   ]
+  },
+  {
+   "event": "MS-U19 R2",
+   "players": "SAJAN SENTHURAN vs VIKTOR WALLIN ODEN",
+   "games": [
+    [
+     21,
+     16
+    ],
+    [
+     21,
+     9
+    ]
+   ],
+   "ends": [
+    9435,
+    10085
+   ]
+  },
+  {
+   "event": "MS-U19 R2",
+   "players": "CONOR BLAKEMAN vs CHRISTOPHER KUNCKEL",
+   "games": [
+    [
+     7,
+     21
+    ],
+    [
+     11,
+     21
+    ]
+   ],
+   "ends": [
+    10945,
+    11715
+   ]
+  }
+ ]
+}

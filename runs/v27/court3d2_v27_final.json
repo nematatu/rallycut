@@ -1,0 +1,119 @@
+{
+ "video": "court3d2",
+ "identity_health": 0.09696969696969697,
+ "li_level": 0,
+ "preds": [
+  {
+   "t": 1162.6666259765625,
+   "reason": "swapA: cnt35 seg1163 swapCmax0.7222222222222222 turn0.3076923076923077 gap108 (orig 108) rest6 veto0.7222222222222222 li[swapC0.0 n3 turn0.8235294117647058 sig0.0 max0.0] [Q@1163]"
+  },
+  {
+   "t": 1705.0,
+   "reason": "match: cnt21 seg542 swapCmax0.0 turn0.6666666666666667 gap648 (orig 648) rest3 veto0.0 li[swapC0.3333333333333333 n2 turn0.8 sigNone max0.3333333333333333] [Q@1705]"
+  },
+  {
+   "t": 2724.666748046875,
+   "reason": "swapA: cnt26 seg1020 swapCmax0.6 turn0.5833333333333333 gap85 (orig 85) rest2 veto0.6 li[swapC0.0 n2 turn0.6666666666666667 sig0.0 max0.0] [Q@2725]"
+  },
+  {
+   "t": 3749.0,
+   "reason": "jointA: cnt25 seg1024 swapCmax0.3333333333333333 turn0.6875 gap294 (orig 294) rest1 veto0.2 li[swapC0.5 n2 turn0.33333333333333337 sig0.0 max1.0] [J@3749]"
+  },
+  {
+   "t": 4689.33349609375,
+   "reason": "joint: cnt20 seg940 swapCmax0.6666666666666666 turn0.8461538461538461 gap176 (orig 176) rest4 veto0.0 li[swapC0.0 n1 turn0.8333333333333334 sigNone max0.5] [J@4689]"
+  },
+  {
+   "t": 5804.0,
+   "reason": "swapA: cnt60 seg1115 swapCmax0.8571428571428571 turn0.36363636363636365 gap132 (orig 132) rest7 veto0.8571428571428571 li[swapC1.0 n2 turn0.25 sig1.0 max1.0] [R@5804]"
+  },
+  {
+   "t": 6936.0,
+   "reason": "match: cnt56 seg1132 swapCmaxNone turn1.0 gap209 (orig 209) rest0 vetoNone li[swapCNone n0 turnNone sigNone maxNone] [Q@6936]"
+  }
+ ],
+ "gt": [
+  1000,
+  1693,
+  2977,
+  3715,
+  5797,
+  6919
+ ],
+ "tp": 3,
+ "fp": 4,
+ "precision": 0.42857142857142855,
+ "recall": 0.5,
+ "rows": [
+  {
+   "gt": 1000,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 1693,
+   "pred": 1705.0,
+   "err": 12.0,
+   "ok": true,
+   "reason": "match: cnt21 seg542 swapCmax0.0 turn0.6666666666666667 gap648 (orig 648) rest3 veto0.0 li[swapC0.3333333333333333 n2 turn0.8 sigNone max0.3333333333333333] [Q@1705]"
+  },
+  {
+   "gt": 2977,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 3715,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 5797,
+   "pred": 5804.0,
+   "err": 7.0,
+   "ok": true,
+   "reason": "swapA: cnt60 seg1115 swapCmax0.8571428571428571 turn0.36363636363636365 gap132 (orig 132) rest7 veto0.8571428571428571 li[swapC1.0 n2 turn0.25 sig1.0 max1.0] [R@5804]"
+  },
+  {
+   "gt": 6919,
+   "pred": 6936.0,
+   "err": 17.0,
+   "ok": true,
+   "reason": "match: cnt56 seg1132 swapCmaxNone turn1.0 gap209 (orig 209) rest0 vetoNone li[swapCNone n0 turnNone sigNone maxNone] [Q@6936]"
+  },
+  {
+   "gt": null,
+   "pred": 1162.6666259765625,
+   "err": null,
+   "ok": false,
+   "reason": "swapA: cnt35 seg1163 swapCmax0.7222222222222222 turn0.3076923076923077 gap108 (orig 108) rest6 veto0.7222222222222222 li[swapC0.0 n3 turn0.8235294117647058 sig0.0 max0.0] [Q@1163]"
+  },
+  {
+   "gt": null,
+   "pred": 2724.666748046875,
+   "err": null,
+   "ok": false,
+   "reason": "swapA: cnt26 seg1020 swapCmax0.6 turn0.5833333333333333 gap85 (orig 85) rest2 veto0.6 li[swapC0.0 n2 turn0.6666666666666667 sig0.0 max0.0] [Q@2725]"
+  },
+  {
+   "gt": null,
+   "pred": 3749.0,
+   "err": null,
+   "ok": false,
+   "reason": "jointA: cnt25 seg1024 swapCmax0.3333333333333333 turn0.6875 gap294 (orig 294) rest1 veto0.2 li[swapC0.5 n2 turn0.33333333333333337 sig0.0 max1.0] [J@3749]"
+  },
+  {
+   "gt": null,
+   "pred": 4689.33349609375,
+   "err": null,
+   "ok": false,
+   "reason": "joint: cnt20 seg940 swapCmax0.6666666666666666 turn0.8461538461538461 gap176 (orig 176) rest4 veto0.0 li[swapC0.0 n1 turn0.8333333333333334 sigNone max0.5] [J@4689]"
+  }
+ ]
+}
