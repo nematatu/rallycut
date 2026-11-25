@@ -1,0 +1,74 @@
+{
+ "video": "gltc",
+ "mode": "full",
+ "rep_mode": "qual",
+ "group_gap_end": true,
+ "preds": [
+  {
+   "t": 294.6666564941406,
+   "reason": "match: cnt25 seg295 swapCmaxNone vetoSwapNone turn0.7142857142857143 gap28 rest5 [Q@295]"
+  },
+  {
+   "t": 1002.0,
+   "reason": "match: cnt53 seg707 swapCmaxNone vetoSwapNone turn1.0 gap63 rest9 [R@1002]"
+  },
+  {
+   "t": 1733.3333740234375,
+   "reason": "swapA: cnt47 seg731 swapCmax0.75 vetoSwap0.75 turn0.6666666666666667 gap41 rest8 [Q@1733]"
+  },
+  {
+   "t": 2516.0,
+   "reason": "match: cnt48 seg783 swapCmax0.0 vetoSwap0.0 turn0.6666666666666667 gap103 rest9 [R@2516]"
+  },
+  {
+   "t": 3054.0,
+   "reason": "match: cnt36 seg538 swapCmax0.0 vetoSwap0.0 turn0.8888888888888888 gap109 rest9 [R@3054]"
+  }
+ ],
+ "gt": [
+  979,
+  1722,
+  3037
+ ],
+ "tp": 3,
+ "fp": 2,
+ "precision": 0.6,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 979,
+   "pred": 1002.0,
+   "err": 23.0,
+   "ok": true,
+   "reason": "match: cnt53 seg707 swapCmaxNone vetoSwapNone turn1.0 gap63 rest9 [R@1002]"
+  },
+  {
+   "gt": 1722,
+   "pred": 1733.3333740234375,
+   "err": 11.3333740234375,
+   "ok": true,
+   "reason": "swapA: cnt47 seg731 swapCmax0.75 vetoSwap0.75 turn0.6666666666666667 gap41 rest8 [Q@1733]"
+  },
+  {
+   "gt": 3037,
+   "pred": 3054.0,
+   "err": 17.0,
+   "ok": true,
+   "reason": "match: cnt36 seg538 swapCmax0.0 vetoSwap0.0 turn0.8888888888888888 gap109 rest9 [R@3054]"
+  },
+  {
+   "gt": null,
+   "pred": 294.6666564941406,
+   "err": null,
+   "ok": false,
+   "reason": "match: cnt25 seg295 swapCmaxNone vetoSwapNone turn0.7142857142857143 gap28 rest5 [Q@295]"
+  },
+  {
+   "gt": null,
+   "pred": 2516.0,
+   "err": null,
+   "ok": false,
+   "reason": "match: cnt48 seg783 swapCmax0.0 vetoSwap0.0 turn0.6666666666666667 gap103 rest9 [R@2516]"
+  }
+ ]
+}

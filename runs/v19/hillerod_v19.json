@@ -1,0 +1,78 @@
+{
+ "video": "hillerod",
+ "mode": "full",
+ "rep_mode": "qual",
+ "group_gap_end": true,
+ "preds": [
+  {
+   "t": 1760.47998046875,
+   "reason": "swapA: cnt24 seg1760 swapCmax0.6666666666666666 vetoSwap0.6666666666666666 turn0.9230769230769231 gap53 rest6 [Q@1760]"
+  },
+  {
+   "t": 2149.1201171875,
+   "reason": "joint: cnt21 seg389 swapCmaxNone vetoSwapNone turn0.9333333333333333 gap17 rest3 [J@2149]"
+  },
+  {
+   "t": 3108.0,
+   "reason": "swapB: cnt65 seg959 swapCmax0.7142857142857143 vetoSwap0.7142857142857143 turn0.625 gap106 rest23 [R@3108]"
+  },
+  {
+   "t": 3541.0,
+   "reason": "swapB: cnt30 seg433 swapCmax1.0 vetoSwap1.0 turn0.75 gap185 rest10 [R@3541]"
+  }
+ ],
+ "gt": [
+  1765,
+  2152,
+  3305,
+  3862
+ ],
+ "tp": 2,
+ "fp": 2,
+ "precision": 0.5,
+ "recall": 0.5,
+ "rows": [
+  {
+   "gt": 1765,
+   "pred": 1760.47998046875,
+   "err": -4.52001953125,
+   "ok": true,
+   "reason": "swapA: cnt24 seg1760 swapCmax0.6666666666666666 vetoSwap0.6666666666666666 turn0.9230769230769231 gap53 rest6 [Q@1760]"
+  },
+  {
+   "gt": 2152,
+   "pred": 2149.1201171875,
+   "err": -2.8798828125,
+   "ok": true,
+   "reason": "joint: cnt21 seg389 swapCmaxNone vetoSwapNone turn0.9333333333333333 gap17 rest3 [J@2149]"
+  },
+  {
+   "gt": 3305,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 3862,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": null,
+   "pred": 3108.0,
+   "err": null,
+   "ok": false,
+   "reason": "swapB: cnt65 seg959 swapCmax0.7142857142857143 vetoSwap0.7142857142857143 turn0.625 gap106 rest23 [R@3108]"
+  },
+  {
+   "gt": null,
+   "pred": 3541.0,
+   "err": null,
+   "ok": false,
+   "reason": "swapB: cnt30 seg433 swapCmax1.0 vetoSwap1.0 turn0.75 gap185 rest10 [R@3541]"
+  }
+ ]
+}
