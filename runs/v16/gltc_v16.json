@@ -1,0 +1,87 @@
+{
+ "video": "gltc",
+ "params": {
+  "chain": 30.0,
+  "refractory": 45.0,
+  "min_seg": 240.0,
+  "cnt_swap": 20,
+  "swap_thr": 0.5,
+  "turn_swap_min": 0.3,
+  "gap_long": 60.0,
+  "cnt_long": 30,
+  "turn_long_min": 0.4,
+  "cnt_match": 20,
+  "gap_match": 25.0,
+  "rest_match": 10,
+  "turn_match": 0.65,
+  "turn_match_after": 0.85,
+  "swap_veto": 0.25,
+  "q_span_min": 25.0,
+  "r_len_min": 25,
+  "r_depth_alt": 0.15,
+  "r2_len_min": 18,
+  "r2_depth_alt": 0.2
+ },
+ "routes": [
+  "swapA",
+  "swapB",
+  "match"
+ ],
+ "preds": [
+  {
+   "t": 1002.0,
+   "reason": "match: cnt78 seg1002 swapCmaxNone turn1.0 gap63 rest9 [R@1002]"
+  },
+  {
+   "t": 1741.0,
+   "reason": "swapA: cnt48 seg739 swapCmax0.75 turn0.6666666666666667 gap41 rest8 [R@1741]"
+  },
+  {
+   "t": 2516.0,
+   "reason": "match: cnt47 seg775 swapCmax0.0 turn0.6666666666666667 gap103 rest5 [R@2516]"
+  },
+  {
+   "t": 3054.0,
+   "reason": "match: cnt36 seg538 swapCmax0.0 turn0.8888888888888888 gap109 rest9 [R@3054]"
+  }
+ ],
+ "gt": [
+  979,
+  1722,
+  3037
+ ],
+ "tp": 3,
+ "fp": 1,
+ "precision": 0.75,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 979,
+   "pred": 1002.0,
+   "err": 23.0,
+   "ok": true,
+   "reason": "match: cnt78 seg1002 swapCmaxNone turn1.0 gap63 rest9 [R@1002]"
+  },
+  {
+   "gt": 1722,
+   "pred": 1741.0,
+   "err": 19.0,
+   "ok": true,
+   "reason": "swapA: cnt48 seg739 swapCmax0.75 turn0.6666666666666667 gap41 rest8 [R@1741]"
+  },
+  {
+   "gt": 3037,
+   "pred": 3054.0,
+   "err": 17.0,
+   "ok": true,
+   "reason": "match: cnt36 seg538 swapCmax0.0 turn0.8888888888888888 gap109 rest9 [R@3054]"
+  },
+  {
+   "gt": null,
+   "pred": 2516.0,
+   "err": null,
+   "ok": false,
+   "reason": "match: cnt47 seg775 swapCmax0.0 turn0.6666666666666667 gap103 rest5 [R@2516]"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "video": "pool2",
+ "params": {
+  "chain": 30.0,
+  "refractory": 45.0,
+  "min_seg": 240.0,
+  "cnt_swap": 20,
+  "swap_thr": 0.5,
+  "turn_swap_min": 0.3,
+  "gap_long": 60.0,
+  "cnt_long": 30,
+  "turn_long_min": 0.4,
+  "cnt_match": 20,
+  "gap_match": 25.0,
+  "rest_match": 10,
+  "turn_match": 0.65,
+  "turn_match_after": 0.85,
+  "swap_veto": 0.25,
+  "q_span_min": 25.0,
+  "r_len_min": 25,
+  "r_depth_alt": 0.15,
+  "r2_len_min": 18,
+  "r2_depth_alt": 0.2
+ },
+ "routes": [
+  "swapA",
+  "swapB",
+  "match"
+ ],
+ "preds": [
+  {
+   "t": 425.0400085449219,
+   "reason": "swapA: cnt31 seg425 swapCmax1.0 turn0.5454545454545454 gap41 rest5 [Q@425]"
+  },
+  {
+   "t": 1007.0,
+   "reason": "swapA: cnt41 seg582 swapCmax1.0 turn0.4545454545454546 gap27 rest32 [R@1007]"
+  }
+ ],
+ "gt": [
+  453,
+  1011
+ ],
+ "tp": 2,
+ "fp": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 453,
+   "pred": 425.0400085449219,
+   "err": -27.959991455078125,
+   "ok": true,
+   "reason": "swapA: cnt31 seg425 swapCmax1.0 turn0.5454545454545454 gap41 rest5 [Q@425]"
+  },
+  {
+   "gt": 1011,
+   "pred": 1007.0,
+   "err": -4.0,
+   "ok": true,
+   "reason": "swapA: cnt41 seg582 swapCmax1.0 turn0.4545454545454546 gap27 rest32 [R@1007]"
+  }
+ ]
+}
