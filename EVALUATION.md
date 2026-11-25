@@ -3824,3 +3824,141 @@ sporteurope policy_denied) と v32 (TOYOTA 候補がボット確認で
 の geometry/extract/stages/l1/features/v18/v19/v20f/v23f/v27f/select
 を順に実行)。P33F は P30F とビット同一のため、held-out を行えば
 それは P30F の汎化測定になる。
+
+## v34 の作業 (2026-11-26) — 改善しなかった。P34F は P30F とビット同一
+
+**結論: 改善しなかった。** v33 節で残された唯一の方向「同一性と独立な
+『選手らしい動き』の事前フィルタによるラリー定義の作り直し」を
+測定から end-to-end まで通したが、dutch1 では tracklet の動きの
+性質に判別情報が無いことが測定レベルで確定した。break zone で
+動いているのは隣接コートの試合中の選手と次試合のウォームアップ
+選手であり、彼ら自身が競技選手であるため、対象コートの選手と
+運動統計が同一である。全8構成の end-to-end が開発14動画で悪化し、
+dutch1 は全構成で TP0 のままだった。よって P34F の選択器は
+P30F とビット同一とし (開発14動画 TP58/FP20、P 0.74/R 0.69)、
+mot34 は実装済みだが既定 OFF とする。held-out #15 は今回も
+未実施 (取得経路は v31/v32 でハードストップ済みのため再試行
+しない。ラッパーは runs/v34/run_v34h.py に用意)。
+
+### 検証基盤
+
+- `v34_common.py`: tracklet (runs/v15/*_tracklets.pkl) の
+  cx/cy/h 列と feats の bbox 幅だけから計算するモーション特徴
+  22種 (持続時間、速度分布、静止率、総移動量・変位・迂回度、
+  方向転換率、移動範囲、bbox サイズ/アスペクトの安定性、
+  最長静止、最速/平均比)。同一性クラスタ・コート幾何は不使用
+  (h は速度の正規化スケールとしてのみ使用)。
+- ラベル (測定専用、フィルタには使わない): 時間ラベル =
+  GT 境界由来の play zone / break zone / 11点インターバル zone
+  への滞在率 >= 0.8 で分類。同一性ラベル = v15 選手クラスタへの
+  ヒスト相関割り当て (健常13動画でのみ真値として使用)。
+- `pipeline_v34.py`: pipeline_v33.py のフォーク + mot34。
+  全スイッチ OFF で P30F の保存結果と pred レベルでビット同一を
+  14動画で検証済み (grid_v34.py の identity check)。
+
+### 測定1: 特徴の分離度 (diag_v34.py、runs/v34/diag_sep_v34.json)
+
+dutch1 時間ラベル game (3569件) vs break (338件) の AUC:
+**全22特徴が 0.40〜0.57 に収まる**。最良でも tort 0.404、
+h_med 0.426、burst 0.567、rev_x_pm 0.566、aspect_med 0.563 で、
+速度系は死点にある (v_mean 0.470、v_p90 0.492、active_frac
+0.490)。中央値もほぼ一致する (v_mean: game 0.201 / break 0.210、
+active_frac: 0.125 / 0.110、still_frac: 0.335 / 0.339)。
+全特徴のロジスティック回帰 (学習/テスト分割) でも test AUC
+0.666 止まりで、フィルタとして必要な水準 (休憩を消してゲームを
+残す) には遠く及ばない。game vs interval (460件) も同様に
+最良 path_h 0.557 と分離しない。h_med は break の方が大きい
+(中央値 76.5 vs 65、AUC 0.426) が、これはウォームアップ等が
+手前側で大きいというスケール効果であり弱すぎる。
+全14動画プールの game vs break でも最良 aspect_med 0.598。
+
+対照的に、健常13動画の同一性ラベル (player 10946件 vs other
+27604件) ではモーション特徴は明確に分離する: range_x_h 0.775、
+aspect_cv 0.769、path_h 0.766、v_p90 0.758、still_frac 0.267、
+組み合わせ (ロジスティック) 0.804。**モーションフィルタは
+「選手 vs 審判・観客・通行人」の分離には有効だが、dutch1 型の
+ノイズの主体は選手そのもの (隣接コート+ウォームアップ) で
+あるため、この分離は転移しない。**
+
+規則の通過率でも裏付けられる。健常 player 分布の q20〜q30 から
+決めた規則A (v_p90>=0.30 かつ still_frac<=0.62 かつ
+range_x_h>=0.18) は健常 player の 0.774 を残し other を 0.339
+まで落とすが、dutch1 では game 0.536 / break 0.473 と通過率が
+ほぼ同じで、休憩だけを選んで落とすことができない。規則B
+(path_h>=0.55 を追加) も game 0.496 / break 0.429 で同型。
+
+### 測定2: ラリー列の構造 (diag_v34b.py、runs/v34/diag_struct_v34.json)
+
+2つの再構築方式を測った:
+- mot (選択 tracklet 全体の速度最大系列 + rallies_burst):
+  信号の作り方が2トラック前提の base より密になるため、本数が
+  全動画で base を上回る (dutch1 601 vs base 531)。dutch1 の
+  試合間ブレーク帯 [試合終了, 次の初サーブ] への侵入は
+  108本/1003秒と base (96本/656秒) より悪化する。棄却。
+- motf (変種F と同一手順で、同一性ラベルの代わりにモーション
+  選択でサンプルを 0 化): dutch1 の GT 区間本数は
+  [64, 55, 52, 50, 58, 53, 74, 48] と破壊区間が base 水準まで
+  回復する (区間3: F 1本 → 50本、base 53本)。しかし試合間
+  ブレーク侵入は 78本/494秒で、base (96/656) と F (35/247) の
+  中間に留まる。健常動画でも同型 (irish: motf 17本/90秒、
+  base 30/160、F 4/17)。モーションラベルは同一性ラベルの
+  弱い代替にしかならず、同一性が死んだ動画では不足し、
+  同一性が生きている動画では同一性に劣る。
+
+### end-to-end (grid_v34.py、runs/v34/grid_v34.json、対照 TP58/FP20)
+
+- motA_max_gap: TP27/FP38。motA_max_nogap: TP53/FP32。
+  motA_max_gap_health: TP31/FP33。
+- motfA_gap: TP35/FP46。motfA_nogap: TP52/FP28。
+  motfA_gap_health: TP37/FP40。motfA_nogap_health: TP52/FP27
+  (最良)。motfB_gap: TP35/FP46。
+- gap 再構築ありの構成は fb32 / dens33 と同じ崩れ方をする
+  (gap 尺度の総置換が下流の較正を壊す)。nogap でも既存 TP を
+  6〜8件失う (hillerod・irish・court1・ptcourt4 等)。
+- dutch1 は全8構成で TP0。gap 系で FP が 2→1 に減るのみで、
+  採用条件 (既存 TP を失わず FP を増やさず dutch1 で前進) を
+  満たす構成は無い。不採用。
+
+### 結論の更新
+
+v31〜v34 で、dutch1 型の崩壊に対して (a) ラリー列の選び方
+(F / base / 幾何検証 / モーション選択2方式)、(b) gap の定義
+(F-gap / base 再構築 / 密度ブレーク)、(c) 候補の輸入規則、
+(d) 選択器の大域最適化 (DP) の全てを測り尽くした。対象コートの
+休憩を埋める動きは隣接コートの選手とウォームアップであり、
+局所構造・幾何・モーションのいずれの特徴空間でも対象コートの
+プレーと分離できない。残る未測定の方向は、検出・追跡そのものの
+強化 (高 fps 化、学習済み re-id 埋め込みによる同一性の再建 —
+ただし court5d2 で同一性分布が逆転した事実があり有望とは
+言えない)、シャトル軌道 (TrackNet 系、検出段の追加)、
+スコアボード OCR (ユーザーの実動画には無いため主経路に
+できない) のみ。現行の検出+特徴パラダイムの範囲では、
+dutch1 型は打ち止めと判断する。
+
+### v34 の実装
+
+- `pipeline_v34.py`: P34F = P30F ビット同一 (mot34_on=False)。
+  mot34 (mot34_mode {max, f} / mot34_rule {A, B} / mot34_gap /
+  mot34_gate / mot34_h_thr) は実装済み・既定 OFF。
+- `v34_common.py` / `diag_v34.py` / `diag_v34b.py` /
+  `grid_v34.py`: 特徴・ラベル・ラリー再構築、診断、評価。
+- 結果: runs/v34/diag_sep_v34.json / diag_struct_v34.json /
+  grid_v34.json / *_v34_v34final.json (P34F の最終結果)。
+- `runs/v34/run_v34h.py`: held-out #15 用ラッパー (P34F 版)。
+
+### 開発評価 (14 動画、GT84 件)
+
+P34F は P30F と pred レベルでビット同一: **P 0.74 / R 0.69
+(TP58/FP20)**。動画別内訳は v31 節の表と同一。
+
+### held-out #15: 未実施 (取得経路はハードストップ済み)
+
+新規動画の取得は v31 (YouTube 403 / bilibili 403 /
+sporteurope policy_denied) と v32 (TOYOTA 候補がボット確認で
+停止) でハードストップが確定しており、再試行・迂回は規則上
+行わないため、今回も取得を試みていない。
+**再開手順は v31 節の通り** (Mac 側で取得 → testdata/toyota1_v34.mp4
+→ GT を目視で作成し gt/ground_truth_v34.json → runs/v34/run_v34h.py
+の geometry/extract/stages/l1/features/v18/v19/v20f/v23f/v27f/select
+を順に実行)。P34F は P30F とビット同一のため、held-out を行えば
+それは P30F の汎化測定になる。
