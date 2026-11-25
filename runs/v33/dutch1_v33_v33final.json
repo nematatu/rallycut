@@ -1,0 +1,113 @@
+{
+ "video": "dutch1",
+ "fb32": false,
+ "geo33": false,
+ "dens33": false,
+ "identity_health": 0.09556313993174062,
+ "li_level": 0,
+ "reliability": 1.0,
+ "rel_q": 0.05504587155963303,
+ "distrust": 0.0,
+ "vtype": [
+  "ok"
+ ],
+ "contra": 0.09174311926605505,
+ "under60": 0.6341463414634146,
+ "solo_active": false,
+ "preds": [
+  {
+   "t": 3100.333251953125,
+   "reason": "swapA: cnt118 seg3100 swapCmax0.6 turn0.4642857142857143 gap130 (orig 130) rest2 veto0.6 li[swapC0.5 n2 turn0.75 sigNone max0.5] [Q@3100]"
+  },
+  {
+   "t": 8944.3330078125,
+   "reason": "match: cnt140 seg5844 swapCmaxNone turn1.0 gap655 (orig 655) rest0 vetoNone li[swapC1.0 n1 turn0.9166666666666666 sigNone maxNone] [Q@8944]"
+  }
+ ],
+ "gt": [
+  1249,
+  2458,
+  3487,
+  4300,
+  5491,
+  6391,
+  7858,
+  8785
+ ],
+ "tp": 0,
+ "fp": 2,
+ "precision": 0.0,
+ "recall": 0.0,
+ "rows": [
+  {
+   "gt": 1249,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 2458,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 3487,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 4300,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 5491,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 6391,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 7858,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": 8785,
+   "pred": null,
+   "err": null,
+   "ok": false,
+   "reason": null
+  },
+  {
+   "gt": null,
+   "pred": 3100.333251953125,
+   "err": null,
+   "ok": false,
+   "reason": "swapA: cnt118 seg3100 swapCmax0.6 turn0.4642857142857143 gap130 (orig 130) rest2 veto0.6 li[swapC0.5 n2 turn0.75 sigNone max0.5] [Q@3100]"
+  },
+  {
+   "gt": null,
+   "pred": 8944.3330078125,
+   "err": null,
+   "ok": false,
+   "reason": "match: cnt140 seg5844 swapCmaxNone turn1.0 gap655 (orig 655) rest0 vetoNone li[swapC1.0 n1 turn0.9166666666666666 sigNone maxNone] [Q@8944]"
+  }
+ ]
+}

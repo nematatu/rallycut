@@ -1,0 +1,74 @@
+{
+ "video": "gltc",
+ "fb32": false,
+ "geo33": false,
+ "dens33": false,
+ "identity_health": 0.06179775280898876,
+ "li_level": 0,
+ "reliability": 1.0,
+ "rel_q": 0.038461538461538464,
+ "distrust": 0.0,
+ "vtype": [
+  "ok"
+ ],
+ "contra": 0.019230769230769232,
+ "under60": 0.18181818181818182,
+ "solo_active": false,
+ "preds": [
+  {
+   "t": 1002.0,
+   "reason": "match: cnt78 seg1002 swapCmaxNone turn1.0 gap63 (orig 63) rest9 vetoNone li[swapC0.0 n1 turn0.8571428571428572 sigNone maxNone] [R@1002]"
+  },
+  {
+   "t": 1741.0,
+   "reason": "swapA: cnt48 seg739 swapCmax0.75 turn0.6666666666666667 gap41 (orig 41) rest8 veto0.75 li[swapC0.3333333333333333 n3 turn0.625 sigNone max0.5] [R@1741]"
+  },
+  {
+   "t": 2516.0,
+   "reason": "match: cnt47 seg775 swapCmax0.0 turn0.6666666666666667 gap103 (orig 103) rest5 veto0.0 li[swapC0.0 n1 turn0.25 sigNone maxNone] [R@2516]"
+  },
+  {
+   "t": 3034.333251953125,
+   "reason": "jointB: cnt34 seg518 swapCmax0.0 turn0.7777777777777778 gap114 (orig 114) rest9 veto0.0 li[swapC0.0 n2 turn0.6666666666666667 sigNone max0.0] [J@3034]"
+  }
+ ],
+ "gt": [
+  979,
+  1722,
+  3037
+ ],
+ "tp": 3,
+ "fp": 1,
+ "precision": 0.75,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 979,
+   "pred": 1002.0,
+   "err": 23.0,
+   "ok": true,
+   "reason": "match: cnt78 seg1002 swapCmaxNone turn1.0 gap63 (orig 63) rest9 vetoNone li[swapC0.0 n1 turn0.8571428571428572 sigNone maxNone] [R@1002]"
+  },
+  {
+   "gt": 1722,
+   "pred": 1741.0,
+   "err": 19.0,
+   "ok": true,
+   "reason": "swapA: cnt48 seg739 swapCmax0.75 turn0.6666666666666667 gap41 (orig 41) rest8 veto0.75 li[swapC0.3333333333333333 n3 turn0.625 sigNone max0.5] [R@1741]"
+  },
+  {
+   "gt": 3037,
+   "pred": 3034.333251953125,
+   "err": -2.666748046875,
+   "ok": true,
+   "reason": "jointB: cnt34 seg518 swapCmax0.0 turn0.7777777777777778 gap114 (orig 114) rest9 veto0.0 li[swapC0.0 n2 turn0.6666666666666667 sigNone max0.0] [J@3034]"
+  },
+  {
+   "gt": null,
+   "pred": 2516.0,
+   "err": null,
+   "ok": false,
+   "reason": "match: cnt47 seg775 swapCmax0.0 turn0.6666666666666667 gap103 (orig 103) rest5 veto0.0 li[swapC0.0 n1 turn0.25 sigNone maxNone] [R@2516]"
+  }
+ ]
+}

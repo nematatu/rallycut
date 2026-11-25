@@ -1,0 +1,75 @@
+{
+ "video": "ptcourt4",
+ "fb32": false,
+ "geo33": false,
+ "dens33": false,
+ "identity_health": 0.07142857142857142,
+ "li_level": 0,
+ "reliability": 1.0,
+ "rel_q": 0.07142857142857142,
+ "distrust": 0.0,
+ "vtype": [
+  "contra"
+ ],
+ "contra": 0.14285714285714285,
+ "under60": 0.16666666666666666,
+ "solo_active": true,
+ "preds": [
+  {
+   "t": 1197.6666259765625,
+   "reason": "liswapA: cnt28 seg1186 swapCmax0.4 turn0.4117647058823529 gap1903 (orig 1903) rest3 veto0.3 li[swapC1.0 n2 turn0.6 sig1.0 max1.0] [Q@1186]"
+  },
+  {
+   "t": 1863.3333740234375,
+   "reason": "soloL: cnt16 seg640 swapCmax0.38461538461538464 turn0.23529411764705888 gap1235 (orig 1235) rest3 veto0.38461538461538464 li[swapC0.5 n2 turn0.7894736842105263 sig1.0 max0.5] [Q@1838]"
+  },
+  {
+   "t": 2940.0,
+   "reason": "liswapA: cnt31 seg1077 swapCmax0.4642857142857143 turn0.3783783783783784 gap133 (orig 133) rest3 veto0.43478260869565216 li[swapC0.5 n2 turn0.7333333333333334 sig1.0 max0.5] [Q@2940]"
+  },
+  {
+   "t": 3486.0,
+   "reason": "soloT: cnt9 seg546 swapCmax0.2 turn0.6428571428571428 gap52 (orig 52) rest2 veto0.2 li[swapC0.0 n1 turn0.9230769230769231 sigNone maxNone] [Q@3486]"
+  }
+ ],
+ "gt": [
+  1191,
+  1881,
+  2943,
+  3471
+ ],
+ "tp": 4,
+ "fp": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "rows": [
+  {
+   "gt": 1191,
+   "pred": 1197.6666259765625,
+   "err": 6.6666259765625,
+   "ok": true,
+   "reason": "liswapA: cnt28 seg1186 swapCmax0.4 turn0.4117647058823529 gap1903 (orig 1903) rest3 veto0.3 li[swapC1.0 n2 turn0.6 sig1.0 max1.0] [Q@1186]"
+  },
+  {
+   "gt": 1881,
+   "pred": 1863.3333740234375,
+   "err": -17.6666259765625,
+   "ok": true,
+   "reason": "soloL: cnt16 seg640 swapCmax0.38461538461538464 turn0.23529411764705888 gap1235 (orig 1235) rest3 veto0.38461538461538464 li[swapC0.5 n2 turn0.7894736842105263 sig1.0 max0.5] [Q@1838]"
+  },
+  {
+   "gt": 2943,
+   "pred": 2940.0,
+   "err": -3.0,
+   "ok": true,
+   "reason": "liswapA: cnt31 seg1077 swapCmax0.4642857142857143 turn0.3783783783783784 gap133 (orig 133) rest3 veto0.43478260869565216 li[swapC0.5 n2 turn0.7333333333333334 sig1.0 max0.5] [Q@2940]"
+  },
+  {
+   "gt": 3471,
+   "pred": 3486.0,
+   "err": 15.0,
+   "ok": true,
+   "reason": "soloT: cnt9 seg546 swapCmax0.2 turn0.6428571428571428 gap52 (orig 52) rest2 veto0.2 li[swapC0.0 n1 turn0.9230769230769231 sigNone maxNone] [Q@3486]"
+  }
+ ]
+}
