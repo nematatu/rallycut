@@ -1,5 +1,32 @@
 # バドミントン練習動画 → 試合ごと分割（MVP）
 
+## Colab で使う（現行の本番経路・P30F）
+
+凍結構成 **P30F**（`pipeline_v30`、開発 13 動画で P 0.76 / R 0.76）を、
+動画を入れたら試合ごとのクリップが出てくる形で実行するノートブック
+`colab_split.ipynb` と実行ラッパー `run_split.py` を用意した。
+
+- ラッパー単体でも動く:
+  `python run_split.py 動画.mp4 --out 出力先`
+  → `出力先/boundaries.json` と `出力先/clips/*.mp4`（stream copy、
+  `--reencode` で正確なカット）が出る。検出は 300 秒ブロック単位で
+  保存され、中断しても再実行で続きから再開する。
+- 幾何（min_h / y2_min / y2_max）は検出の百分位から開発動画と同一
+  ルールで自己較正する。GT が要るのは評価時だけで、本番実行には
+  不要（BANDS は評価専用統計のため空で注入）。
+- **private repo のため Colab から直接開くことはできない。**
+  ノートブックを Colab にアップロードして使う場合、本体ファイル
+  一式の置き方は次のどれか（ノートブックのセル1 が自動で探す）:
+  - A. リポジトリを clone してフォルダごと Google Drive に置く
+    （`MyDrive/badminton-match-splitter/`、`testdata/` `runs/`
+    `.venv/` は除いてよい）← おすすめ
+  - B. Colab の作業フォルダにリポジトリを置き、セル1 の
+    `REPO_DIR` にパスを書く
+  - C. セル1 の `GITHUB_TOKEN` に Personal Access Token を入れて
+    clone する（トークンはノートブックに保存しないこと）
+- Colab では GPU ランタイム（Google AI Pro の premium GPU）を
+  選ぶと検出が GPU で走る。CPU でも動くが時間がかかる。
+
 ## 全自動版（2026-11-23 追加・検証済み）
 
 人間の確認を前提にしない全自動パイプライン。詳細な検証結果は `EVALUATION.md`。
