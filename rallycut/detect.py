@@ -171,4 +171,90 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
         if spans and a <= spans[-1][1] + 1.25:
             a = spans.pop()[0]
         spans.append((round(a, 3), round(b, 3)))
+    if not clear:
+        spans = refine(spans, smooth, wrists, impacts, duration, before, after)
+        if len(moving) < 0.2 * len(raw) and np.mean(impacts > 0.55) < 0.2:
+            extra = short_returns(smooth, raw, wrists, impacts, spans)
+            for start, end in extra:
+                spans.append((max(0.0, start - before), min(duration, end + after)))
+            if extra:
+                merged = []
+                for a, b in sorted(spans):
+                    if merged and a <= merged[-1][1]:
+                        x, y = merged.pop()
+                        a, b = x, max(b, y)
+                    merged.append((round(a, 3), round(b, 3)))
+                spans = merged
     return court_play(thumbnails, smooth, spans, duration, before, after)
+
+
+def short_returns(smooth, raw, wrists, impacts, spans):
+    """Recover a low-energy exchange supported by separate impact sounds."""
+    recovered = []
+    for group in groups(np.flatnonzero(smooth > 0.18), FPS + 1):
+        i, j = int(group[0]), int(group[-1]) + 1
+        if len(group) < FPS or raw[group].max() < 0.5 or wrists[group].max() < -0.08:
+            continue
+        if any(x < j / FPS and y > i / FPS for x, y in spans):
+            continue
+        start = max(0, i - 2 * FPS)
+        hits = np.flatnonzero(impacts[start:j] > 0.55) + start
+        if len(hits) < 2 or hits[-1] - hits[0] < FPS / 2 or hits[-1] < i:
+            continue
+        if not np.any(wrists[start : i + 1] > -0.1):
+            continue
+        recovered.append((min(i, int(hits[0])) / FPS, j / FPS))
+    return recovered
+
+
+def refine(spans, smooth, wrists, impacts, duration, before, after):
+    """Revisit short gaps without erasing the pause before a new serve."""
+    adjusted = []
+    for a, b in spans:
+        left = round(a * FPS)
+        if adjusted and a <= adjusted[-1][1]:
+            adjusted[-1] = (adjusted[-1][0], max(adjusted[-1][1], b))
+            continue
+        if adjusted and a - adjusted[-1][1] <= 3:
+            last = adjusted[-1][1]
+            i = round(last * FPS)
+            # When the players stay in a ready stance throughout the gap,
+            # a temporarily weak motion score is insufficient to split play.
+            if (
+                np.min(smooth[i:left], initial=1.0) > 0.11
+                and np.mean(wrists[i:left] > -0.1) > 0.35
+                and np.any(wrists[i : i + 3] > -0.1)
+            ):
+                adjusted[-1] = (adjusted[-1][0], b)
+                continue
+            # Both rackets dropped: bound the pause by the previous stroke
+            # and the next rising movement rather than the highest peaks.
+            reset = np.flatnonzero(wrists[max(0, i - 2 * FPS) : left] < -0.15) + max(
+                0, i - 2 * FPS
+            )
+            rests = [g for g in groups(reset, 1) if len(g) >= FPS]
+            if rests:
+                rest = max(rests, key=len)
+                restart = int(rest[-1]) + 1
+                if restart < left and np.any(wrists[restart:left] > 0.0):
+                    stop = max(adjusted[-1][0] + 1.0, int(rest[0]) / FPS + after)
+                    new_start = max(stop, (restart - 1) / FPS - before)
+                    if stop + 0.3 < new_start:
+                        adjusted[-1] = (adjusted[-1][0], min(last, stop))
+                        a = min(a, new_start)
+        adjusted.append((a, b))
+    # In moderate gym noise, include isolated attacks just outside the
+    # movement window, with room for the player's follow-through.
+    if np.mean(impacts > 0.55) < 0.2:
+        for k, (a, b) in enumerate(adjusted):
+            i, j = round(a * FPS), round(b * FPS)
+            if a >= 1 and (not k or a - adjusted[k - 1][1] > 1.5):
+                prior = np.flatnonzero(impacts[i - 4 : i] > 0.8)
+                if prior.size:
+                    a = (i - 4 + int(prior[-1])) / FPS
+            if (k + 1 == len(adjusted) or adjusted[k + 1][0] - b > 1.5) and np.any(
+                impacts[j : j + 2] > 0.5
+            ):
+                b += 0.6
+            adjusted[k] = (a, b)
+    return [(round(max(0.0, a), 3), round(min(duration, b), 3)) for a, b in adjusted]
