@@ -30,13 +30,13 @@ def probe(path):
     )
     streams = json.loads(raw)
     video = next(x for x in streams["streams"] if x["codec_type"] == "video")
-    return dict(
-        duration=float(video.get("duration", streams["format"]["duration"])),
-        size=[video["width"], video["height"]],
-        fps=video["avg_frame_rate"],
-        codec=video["codec_name"],
-        audio=any(x["codec_type"] == "audio" for x in streams["streams"]),
-    )
+    return {
+        "duration": float(video.get("duration", streams["format"]["duration"])),
+        "size": [video["width"], video["height"]],
+        "fps": video["avg_frame_rate"],
+        "codec": video["codec_name"],
+        "audio": any(x["codec_type"] == "audio" for x in streams["streams"]),
+    }
 
 
 def run(src, model):
@@ -54,7 +54,7 @@ def run(src, model):
             str(model),
         ]
         start = time.perf_counter()
-        result = subprocess.run(cmd, cwd=ROOT)
+        result = subprocess.run(cmd, cwd=ROOT, check=False)
         elapsed = time.perf_counter() - start
         if result.returncode not in (0, 2):
             result.check_returncode()
