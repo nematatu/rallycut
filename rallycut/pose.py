@@ -1,0 +1,95 @@
+"""Fixed-rate sampling and COCO keypoint inference."""
+
+import hashlib
+import subprocess
+import tempfile
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+
+FPS = 5
+URL = "https://huggingface.co/Xenova/yolov8n-pose/resolve/main/onnx/model.onnx"
+SHA = "04f6d2416266f2aba6c5ba8b26de33ed9eba3279f972ac02e33f9f1366547586"
+
+
+def weights(path=None):
+    if path is None:
+        path = Path.home() / ".cache/rallycut/pose.onnx"
+        if not path.exists():
+            path.parent.mkdir(exist_ok=True, parents=True)
+            with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+                file = Path(tmp) / "pose.onnx"
+                urllib.request.urlretrieve(URL, file)
+                weights(file).replace(path)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != SHA:
+        raise ValueError(f"Unexpected pose model SHA256: {path}")
+    return path
+
+
+def people(output):
+    rows = output[0].T
+    rows = rows[rows[:, 4] > 0.28]
+    keep = []
+    for row in rows[np.argsort(-rows[:, 4])]:
+        x, y, w, h = row[:4]
+        for other in keep:
+            X, Y, W, H = other[:4]
+            overlap = max(0, min(w, W, (w + W) / 2 - abs(x - X))) * max(
+                0, min(h, H, (h + H) / 2 - abs(y - Y))
+            )
+            if overlap > 0.32 * (w * h + W * H):
+                break
+        else:
+            keep.append(row)
+    return np.array(keep, dtype=np.float32).reshape(-1, 56)
+
+
+def extract(video, model=None, progress=None):
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 2
+    session = ort.InferenceSession(
+        str(weights(model)), opts, providers=["CPUExecutionProvider"]
+    )
+    key = session.get_inputs()[0].name
+    filt = (
+        f"fps={FPS}:start_time=0,scale=640:640:force_original_aspect_ratio=decrease:"
+        "flags=fast_bilinear,pad=640:640:(ow-iw)/2:(oh-ih)/2:color=0x727272"
+    )
+    cmd = [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-threads",
+        "2",
+        "-i",
+        str(video),
+        "-map",
+        "0:V:0",
+        "-vf",
+        filt,
+        "-pix_fmt",
+        "rgb24",
+        "-f",
+        "rawvideo",
+        "-",
+    ]
+    poses = []
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
+        try:
+            while data := proc.stdout.read(640 * 640 * 3):
+                rgb = np.frombuffer(data, np.uint8).reshape(640, 640, 3)
+                tensor = np.ascontiguousarray(
+                    rgb.transpose(2, 0, 1)[None], dtype=np.float32
+                )
+                tensor /= 255
+                poses.append(people(session.run(None, {key: tensor})[0]))
+                if progress and len(poses) % (FPS * 10) == 0:
+                    progress(len(poses) / FPS)
+        finally:
+            proc.stdout.close()
+        if proc.wait() or not poses:
+            raise ValueError("Video decode failed")
+    return poses
