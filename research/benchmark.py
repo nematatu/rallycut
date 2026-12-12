@@ -92,12 +92,18 @@ def main():
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--repeat", type=int, default=1)
     args = p.parse_args()
+    if args.repeat < 1:
+        p.error("--repeat must be positive")
     samples = json.loads(args.manifest.read_text())
     directory = args.directory.resolve()
     directory.mkdir(exist_ok=True, parents=True)
     for case in samples:
         src = directory / case["file"]
+        if src.resolve().parent != directory:
+            raise ValueError("Expected a filename in the data directory")
         if args.fetch and not src.exists():
+            if not case["url"].startswith("https://raw.githubusercontent.com/"):
+                raise ValueError("Expected a raw GitHub file URL")
             urllib.request.urlretrieve(case["url"], src)
         with src.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != case["sha256"]:

@@ -1,3 +1,5 @@
+> **追加11本の性能測定** は [研究レポート](research/README.md)、各段階の結果は [進捗記録](research/PROGRESS.md) を参照してください。
+
 > **ラリー単位の休憩カット** は [RallyCut の使い方と検証結果](RALLYCUT.md) を参照してください。コマンドは `python -m rallycut 試合.mp4` です。
 
 # バドミントン練習動画 → 試合ごと分割（MVP）

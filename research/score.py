@@ -11,17 +11,38 @@ def overlap(x, y):
     return max(0, min(x[1], y[1]) - max(x[0], y[0]))
 
 
-def matched(truth, clips):
+def pairs(truth, clips):
     # Ordered one-to-one matching, maximizing count at temporal IoU >= .50.
-    prev = [0] * (len(clips) + 1)
+    # Break ties by summed IoU. Retain a backpointer per cell.
+    prev = [(0, 0.0)] * (len(clips) + 1)
+    trace = []
     for x in truth:
-        row = [0]
+        row = [(0, 0.0)]
+        arrows = []
         for j, y in enumerate(clips):
             inter = overlap(x, y)
             union = max(x[1], y[1]) - min(x[0], y[0])
-            row.append(max(row[-1], prev[j + 1], prev[j] + (2 * inter >= union)))
+            choices = [(row[-1], "left"), (prev[j + 1], "up")]
+            if 2 * inter >= union:
+                choices.append(((prev[j][0] + 1, prev[j][1] + inter / union), "match"))
+            best, direction = max(choices)
+            row.append(best)
+            arrows.append(direction)
+        trace.append(arrows)
         prev = row
-    return prev[-1]
+    i, j = len(truth), len(clips)
+    while i and j:
+        direction = trace[i - 1][j - 1]
+        if direction == "match":
+            yield truth[i - 1], clips[j - 1]
+        if direction != "left":
+            i -= 1
+        if direction != "up":
+            j -= 1
+
+
+def matched(truth, clips):
+    return sum(1 for _ in pairs(truth, clips))
 
 
 def measure(truth, run):
@@ -85,6 +106,8 @@ def report(samples, runs):
     )
     print("---|" * 11 + "---")
     total = Counter()
+    by_count = {}
+    boundaries = []
     for sample in samples:
         name = sample["file"]
         rows = [x for x in runs if x["file"] == name]
@@ -93,11 +116,29 @@ def report(samples, runs):
         m = measure(sample["truth"], rows[0])
         m["elapsed"] = statistics.median(x["elapsed"] for x in rows)
         total.update(m)
+        boundaries.extend(
+            (abs(a - x), abs(b - y))
+            for (a, b), (x, y) in pairs(sample["truth"], rows[0]["intervals"])
+        )
+        kind = "複数ラリー" if m["n"] > 1 else "単発" if m["n"] else "ラリーなし"
+        by_count.setdefault(kind, Counter()).update(m)
         print(line(name, m))
+    if len(by_count) > 1:
+        for name, subtotal in by_count.items():
+            print(line("小計・" + name, subtotal))
     print(line("全体", total))
     print(
         "\n区間単位の F1", percent(2 * total["matched"], total["detected"] + total["n"])
     )
+    if boundaries:
+        print("\n両端の誤差がそれぞれ許容範囲内に入る一致ペア数（全正解が分母）")
+        for limit in (0.5, 1.0, 2.0):
+            good = sum(max(a, b) <= limit + 1e-9 for a, b in boundaries)
+            print(f"- ±{limit:g}秒以内 {good}/{total['n']}")
+        starts, ends = zip(*boundaries, strict=True)
+        print(
+            f"\n一致した{len(starts)}区間の境界絶対誤差（平均）は開始{statistics.mean(starts):.2f}秒、終了{statistics.mean(ends):.2f}秒、中央値は開始{statistics.median(starts):.2f}秒、終了{statistics.median(ends):.2f}秒。"
+        )
 
 
 if __name__ == "__main__":
