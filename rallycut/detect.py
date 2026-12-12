@@ -3,6 +3,7 @@
 import numpy as np
 
 from .pose import FPS
+from .scenes import court_play
 
 
 def athletes(frame):
@@ -68,7 +69,7 @@ def groups(indices, gap):
         yield from np.split(indices, np.flatnonzero(np.diff(indices) > gap) + 1)
 
 
-def detect(frames, impacts, duration, before=1.0, after=0.7):
+def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None):
     if not frames:
         return []
     raw, wrists = signals(frames)
@@ -170,4 +171,4 @@ def detect(frames, impacts, duration, before=1.0, after=0.7):
         if spans and a <= spans[-1][1] + 1.25:
             a = spans.pop()[0]
         spans.append((round(a, 3), round(b, 3)))
-    return spans
+    return court_play(thumbnails, smooth, spans, duration, before, after)

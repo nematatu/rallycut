@@ -44,14 +44,18 @@ def main():
     output.parent.mkdir(exist_ok=True, parents=True)
     duration, fps, audio = probe(video)
     print(f"解析中 {video.name} ({duration:.1f} 秒)", file=sys.stderr)
+    thumbnails = []
     poses = extract(
         video,
         args.model,
         lambda t: print(f"\r{t:.0f} / {duration:.1f} 秒", end="", file=sys.stderr),
+        thumbnails=thumbnails,
     )
     print(file=sys.stderr)
     hits = attacks(video, len(poses)) if audio else np.zeros(len(poses))
-    spans = detect(poses, hits, duration, args.before, args.after)
+    spans = detect(
+        poses, hits, duration, args.before, args.after, thumbnails=thumbnails
+    )
     if not spans:
         print("ラリーを検出できませんでした。出力は変更していません。", file=sys.stderr)
         return 2

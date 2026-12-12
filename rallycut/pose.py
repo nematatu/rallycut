@@ -46,7 +46,7 @@ def people(output):
     return np.array(keep, dtype=np.float32).reshape(-1, 56)
 
 
-def extract(video, model=None, progress=None):
+def extract(video, model=None, progress=None, *, thumbnails=None):
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 2
     session = ort.InferenceSession(
@@ -81,6 +81,13 @@ def extract(video, model=None, progress=None):
         try:
             while data := proc.stdout.read(640 * 640 * 3):
                 rgb = np.frombuffer(data, np.uint8).reshape(640, 640, 3)
+                if thumbnails is not None:
+                    # Sample 1/16 of the pixels and pool to 20x20, including
+                    # letterboxing. No second video decode is needed.
+                    tiles = rgb[::4, ::4].reshape(20, 8, 20, 8, 3)
+                    thumbnails.append(
+                        tiles.mean(axis=(1, 3), dtype=np.float32).astype(np.uint8)
+                    )
                 tensor = np.ascontiguousarray(
                     rgb.transpose(2, 0, 1)[None], dtype=np.float32
                 )
