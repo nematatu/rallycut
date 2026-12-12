@@ -1,0 +1,103 @@
+{
+  "runs": [
+    {
+      "file": "play.mov",
+      "duration": 50.0,
+      "size": [
+        960,
+        538
+      ],
+      "fps": "30/1",
+      "codec": "h264",
+      "audio": true,
+      "elapsed": 20.0492,
+      "exit_code": 0,
+      "output_seconds": 21.433333,
+      "intervals": [
+        [
+          10.75,
+          19.1
+        ],
+        [
+          27.35,
+          33.9
+        ],
+        [
+          40.4,
+          46.9
+        ]
+      ]
+    },
+    {
+      "file": "play.mov",
+      "duration": 50.0,
+      "size": [
+        960,
+        538
+      ],
+      "fps": "30/1",
+      "codec": "h264",
+      "audio": true,
+      "elapsed": 19.924,
+      "exit_code": 0,
+      "output_seconds": 21.433333,
+      "intervals": [
+        [
+          10.75,
+          19.1
+        ],
+        [
+          27.35,
+          33.9
+        ],
+        [
+          40.4,
+          46.9
+        ]
+      ]
+    },
+    {
+      "file": "play.mov",
+      "duration": 50.0,
+      "size": [
+        960,
+        538
+      ],
+      "fps": "30/1",
+      "codec": "h264",
+      "audio": true,
+      "elapsed": 19.8588,
+      "exit_code": 0,
+      "output_seconds": 21.433333,
+      "intervals": [
+        [
+          10.75,
+          19.1
+        ],
+        [
+          27.35,
+          33.9
+        ],
+        [
+          40.4,
+          46.9
+        ]
+      ]
+    },
+    {
+      "file": "empty.mov",
+      "duration": 30.0,
+      "size": [
+        960,
+        538
+      ],
+      "fps": "30/1",
+      "codec": "h264",
+      "audio": true,
+      "elapsed": 10.3907,
+      "exit_code": 2,
+      "output_seconds": 0,
+      "intervals": []
+    }
+  ]
+}
