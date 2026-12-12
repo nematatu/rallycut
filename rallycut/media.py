@@ -113,7 +113,7 @@ def render(video, output, spans, fps, audio):
             "-pix_fmt",
             "yuv420p",
             "-threads",
-            "3",
+            str(min(6, max(3, os.cpu_count() or 3))),
         ]
         if audio:
             cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "160k"]

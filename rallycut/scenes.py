@@ -33,10 +33,22 @@ def wide_shots(thumbnails):
     for start, stop in bounds:
         if stop - start < 2 * FPS:
             continue
-        if start and change[start - 1] < 11:
-            continue
-        if stop < len(x) and change[stop - 1] < 11:
-            continue
+        if start:
+            lo = max(0, start - 4)
+            step_in = max(
+                float(change[start - 1]),
+                float(np.abs(x[start] - x[lo]).mean()),
+            )
+            if step_in < 11:
+                continue
+        if stop < len(x):
+            hi = min(len(x) - 1, stop + 3)
+            step_out = max(
+                float(change[stop - 1]),
+                float(np.abs(x[hi] - x[stop - 1]).mean()),
+            )
+            if step_out < 11:
+                continue
         switches += int(start > 0) + int(stop < len(x))
         shots.append((int(start), int(stop)))
     if switches < 2 or sum(j - i for i, j in shots) < 0.25 * len(x):
@@ -44,7 +56,9 @@ def wide_shots(thumbnails):
     return shots
 
 
-def court_play(thumbnails, score, spans, duration, before, after, cut_pad=0.7):
+def court_play(
+    thumbnails, score, spans, duration, before, after, cut_before=0.7, cut_after=0.0
+):
     """Reject off-angle replays only with corroborating on-court play."""
     shots = wide_shots(thumbnails)
     if not shots:
@@ -66,8 +80,8 @@ def court_play(thumbnails, score, spans, duration, before, after, cut_pad=0.7):
             b = (left + int(run[-1]) + 1) / FPS
             start = left / FPS if a - left / FPS < 5.5 else a
             end = right / FPS if right / FPS - b < 3 else b
-            lo = max(0.0, left / FPS - cut_pad) if left > 0 else 0.0
-            hi = min(duration, right / FPS + cut_pad) if right < n else duration
+            lo = max(0.0, left / FPS - cut_before) if left > 0 else 0.0
+            hi = min(duration, right / FPS + cut_after) if right < n else duration
             start = max(lo, start - before)
             end = min(hi, end + after)
             if result and start <= result[-1][1]:

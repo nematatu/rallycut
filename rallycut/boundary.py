@@ -289,7 +289,15 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
         if movers and all((p["tid"], fi) in tid_walk_strict for p in movers):
             all_walk[fi] = 1.0
 
-    calm = (sp1 < 0.45) & (acc1 < 0.55) & (w2d1 < 0.70) & (max_arms < -0.08)
+    n_vis = np.array([len(f) for f in per_frame], dtype=np.int32)
+    calm = (
+        (n_vis >= 1)
+        & (edge_act < 0.5)
+        & (sp1 < 0.45)
+        & (acc1 < 0.55)
+        & (w2d1 < 0.70)
+        & (max_arms < -0.08)
+    )
     all_frozen = np.zeros(n)
     for g in _groups(np.flatnonzero(calm), 1):
         if len(g) >= 8:
@@ -361,10 +369,12 @@ def trim_spans(
         return spans
     ps = np.convolve(np.pad(p_start, (1, 1), mode="edge"), [0.25, 0.5, 0.25], mode="valid")
     pe = np.convolve(np.pad(p_end, (1, 1), mode="edge"), [0.25, 0.5, 0.25], mode="valid")
-    ps_lead = ps * (1.0 - 0.75 * all_frozen)
+    # Only suppress leading probability during frozen states that have not yet begun a serve.
+    frozen_dead = (all_frozen > 0.5) & (pe < 0.55)
+    ps_lead = ps * (1.0 - 0.75 * frozen_dead)
 
     trimmed = []
-    for (a, b), fe in zip(spans, far_protected):
+    for k, ((a, b), fe) in enumerate(zip(spans, far_protected)):
         i = max(0, int(round(a * FPS)))
         j = min(len(ps), int(round(b * FPS)))
         if j - i < 8:
@@ -372,8 +382,11 @@ def trim_spans(
             continue
         seg_s = ps_lead[i:j]
         seg_e = pe[i:j]
+        seg_w = all_walk[i:j]
+        seg_f = frozen_dead[i:j]
 
         l_rel, r_rel = 0, len(seg_e)
+        # 1a) Snip trailing walking/pickup tail separated by >= 1.0s low-probability valley.
         low_runs = [g for g in _groups(np.flatnonzero(seg_e < snip_th), 1) if len(g) >= 5]
         for lg in reversed(low_runs):
             g_start, g_end = int(lg[0]), int(lg[-1]) + 1
@@ -383,17 +396,49 @@ def trim_spans(
                     r_rel = g_start
                     break
 
+        # 1b) Snip trailing sustained straight-line dropped-arm walk (>= 1.0s) after a strong rally core.
+        w_runs = [g for g in _groups(np.flatnonzero(seg_w[:r_rel] > 0.5), 1) if len(g) >= 5]
+        for wg in reversed(w_runs):
+            w_start, w_end = int(wg[0]), int(wg[-1]) + 1
+            if w_start >= 6 and r_rel - w_end <= 20:
+                pre_seg = seg_e[:w_start]
+                walk_seg = seg_e[w_start:w_end]
+                tail_seg = seg_e[w_end:r_rel]
+                if (
+                    pre_seg.max() >= 0.72
+                    and walk_seg.mean() < 0.72
+                    and (
+                        len(tail_seg) == 0
+                        or (tail_seg.max() < 0.78 and tail_seg.mean() < 0.65)
+                    )
+                ):
+                    r_rel = w_start
+                    break
+
+        # 1c) Snip short pre-serve shuttle-pass blip separated from the rally by >= 1.0s court-wide stillness.
+        f_runs = [g for g in _groups(np.flatnonzero(seg_f[:r_rel]), 1) if len(g) >= 5]
+        for fg in f_runs:
+            f_start, f_end = int(fg[0]), int(fg[-1]) + 1
+            if 2 <= f_start <= 15 and f_end <= 28 and r_rel - f_end >= 8:
+                if seg_s[f_end:r_rel].max() > 0.75:
+                    l_rel = f_end
+                    break
+
         core_s = seg_s[l_rel:r_rel]
         ts = min(th_s, 0.60 * float(core_s.max()))
         hi_l = np.flatnonzero(core_s >= ts)
         if hi_l.size:
             new_l = l_rel + int(hi_l[0])
-            while new_l < r_rel - 4 and all_frozen[i + new_l] > 0.5:
+            while new_l < r_rel - 4 and frozen_dead[i + new_l]:
                 new_l += 1
             a_cand = max(a, (i + new_l) / FPS - pad_l)
             a_new = a if (a == 0.0 and a_cand < 1.5) else a_cand
         else:
             a_new = a
+
+        # Snap clip-opening rally to 0.0 when video begins directly into play.
+        if k == 0 and 0.0 < a_new <= 1.2 and ps[: min(len(ps), 8)].max() > 0.45:
+            a_new = 0.0
 
         core_e = seg_e[l_rel:r_rel]
         te = min(th_e, 0.60 * float(core_e.max()))

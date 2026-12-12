@@ -28,8 +28,17 @@ class TestShots(unittest.TestCase):
             court_play(
                 frames, score, [(0, 4), (7, 12), (13, 16), (19, 30)], 30, 1, 0.7
             ),
-            [(0.0, 12.7), (17.3, 30.0)],
+            [(0.0, 12.0), (17.3, 30.0)],
         )
+
+    def test_dissolve_wide_shot(self):
+        # Cross-fade (3-frame ramp) from intro into wide shot, then hard cut out.
+        intro = np.full(40, 120.0)
+        ramp = np.array([96.0, 72.0, 48.0])
+        wide = np.full(60, 30.0)
+        closeup = np.full(30, 190.0)
+        frames = np.concatenate([intro, ramp, wide, closeup]).reshape(-1, 1, 1, 1)
+        self.assertEqual(wide_shots(frames), [(43, 103)])
 
     def test_low_contrast_green_to_green_cut(self):
         # Moderate cut (change = 12) between a court-angle replay and main wide shot.

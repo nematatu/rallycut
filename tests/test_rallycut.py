@@ -104,6 +104,37 @@ class TestRallyCut(unittest.TestCase):
         self.assertGreaterEqual(spans[0][1], 10.8)
         self.assertLess(spans[0][1], 13.5)
 
+    def test_empty_frames_not_marked_frozen(self):
+        from rallycut.boundary import analyze_boundaries
+
+        play = [self.player(80)] * 15
+        empty = [[]] * 15
+        frames = play + empty + play
+        _, _, all_frozen, _ = analyze_boundaries(
+            frames, np.zeros(len(frames)), is_fixed_cam=True
+        )
+        self.assertEqual(all_frozen[15:30].sum(), 0.0)
+
+    def test_leading_frozen_blip_snipped(self):
+        from rallycut.boundary import trim_spans
+
+        # 0..1.4s brief shuttle-pass blip, 1.4..3.4s court-wide stillness, 3.4..10.0s rally.
+        n = 60
+        p_start = np.full(n, 0.15)
+        p_end = np.full(n, 0.15)
+        all_frozen = np.zeros(n)
+        all_walk = np.zeros(n)
+        p_start[2:7] = 0.85
+        p_end[2:7] = 0.80
+        all_frozen[7:18] = 1.0
+        p_start[18:50] = 0.92
+        p_end[18:50] = 0.92
+        trimmed = trim_spans(
+            [(0.0, 11.0)], [0.0], p_start, p_end, all_frozen, all_walk, 12.0
+        )
+        self.assertGreaterEqual(trimmed[0][0], 2.5)
+        self.assertLessEqual(trimmed[0][0], 3.6)
+
     def test_join(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "試合 1.mp4"
