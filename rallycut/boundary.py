@@ -358,9 +358,9 @@ def trim_spans(
     all_walk,
     duration,
     *,
-    th_s=0.56,
+    th_s=0.68,
     th_e=0.60,
-    pad_l=0.90,
+    pad_l=1.05,
     pad_r=0.82,
     snip_th=0.42,
 ):
@@ -425,7 +425,7 @@ def trim_spans(
                     break
 
         core_s = seg_s[l_rel:r_rel]
-        ts = min(th_s, 0.60 * float(core_s.max()))
+        ts = min(th_s, 0.74 * float(core_s.max()))
         hi_l = np.flatnonzero(core_s >= ts)
         if hi_l.size:
             new_l = l_rel + int(hi_l[0])

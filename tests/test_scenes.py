@@ -51,3 +51,9 @@ class TestShots(unittest.TestCase):
         spans = court_play(self.views(), score, [(0, 30)], 30, 1, 0.7)
         self.assertEqual(len(spans), 3)
         self.assertTrue(spans[0][1] < 6 < spans[1][0])
+
+    def test_brief_overlay_flicker_does_not_split_rally(self):
+        # Two halves of one wide shot separated by a 4-frame (0.8s) overlay flash.
+        frames = np.repeat([30, 190, 30, 190], [40, 4, 40, 30]).reshape(-1, 1, 1, 1)
+        spans = court_play(frames, np.ones(len(frames)), [(0, 16.8)], 22.8, 1, 0.7)
+        self.assertEqual(spans, [(0.0, 16.8)])

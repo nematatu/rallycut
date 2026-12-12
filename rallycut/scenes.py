@@ -84,7 +84,7 @@ def court_play(
             hi = min(duration, right / FPS + cut_after) if right < n else duration
             start = max(lo, start - before)
             end = min(hi, end + after)
-            if result and start <= result[-1][1]:
+            if result and start <= result[-1][1] + 0.5:
                 start = result.pop()[0]
             result.append((round(start, 3), round(end, 3)))
     if total_active < 0.15 * sum(j - i for i, j in shots) or not result:
