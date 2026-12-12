@@ -51,6 +51,59 @@ class TestRallyCut(unittest.TestCase):
         self.assertLess(spans[0][0], 6)
         self.assertGreater(spans[0][1], 6)
 
+    def test_bystander_walking_past_camera_ignored(self):
+        # Court players at height=100; a foreground bystander at height=220 walks across during rest.
+        play = [self.player(80)] * 25
+        rest = [self.player(10)] * 40
+        walk = []
+        for k in range(15):
+            row = self.player(80)[0].copy()
+            x = 120 + k * 25
+            row[:5] = [x, 320, 120, 220, 0.95]
+            pts = row[5:].reshape(17, 3)
+            pts[:, 0] = x
+            pts[5:7, 1] = 240
+            pts[9:11, 1] = 310  # arms down
+            pts[11:13, 1] = 320
+            pts[13:15, 1] = 370
+            pts[15:, 1] = 420
+            pts[15:, 0] = [x - 55, x + 55]
+            walk.append([row])
+        frames = rest + play + rest + walk + rest
+        spans = detect(frames, np.zeros(len(frames)), len(frames) / 5)
+        self.assertEqual(len(spans), 1)
+        self.assertLess(spans[0][1], 20)
+
+    def test_post_rally_walking_tail_trimmed(self):
+        # Active oscillating rally followed by 4s of straight-line dropped-arm walking across court.
+        rest = [self.player(10)] * 30
+        rally = []
+        for k in range(25):
+            row = self.player(80)[0].copy()
+            x = 320 + (35 if k % 2 == 0 else -35)
+            row[0] = x
+            pts = row[5:].reshape(17, 3)
+            pts[:, 0] = x
+            pts[9:11, 1] = 265 if k % 3 == 0 else 285
+            pts[15:, 0] = [x - 40, x + 40]
+            rally.append([row])
+        walk_tail = []
+        for k in range(20):
+            row = self.player(50)[0].copy()
+            x = 150 + k * 18
+            row[0] = x
+            pts = row[5:].reshape(17, 3)
+            pts[:, 0] = x
+            pts[9:11, 1] = 325  # wrists dropped
+            pts[15:, 0] = [x - 25, x + 25]
+            walk_tail.append([row])
+        frames = rest + rally + walk_tail + rest
+        spans = detect(frames, np.zeros(len(frames)), len(frames) / 5)
+        self.assertEqual(len(spans), 1)
+        # Rally ends at 11.0s; walking continues until 15.0s -> end should trim well before 14.5s
+        self.assertGreaterEqual(spans[0][1], 10.8)
+        self.assertLess(spans[0][1], 13.5)
+
     def test_join(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "試合 1.mp4"

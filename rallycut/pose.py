@@ -1,6 +1,7 @@
 """Fixed-rate sampling and COCO keypoint inference."""
 
 import hashlib
+import os
 import subprocess
 import tempfile
 import urllib.request
@@ -48,7 +49,7 @@ def people(output):
 
 def extract(video, model=None, progress=None, *, thumbnails=None):
     opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 2
+    opts.intra_op_num_threads = min(4, max(2, (os.cpu_count() or 2) // 2))
     session = ort.InferenceSession(
         str(weights(model)), opts, providers=["CPUExecutionProvider"]
     )

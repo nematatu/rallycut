@@ -2,10 +2,25 @@
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 from fractions import Fraction
 from pathlib import Path
+
+
+def _filter_complex_file_flag():
+    """Return the FFmpeg flag to load -filter_complex from a file.
+
+    FFmpeg 8.0+ removed -filter_complex_script in favor of -/filter_complex
+    (introduced in FFmpeg 7.0).
+    """
+    out = subprocess.check_output(["ffmpeg", "-version"], text=True)
+    first = out.splitlines()[0] if out else ""
+    m = re.search(r"ffmpeg version (\d+)\.", first)
+    if m and int(m.group(1)) < 7:
+        return "-filter_complex_script"
+    return "-/filter_complex"
 
 
 def probe(video):
@@ -83,7 +98,7 @@ def render(video, output, spans, fps, audio):
             str(spans[-1][1] + 0.1),
             "-i",
             str(video),
-            "-filter_complex_script",
+            _filter_complex_file_flag(),
             str(script),
             "-map",
             "[v]",

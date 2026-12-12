@@ -28,8 +28,13 @@ class TestShots(unittest.TestCase):
             court_play(
                 frames, score, [(0, 4), (7, 12), (13, 16), (19, 30)], 30, 1, 0.7
             ),
-            [(0.0, 12.7), (17.0, 30.0)],
+            [(0.0, 12.7), (17.3, 30.0)],
         )
+
+    def test_low_contrast_green_to_green_cut(self):
+        # Moderate cut (change = 12) between a court-angle replay and main wide shot.
+        frames = np.repeat([40, 52, 40], [50, 30, 50]).reshape(-1, 1, 1, 1)
+        self.assertEqual(wide_shots(frames), [(0, 50), (80, 130)])
 
     def test_pause_during_wide_shot(self):
         score = np.ones(150)

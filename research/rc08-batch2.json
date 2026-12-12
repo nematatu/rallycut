@@ -1,0 +1,128 @@
+{
+  "python": "3.12.13",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.5.5",
+  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "runs": [
+    {
+      "file": "found427.mp4",
+      "duration": 14.873333,
+      "size": [
+        1382,
+        1080
+      ],
+      "fps": "66900/2231",
+      "codec": "hevc",
+      "audio": true,
+      "elapsed": 10.1155,
+      "exit_code": 0,
+      "output_seconds": 9.333333,
+      "intervals": [
+        [
+          0.0,
+          4.02
+        ],
+        [
+          9.3,
+          14.6
+        ]
+      ]
+    },
+    {
+      "file": "found423.mp4",
+      "duration": 26.900156,
+      "size": [
+        2560,
+        1440
+      ],
+      "fps": "30037/1000",
+      "codec": "h264",
+      "audio": true,
+      "elapsed": 11.4992,
+      "exit_code": 0,
+      "output_seconds": 26.9,
+      "intervals": [
+        [
+          0.0,
+          26.9
+        ]
+      ]
+    },
+    {
+      "file": "found425.mp4",
+      "duration": 124.033333,
+      "size": [
+        1280,
+        720
+      ],
+      "fps": "30/1",
+      "codec": "h264",
+      "audio": false,
+      "elapsed": 45.5286,
+      "exit_code": 0,
+      "output_seconds": 62.033008,
+      "intervals": [
+        [
+          0.0,
+          18.3
+        ],
+        [
+          51.1,
+          68.5
+        ],
+        [
+          97.7,
+          124.033
+        ]
+      ]
+    },
+    {
+      "file": "found426.mp4",
+      "duration": 219.8,
+      "size": [
+        1280,
+        720
+      ],
+      "fps": "30/1",
+      "codec": "h264",
+      "audio": false,
+      "elapsed": 66.5662,
+      "exit_code": 0,
+      "output_seconds": 108.2,
+      "intervals": [
+        [
+          0.0,
+          19.5
+        ],
+        [
+          33.7,
+          45.7
+        ],
+        [
+          58.5,
+          71.3
+        ],
+        [
+          89.5,
+          99.7
+        ],
+        [
+          108.9,
+          117.1
+        ],
+        [
+          129.9,
+          145.9
+        ],
+        [
+          179.5,
+          194.7
+        ],
+        [
+          205.5,
+          219.8
+        ]
+      ]
+    }
+  ]
+}

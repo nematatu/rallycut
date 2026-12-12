@@ -33,9 +33,9 @@ def wide_shots(thumbnails):
     for start, stop in bounds:
         if stop - start < 2 * FPS:
             continue
-        if start and change[start - 1] < 14:
+        if start and change[start - 1] < 11:
             continue
-        if stop < len(x) and change[stop - 1] < 14:
+        if stop < len(x) and change[stop - 1] < 11:
             continue
         switches += int(start > 0) + int(stop < len(x))
         shots.append((int(start), int(stop)))
@@ -44,11 +44,12 @@ def wide_shots(thumbnails):
     return shots
 
 
-def court_play(thumbnails, score, spans, duration, before, after):
+def court_play(thumbnails, score, spans, duration, before, after, cut_pad=0.7):
     """Reject off-angle replays only with corroborating on-court play."""
     shots = wide_shots(thumbnails)
     if not shots:
         return spans
+    n = len(thumbnails)
     result = []
     total_active = 0
     for left, right in shots:
@@ -63,10 +64,12 @@ def court_play(thumbnails, score, spans, duration, before, after):
                 continue
             a = (left + int(run[0])) / FPS
             b = (left + int(run[-1]) + 1) / FPS
-            start = left / FPS if a - left / FPS < 4 else a
+            start = left / FPS if a - left / FPS < 5.5 else a
             end = right / FPS if right / FPS - b < 3 else b
-            start = max(0.0, start - before)
-            end = min(duration, end + after)
+            lo = max(0.0, left / FPS - cut_pad) if left > 0 else 0.0
+            hi = min(duration, right / FPS + cut_pad) if right < n else duration
+            start = max(lo, start - before)
+            end = min(hi, end + after)
             if result and start <= result[-1][1]:
                 start = result.pop()[0]
             result.append((round(start, 3), round(end, 3)))

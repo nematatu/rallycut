@@ -2,8 +2,9 @@
 
 import numpy as np
 
+from .boundary import analyze_boundaries, trim_spans
 from .pose import FPS
-from .scenes import court_play
+from .scenes import court_play, wide_shots
 
 
 def athletes(frame):
@@ -64,6 +65,89 @@ def signals(frames):
     return np.array(result), np.array(wrists)
 
 
+def _court_signals(frames, *, is_fixed_cam=True):
+    """Compute core play signals plus fixed-cam bystander cap, edge-chase, and far-singles cues."""
+    n = len(frames)
+    top_hs = []
+    parsed = []
+    edge_present = np.zeros(n, dtype=bool)
+    n_core = np.zeros(n, dtype=int)
+    far_boost = np.zeros(n)
+
+    for fi, frame in enumerate(frames):
+        cands = []
+        for row in frame:
+            x, y, _w, h, _conf = row[:5]
+            if not (32 < h < 340 and 170 < y < 480):
+                continue
+            if not (85 < x < 555):
+                if (15 < x <= 85 or 555 <= x < 625) and h > 80:
+                    edge_present[fi] = True
+                continue
+            p = row[5:].reshape(17, 3)
+            if min(p[11:13, 2].mean(), p[15:, 2].mean()) < 0.42:
+                continue
+            shoulder, hip, _knee, foot = (
+                p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15)
+            )
+            if hip[1] - shoulder[1] < 0.10 * h or foot[1] < hip[1] + 0.2 * h:
+                continue
+            size = max(0.82 * h, 1.17 * (foot[1] - shoulder[1]))
+            cands.append((size, hip, p))
+        cands.sort(key=lambda a: -a[0])
+        if cands:
+            top_hs.append(cands[0][0])
+        parsed.append(cands)
+
+    med_h = float(np.median(top_hs)) if top_hs else 100.0
+    h_cap = 1.55 * med_h if (is_fixed_cam and len(top_hs) >= 50) else 1e9
+
+    previous = []
+    raw = []
+    wrists = []
+    for fi, cands in enumerate(parsed):
+        players = [c for c in cands if c[0] <= h_cap][:4]
+        n_core[fi] = len(players)
+        features = []
+        for h, pos, p in players:
+            wide = float(np.linalg.norm(p[15, :2] - p[16, :2]) / h)
+            knees = float(abs(p[13, 0] - p[14, 0]) / h)
+            arms = max(
+                [(p[i - 4, 1] - p[i, 1]) / h for i in (9, 10) if p[i, 2] > 0.4],
+                default=-0.3,
+            )
+            speed = 0.0
+            speed_wide = 0.0
+            if previous:
+                distance = min(
+                    float(np.linalg.norm(old - pos) / h + 0.18 * abs(H / h - 1))
+                    for H, old, _ in previous
+                )
+                if distance < 0.48:
+                    speed = distance * FPS
+                if distance < 0.85:
+                    speed_wide = distance * FPS
+            if h >= 0.36 * players[0][0]:
+                features.append((wide, knees, arms, speed))
+            elif len(players) == 2 and h >= 0.22 * players[0][0]:
+                # Far singles player temporarily below 0.36 * near_h near baseline.
+                st = float(np.clip((wide + 0.65 * knees - 0.38) * 3, 0, 1))
+                bu = float(np.clip((speed_wide - 0.55) * 1.6, 0, 1))
+                sw = float(np.clip((arms + 0.1) * 3, 0, 1))
+                far_boost[fi] = max(far_boost[fi], 0.65 * st + 0.22 * sw + 0.42 * bu)
+        previous = players
+        arr = np.array(features).reshape(-1, 4)
+        wide, knees, arms, speed = arr.T
+        stance = np.clip((wide + 0.65 * knees - 0.38) * 3, 0, 1)
+        burst = np.clip((speed - 0.55) * 1.6, 0, 1)
+        swing = np.clip((arms + 0.1) * 3, 0, 1)
+        score = 0.65 * stance + 0.22 * swing + 0.42 * burst
+        wrists.append(float(arms.max(initial=-0.3)))
+        best = sorted(score, reverse=True)
+        raw.append(float(sum(best[:2])))
+    return np.array(raw), np.array(wrists), edge_present, n_core, far_boost
+
+
 def groups(indices, gap):
     if len(indices):
         yield from np.split(indices, np.flatnonzero(np.diff(indices) > gap) + 1)
@@ -72,7 +156,11 @@ def groups(indices, gap):
 def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None):
     if not frames:
         return []
-    raw, wrists = signals(frames)
+    shots = wide_shots(thumbnails)
+    is_fixed_cam = not shots
+    raw, wrists, edge, n_core, far_boost = _court_signals(
+        frames, is_fixed_cam=is_fixed_cam
+    )
     if np.ptp(raw) < 1e-5:  # static image, including a frozen active pose
         return []
     support = np.convolve(impacts, [0.5, 1, 0.5], mode="full")[1:-1].clip(0, 1)
@@ -102,7 +190,15 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 >= 8
             ):
                 instant[i] = True
-    spans = []
+
+    p_start = p_end = all_frozen = all_walk = None
+    if not clear and is_fixed_cam:
+        p_start, p_end, all_frozen, all_walk = analyze_boundaries(
+            frames, impacts, is_fixed_cam=True
+        )
+
+    raw_groups = []
+    spans_clear = []
     for group in groups(
         np.flatnonzero((smooth > threshold) | instant), 6 if clear else 10
     ):
@@ -118,11 +214,82 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 if (
                     not instant[group].any()
                     or sum(next(athletes(f), None) is not None for f in setup) < 6
-                    or (spans and start - spans[-1][1] < 3)
+                    or (spans_clear and start - spans_clear[-1][1] < 3)
                 ):
                     continue
             if not len(strong) and peak < 0.65:
                 continue
+            spans_clear.append((start - before, end + after))
+        else:
+            if not instant[group].any() and (
+                peak < max(0.46, threshold + 0.15) or len(group) < 4
+            ):
+                continue
+            if (
+                not instant[group].any()
+                and len(group) < 9
+                and peak < 0.6
+                and raw[group].max() < 0.8
+                and (
+                    len(group) < 5 or wrists[max(0, left - 2) : right + 1].max() < -0.12
+                )
+            ):
+                continue
+        raw_groups.append([left, right])
+
+    # Mid-rally split repair before padding (high clears & off-edge corner chases).
+    if not clear and is_fixed_cam and len(raw_groups) > 1:
+        merged = [raw_groups[0]]
+        for left, right in raw_groups[1:]:
+            pl, pr = merged[-1]
+            gf = left - pr
+            if gf <= 28:
+                g_raw = raw[pr:left]
+                g_wr = wrists[pr:left]
+                g_imp = impacts[pr:left]
+                g_edge = edge[pr:left]
+                g_nc = n_core[pr:left]
+                high_clear = (
+                    gf <= 20
+                    and np.max(g_raw, initial=0) > 0.70
+                    and np.max(g_wr, initial=-0.3) > -0.12
+                    and np.any(g_imp > 0.80)
+                    and float(np.mean(p_end[pr:left])) > 0.25
+                )
+                edge_chase = (
+                    np.sum(g_edge & (g_nc <= 1)) >= max(4, int(0.35 * gf))
+                    and np.sum(g_imp > 0.75) >= 3
+                )
+                if high_clear or edge_chase:
+                    merged[-1][1] = right
+                    continue
+            merged.append([left, right])
+        raw_groups = merged
+
+    spans = []
+    far_protected = []
+    for left, right in raw_groups:
+        far_end_t = 0.0
+        if not clear and is_fixed_cam:
+            ext = right
+            while ext < min(len(raw), right + 25):
+                win = slice(ext, min(len(raw), ext + 12))
+                idx = np.flatnonzero(far_boost[win] > 0.55)
+                if idx.size and impacts[win].max(initial=0) > 0.75:
+                    ext = ext + int(idx[-1]) + 1
+                else:
+                    break
+            if ext > right:
+                win2 = slice(ext, min(len(raw), ext + 10))
+                idx2 = np.flatnonzero((raw[win2] > 0.35) & (impacts[win2] > 0.80))
+                if idx2.size:
+                    ext = ext + int(idx2[-1]) + 1
+                right = ext
+                far_end_t = right / FPS + after
+
+        start, end = left / FPS, right / FPS
+        if clear:
+            strong = np.flatnonzero(impacts[left:right] > 0.65)
             # The receiver often reacts later than the serve. Look back for a
             # pair of attacks and allow extra reaction time for a quiet serve.
             prior = np.flatnonzero(impacts[max(0, left - 11) : left] > 0.65)
@@ -141,20 +308,6 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 elif end - last >= 1.0:
                     end = max(end, min(end + 0.65, last + 2.2))
         else:
-            if not instant[group].any() and (
-                peak < max(0.46, threshold + 0.15) or len(group) < 4
-            ):
-                continue
-            if (
-                not instant[group].any()
-                and len(group) < 9
-                and peak < 0.6
-                and raw[group].max() < 0.8
-                and (
-                    len(group) < 5 or wrists[max(0, left - 2) : right + 1].max() < -0.12
-                )
-            ):
-                continue
             # Sparse movement offers fewer reliable start and end cues.
             if quiet or len(moving) < 0.18 * len(raw):
                 start -= 0.65
@@ -167,25 +320,52 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 while left > 1 and left / FPS > start - 0.8 and smooth[left - 1] > 0.12:
                     left -= 1
                 start = min(start, left / FPS)
+
         a, b = max(0.0, start - before), min(duration, end + after)
         if spans and a <= spans[-1][1] + 1.25:
             a = spans.pop()[0]
+            far_end_t = max(far_end_t, far_protected.pop())
         spans.append((round(a, 3), round(b, 3)))
+        far_protected.append(far_end_t)
+
+    short_extra = []
     if not clear:
-        spans = refine(spans, smooth, wrists, impacts, duration, before, after)
+        spans, far_protected = _refine_with_far(
+            spans, far_protected, smooth, wrists, impacts, duration, before, after, p_end
+        )
         if len(moving) < 0.2 * len(raw) and np.mean(impacts > 0.55) < 0.2:
-            extra = short_returns(smooth, raw, wrists, impacts, spans)
-            for start, end in extra:
-                spans.append((max(0.0, start - before), min(duration, end + after)))
-            if extra:
-                merged = []
-                for a, b in sorted(spans):
-                    if merged and a <= merged[-1][1]:
-                        x, y = merged.pop()
-                        a, b = x, max(b, y)
-                    merged.append((round(a, 3), round(b, 3)))
-                spans = merged
-    return court_play(thumbnails, smooth, spans, duration, before, after)
+            for start, end in short_returns(smooth, raw, wrists, impacts, spans):
+                short_extra.append(
+                    (
+                        round(max(0.0, start - min(before, 0.5)), 3),
+                        round(min(duration, end + min(after, 0.4)), 3),
+                    )
+                )
+
+    if shots:
+        if short_extra:
+            spans = _merge_sorted(spans + short_extra)
+        return court_play(thumbnails, smooth, spans, duration, before, after)
+
+    if not clear and spans and p_start is not None:
+        spans = trim_spans(
+            spans, far_protected, p_start, p_end, all_frozen, all_walk, duration
+        )
+
+    if short_extra:
+        spans = _merge_sorted(spans + short_extra)
+
+    return spans
+
+
+def _merge_sorted(spans):
+    merged = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1]:
+            x, y = merged.pop()
+            a, b = x, max(b, y)
+        merged.append((round(a, 3), round(b, 3)))
+    return merged
 
 
 def short_returns(smooth, raw, wrists, impacts, spans):
@@ -209,11 +389,22 @@ def short_returns(smooth, raw, wrists, impacts, spans):
 
 def refine(spans, smooth, wrists, impacts, duration, before, after):
     """Revisit short gaps without erasing the pause before a new serve."""
+    adjusted, _ = _refine_with_far(
+        spans, [0.0] * len(spans), smooth, wrists, impacts, duration, before, after, None
+    )
+    return adjusted
+
+
+def _refine_with_far(
+    spans, far_protected, smooth, wrists, impacts, duration, before, after, p_end
+):
     adjusted = []
-    for a, b in spans:
+    adj_far = []
+    for (a, b), fe in zip(spans, far_protected):
         left = round(a * FPS)
         if adjusted and a <= adjusted[-1][1]:
             adjusted[-1] = (adjusted[-1][0], max(adjusted[-1][1], b))
+            adj_far[-1] = max(adj_far[-1], fe)
             continue
         if adjusted and a - adjusted[-1][1] <= 3:
             last = adjusted[-1][1]
@@ -226,6 +417,7 @@ def refine(spans, smooth, wrists, impacts, duration, before, after):
                 and np.any(wrists[i : i + 3] > -0.1)
             ):
                 adjusted[-1] = (adjusted[-1][0], b)
+                adj_far[-1] = max(adj_far[-1], fe)
                 continue
             # Both rackets dropped: bound the pause by the previous stroke
             # and the next rising movement rather than the highest peaks.
@@ -243,6 +435,7 @@ def refine(spans, smooth, wrists, impacts, duration, before, after):
                         adjusted[-1] = (adjusted[-1][0], min(last, stop))
                         a = min(a, new_start)
         adjusted.append((a, b))
+        adj_far.append(fe)
     # In moderate gym noise, include isolated attacks just outside the
     # movement window, with room for the player's follow-through.
     if np.mean(impacts > 0.55) < 0.2:
@@ -255,6 +448,10 @@ def refine(spans, smooth, wrists, impacts, duration, before, after):
             if (k + 1 == len(adjusted) or adjusted[k + 1][0] - b > 1.5) and np.any(
                 impacts[j : j + 2] > 0.5
             ):
-                b += 0.6
+                if p_end is None or p_end[max(0, j - 1) : j + 2].max(initial=0) > 0.50:
+                    b += 0.6
             adjusted[k] = (a, b)
-    return [(round(max(0.0, a), 3), round(min(duration, b), 3)) for a, b in adjusted]
+    return (
+        [(round(max(0.0, a), 3), round(min(duration, b), 3)) for a, b in adjusted],
+        adj_far,
+    )
