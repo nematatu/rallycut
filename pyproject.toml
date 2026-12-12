@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "badminton-match-splitter"
+version = "0.1.0"
+description = "Fixed-camera badminton video tools: rally-level rest cutter (rallycut) and per-game match splitter (matchsplit)."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy>=1.26,<3",
+    "onnxruntime>=1.18,<2",
+]
+
+[project.optional-dependencies]
+matchsplit = [
+    "opencv-python-headless>=4.8",
+]
+gpu = [
+    "onnxruntime-gpu>=1.18,<2",
+    "opencv-python-headless>=4.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["rallycut*", "matchsplit*"]
