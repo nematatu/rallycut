@@ -151,6 +151,21 @@ class TestRallyCut(unittest.TestCase):
         self.assertGreaterEqual(trimmed[0][0], 10.8)
         self.assertLessEqual(trimmed[0][1], 16.0)
 
+    def test_net_side_partial_court_audio_recovery(self):
+        # Side-on net camera: players visible only briefly (< 55% of frames), while rhythmic
+        # shuttle impacts reveal an off-screen back-court rally.
+        n = 200  # 40s at 5fps
+        frames = [[] for _ in range(n)]
+        for k in range(20, 35):
+            frames[k] = self.player(80)  # net lunge confirms real badminton players exist
+        impacts = np.zeros(n)
+        for k in (100, 105, 110, 115, 120, 125):  # 20.0..25.0s rhythmic rally
+            impacts[k] = 0.9
+        spans = detect(frames, impacts, n / 5)
+        self.assertEqual(len(spans), 1)
+        self.assertLessEqual(spans[0][0], 20.0)
+        self.assertGreaterEqual(spans[0][1], 25.0)
+
     def test_leading_frozen_blip_snipped(self):
         from rallycut.boundary import trim_spans
 

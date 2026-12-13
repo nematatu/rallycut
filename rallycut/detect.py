@@ -163,6 +163,26 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
     )
     if np.ptp(raw) < 1e-5:  # static image, including a frozen active pose
         return []
+
+    # Partial-court / net-side fixed camera: players are outside the frame >= 45% of
+    # the recording, so rhythmic shuttle-impact trains recover off-screen exchanges.
+    empty_ratio = float(np.mean(n_core == 0))
+    imp_rate = float(np.mean(impacts > 0.65)) if np.any(impacts) else 0.0
+    if (
+        is_fixed_cam
+        and 0.45 <= empty_ratio < 0.96
+        and float(np.max(raw)) > 0.50
+        and 0.02 < imp_rate < 0.25
+    ):
+        hits = np.flatnonzero(impacts > 0.65)
+        audio_spans = []
+        for g in groups(hits, int(2.4 * FPS)):
+            if len(g) >= 4 and (int(g[-1]) - int(g[0])) >= int(1.6 * FPS):
+                a = max(0.0, int(g[0]) / FPS - min(before, 0.7))
+                b = min(duration, (int(g[-1]) + 1) / FPS + min(after, 0.7))
+                audio_spans.append((round(a, 3), round(b, 3)))
+        if audio_spans:
+            return _merge_sorted(audio_spans)
     support = np.convolve(impacts, [0.5, 1, 0.5], mode="full")[1:-1].clip(0, 1)
     score = raw + 0.23 * support * (raw > 0.1)
     smooth = np.convolve(score, np.ones(5) / 5, mode="full")[2:-2]
@@ -192,7 +212,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 instant[i] = True
 
     p_start = p_end = all_frozen = all_walk = max_arms = pickup_bow = None
-    if not clear and is_fixed_cam:
+    if is_fixed_cam:
         p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow = analyze_boundaries(
             frames, impacts, is_fixed_cam=True
         )
@@ -200,7 +220,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
     raw_groups = []
     spans_clear = []
     for group in groups(
-        np.flatnonzero((smooth > threshold) | instant), 6 if clear else 10
+        np.flatnonzero((smooth > threshold) | instant), 8 if clear else 10
     ):
         left, right = int(group[0]), int(group[-1]) + 1
         peak = smooth[group].max()
@@ -217,7 +237,21 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                     or (spans_clear and start - spans_clear[-1][1] < 3)
                 ):
                     continue
+                if p_start is not None:
+                    lo_c, hi_c = max(0, left - 2), min(len(p_start), right + 2)
+                    if (
+                        float(p_start[lo_c:hi_c].max(initial=0)) < 0.62
+                        and float(p_end[lo_c:hi_c].max(initial=0)) < 0.60
+                    ):
+                        continue
             if not len(strong) and peak < 0.65:
+                continue
+            if (
+                len(strong) < 2
+                and len(group) <= 5
+                and float(raw[group].max()) < 0.75
+                and float(wrists[group].max()) < 0.0
+            ):
                 continue
             spans_clear.append((start - before, end + after))
         else:
@@ -238,7 +272,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
         raw_groups.append([left, right])
 
     # Mid-rally split repair before padding (high clears & off-edge corner chases).
-    if not clear and is_fixed_cam and len(raw_groups) > 1:
+    if is_fixed_cam and len(raw_groups) > 1 and p_end is not None:
         merged = [raw_groups[0]]
         for left, right in raw_groups[1:]:
             pl, pr = merged[-1]
@@ -329,7 +363,20 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
         far_protected.append(far_end_t)
 
     short_extra = []
-    if not clear:
+    if clear:
+        for start, end in short_returns(
+            smooth, raw, wrists, impacts, spans, min_raw=0.45, min_wrist=0.0
+        ):
+            lo_c = max(0, int(start * FPS) - 2)
+            hi_c = min(len(p_start), int(end * FPS) + 2) if p_start is not None else 0
+            if p_start is None or float(p_start[lo_c:hi_c].max(initial=0)) >= 0.65:
+                short_extra.append(
+                    (
+                        round(max(0.0, start - min(before, 0.7)), 3),
+                        round(min(duration, end + min(after, 0.6)), 3),
+                    )
+                )
+    else:
         spans, far_protected = _refine_with_far(
             spans, far_protected, smooth, wrists, impacts, duration, before, after, p_end
         )
@@ -347,7 +394,10 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             spans = _merge_sorted(spans + short_extra)
         return court_play(thumbnails, smooth, spans, duration, before, after)
 
-    if not clear and spans and p_start is not None:
+    if spans and p_start is not None:
+        trim_kw = (
+            dict(th_s=0.58, th_e=0.55, pad_l=1.15, pad_r=1.00) if clear else {}
+        )
         spans = trim_spans(
             spans,
             far_protected,
@@ -358,30 +408,37 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             duration,
             max_arms=max_arms,
             pickup_bow=pickup_bow,
+            **trim_kw,
         )
 
     if short_extra:
-        spans = _merge_sorted(spans + short_extra)
+        spans = _merge_sorted(spans + short_extra, gap=1.5 if clear else 0.0)
 
     return spans
 
 
-def _merge_sorted(spans):
+def _merge_sorted(spans, gap=0.0):
     merged = []
     for a, b in sorted(spans):
-        if merged and a <= merged[-1][1]:
+        if merged and a <= merged[-1][1] + gap:
             x, y = merged.pop()
             a, b = x, max(b, y)
         merged.append((round(a, 3), round(b, 3)))
     return merged
 
 
-def short_returns(smooth, raw, wrists, impacts, spans):
+def short_returns(
+    smooth, raw, wrists, impacts, spans, *, min_raw=0.5, min_wrist=-0.08
+):
     """Recover a low-energy exchange supported by separate impact sounds."""
     recovered = []
     for group in groups(np.flatnonzero(smooth > 0.18), FPS + 1):
         i, j = int(group[0]), int(group[-1]) + 1
-        if len(group) < FPS or raw[group].max() < 0.5 or wrists[group].max() < -0.08:
+        if (
+            len(group) < FPS
+            or raw[group].max() < min_raw
+            or wrists[group].max() < min_wrist
+        ):
             continue
         if any(x < j / FPS and y > i / FPS for x, y in spans):
             continue

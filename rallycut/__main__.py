@@ -26,19 +26,41 @@ def main():
     parser.add_argument("--after", type=float, default=0.7, help="検出終了後に残す秒数")
     parser.add_argument("--analyze-only", action="store_true", help="JSONのみ書き出す")
     parser.add_argument(
-        "--force", action="store_true", help="出力ファイルの上書きを許可"
+        "-i",
+        "--in-place",
+        action="store_true",
+        help="入力ファイル自体を上書きする（.mp4 のみ）",
+    )
+    parser.add_argument(
+        "-f",
+        "--force",
+        action="store_true",
+        help="出力ファイルの上書きを許可（既定で有効・互換用）",
+    )
+    parser.add_argument(
+        "--no-overwrite",
+        action="store_true",
+        help="既存ファイルがある場合は上書きせず終了する",
     )
     args = parser.parse_args()
     video = args.video.resolve()
-    output = (args.output or video.with_name(video.stem + ".rallies.mp4")).absolute()
+    if args.in_place and args.output:
+        parser.error("--in-place と -o/--output は同時に指定できません")
+    if args.in_place:
+        output = video
+    else:
+        output = (args.output or video.with_name(video.stem + ".rallies.mp4")).absolute()
     report = output.with_suffix(".json")
     if not video.is_file() or output.suffix.lower() != ".mp4":
         parser.error("入力ファイルと出力の拡張子 (.mp4) を確認してください")
     if not all(0 <= x < 3600 for x in [args.before, args.after]):
         parser.error("前後の余白は0秒以上3600秒未満で指定してください")
-    for target in [report] if args.analyze_only else [output, report]:
-        if target.exists() and (target.samefile(video) or not args.force):
-            parser.error(f"上書きできません: {target}")
+    if report.exists() and report.samefile(video):
+        parser.error(f"入力ファイルにJSONを上書きできません: {report}")
+    if args.no_overwrite and not args.force:
+        for target in [report] if args.analyze_only else [output, report]:
+            if target.exists():
+                parser.error(f"上書きできません: {target}")
     if not all(shutil.which(name) for name in ("ffprobe", "ffmpeg")):
         parser.error("FFmpeg と ffprobe が必要です")
     output.parent.mkdir(exist_ok=True, parents=True)
