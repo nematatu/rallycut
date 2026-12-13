@@ -110,10 +110,46 @@ class TestRallyCut(unittest.TestCase):
         play = [self.player(80)] * 15
         empty = [[]] * 15
         frames = play + empty + play
-        _, _, all_frozen, _ = analyze_boundaries(
+        _, _, all_frozen, _, _, _ = analyze_boundaries(
             frames, np.zeros(len(frames)), is_fixed_cam=True
         )
         self.assertEqual(all_frozen[15:30].sum(), 0.0)
+
+    def test_pre_serve_walk_gap_and_post_valley_pickup_bow(self):
+        from rallycut.boundary import trim_spans
+
+        # Mid-video span [10.0, 17.6]: 10.4..10.8s pre-serve blip, 10.8..12.2s walk with dropped rackets,
+        # 12.2..15.2s rally, 15.2..16.4s low valley, 16.4..17.2s shuttle-pickup bow tail.
+        n = 100
+        off = 50  # 10.0s
+        p_start = np.full(n, 0.20)
+        p_end = np.full(n, 0.20)
+        all_frozen = np.zeros(n)
+        all_walk = np.zeros(n)
+        max_arms = np.full(n, -0.25)
+        pickup_bow = np.zeros(n)
+        p_start[off + 2 : off + 4] = 0.74
+        p_start[off + 4 : off + 11] = 0.62
+        all_walk[off + 7 : off + 9] = 1.0
+        p_start[off + 11 : off + 26] = 0.94
+        p_end[off + 11 : off + 25] = 0.90
+        p_end[off + 25 : off + 32] = 0.30
+        p_end[off + 32 : off + 36] = 0.76
+        pickup_bow[off + 34] = 1.0
+        trimmed = trim_spans(
+            [(10.0, 17.6)],
+            [0.0],
+            p_start,
+            p_end,
+            all_frozen,
+            all_walk,
+            20.0,
+            max_arms=max_arms,
+            pickup_bow=pickup_bow,
+        )
+        # Start should skip the 10.4s blip (near 10.95s instead of 10.0s), end should snip the pickup bow (<= 16.0s)
+        self.assertGreaterEqual(trimmed[0][0], 10.8)
+        self.assertLessEqual(trimmed[0][1], 16.0)
 
     def test_leading_frozen_blip_snipped(self):
         from rallycut.boundary import trim_spans

@@ -191,9 +191,9 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             ):
                 instant[i] = True
 
-    p_start = p_end = all_frozen = all_walk = None
+    p_start = p_end = all_frozen = all_walk = max_arms = pickup_bow = None
     if not clear and is_fixed_cam:
-        p_start, p_end, all_frozen, all_walk = analyze_boundaries(
+        p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow = analyze_boundaries(
             frames, impacts, is_fixed_cam=True
         )
 
@@ -349,7 +349,15 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
 
     if not clear and spans and p_start is not None:
         spans = trim_spans(
-            spans, far_protected, p_start, p_end, all_frozen, all_walk, duration
+            spans,
+            far_protected,
+            p_start,
+            p_end,
+            all_frozen,
+            all_walk,
+            duration,
+            max_arms=max_arms,
+            pickup_bow=pickup_bow,
         )
 
     if short_extra:

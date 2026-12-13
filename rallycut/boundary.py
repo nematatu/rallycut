@@ -81,11 +81,12 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
     n = len(frames)
     if n == 0:
         z = np.zeros(0, dtype=np.float64)
-        return z, z, z, z
+        return z, z, z, z, z, z
 
     top_hs = []
     parsed = []
     edge_act = np.zeros(n)
+    pickup_bow = np.zeros(n)
 
     for fi, frame in enumerate(frames):
         cands = []
@@ -104,6 +105,17 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
             if hip[1] - sh[1] < 0.10 * h or ft[1] < hip[1] + 0.2 * h:
                 continue
             sz = max(0.82 * h, 1.17 * (ft[1] - sh[1]))
+            torso = (hip[1] - sh[1]) / sz
+            arms_now = max(
+                [(p[i - 4, 1] - p[i, 1]) / sz for i in (9, 10) if p[i, 2] > 0.4],
+                default=-0.3,
+            )
+            low_w = max(
+                [(p[wi, 1] - hip[1]) / sz for wi in (9, 10) if p[wi, 2] > 0.35],
+                default=-0.5,
+            )
+            if torso < 0.23 and low_w > 0.08 and arms_now < -0.15:
+                pickup_bow[fi] = 1.0
             cands.append((sz, hip, p))
         cands.sort(key=lambda a: -a[0])
         if cands:
@@ -346,7 +358,7 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
     le = np.clip(xe @ _END_COEF + _END_BIAS, -15.0, 15.0)
     p_start = 1.0 / (1.0 + np.exp(-ls))
     p_end = 1.0 / (1.0 + np.exp(-le))
-    return p_start, p_end, all_frozen, all_walk
+    return p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow
 
 
 def trim_spans(
@@ -358,6 +370,8 @@ def trim_spans(
     all_walk,
     duration,
     *,
+    max_arms=None,
+    pickup_bow=None,
     th_s=0.68,
     th_e=0.60,
     pad_l=1.05,
@@ -384,6 +398,7 @@ def trim_spans(
         seg_e = pe[i:j]
         seg_w = all_walk[i:j]
         seg_f = frozen_dead[i:j]
+        seg_bow = pickup_bow[i:j] if pickup_bow is not None else None
 
         l_rel, r_rel = 0, len(seg_e)
         # 1a) Snip trailing walking/pickup tail separated by >= 1.0s low-probability valley.
@@ -392,7 +407,17 @@ def trim_spans(
             g_start, g_end = int(lg[0]), int(lg[-1]) + 1
             if g_start >= 6 and len(seg_e) - g_end <= 24:
                 tail_seg = seg_e[g_end:]
-                if len(tail_seg) == 0 or (tail_seg.max() < 0.68 and tail_seg.mean() < 0.52):
+                has_pickup = (
+                    seg_bow is not None
+                    and 0 < len(tail_seg) <= 10
+                    and bool(np.any(seg_bow[g_end:] > 0.5))
+                    and float(tail_seg.mean()) < 0.65
+                )
+                if (
+                    len(tail_seg) == 0
+                    or (tail_seg.max() < 0.68 and tail_seg.mean() < 0.52)
+                    or has_pickup
+                ):
                     r_rel = g_start
                     break
 
@@ -428,7 +453,28 @@ def trim_spans(
         ts = min(th_s, 0.74 * float(core_s.max()))
         hi_l = np.flatnonzero(core_s >= ts)
         if hi_l.size:
-            new_l = l_rel + int(hi_l[0])
+            runs = list(_groups(hi_l, 1))
+            first_idx = int(runs[0][0])
+            # 1d) Skip a short pre-serve pickup/walk blip followed by a walking + dropped-racket gap.
+            if max_arms is not None and len(runs) >= 2:
+                r0, r1 = runs[0], runs[1]
+                g0, g1 = int(r0[-1]) + 1, int(r1[0])
+                gap = g1 - g0
+                if (
+                    len(r0) <= 6
+                    and gap >= 3
+                    and g1 <= 28
+                    and float(core_s[r0].max()) < 0.88
+                    and len(r1) >= 6
+                    and float(core_s[r1].max()) > 0.85
+                ):
+                    gap_aw = float(all_walk[i + l_rel + g0 : i + l_rel + g1].sum())
+                    gap_arms = float(
+                        max_arms[i + l_rel + g0 : i + l_rel + g1].max(initial=-0.3)
+                    )
+                    if gap_aw >= 1.0 and gap_arms <= -0.10:
+                        first_idx = int(r1[0])
+            new_l = l_rel + first_idx
             while new_l < r_rel - 4 and frozen_dead[i + new_l]:
                 new_l += 1
             a_cand = max(a, (i + new_l) / FPS - pad_l)
