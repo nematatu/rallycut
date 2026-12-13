@@ -227,6 +227,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
         start, end = left / FPS, right / FPS
         if clear:
             strong = np.flatnonzero(impacts[left:right] > 0.65)
+            strong_pad = np.flatnonzero(impacts[max(0, left - 2) : right + 2] > 0.65)
             if peak < 0.46 or len(group) < 4:
                 # Brief return after a visible setup, independent of loud handling
                 # noise during camera placement or a pickup after the last rally.
@@ -247,7 +248,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             if not len(strong) and peak < 0.65:
                 continue
             if (
-                len(strong) < 2
+                len(strong_pad) < 2
                 and len(group) <= 5
                 and float(raw[group].max()) < 0.75
                 and float(wrists[group].max()) < 0.0
@@ -323,6 +324,27 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
 
         start, end = left / FPS, right / FPS
         if clear:
+            # Walk back across preceding clear shuttle impacts supported by play movement.
+            cur_l = left
+            while cur_l > 0:
+                win_lo = max(0, cur_l - 14)
+                prior_hits = np.flatnonzero(impacts[win_lo:cur_l] > 0.65)
+                if not prior_hits.size:
+                    break
+                cand = win_lo + int(prior_hits[0])
+                seg_sm = smooth[cand:cur_l]
+                seg_ps = p_start[cand:cur_l] if p_start is not None else np.ones(1)
+                if (
+                    seg_sm.size
+                    and float(seg_sm.max()) > 0.30
+                    and float(seg_ps.max()) > 0.70
+                    and float(seg_sm.mean()) > 0.10
+                ):
+                    cur_l = cand
+                else:
+                    break
+            left = cur_l
+            start = left / FPS
             strong = np.flatnonzero(impacts[left:right] > 0.65)
             # The receiver often reacts later than the serve. Look back for a
             # pair of attacks and allow extra reaction time for a quiet serve.
@@ -372,8 +394,8 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             if p_start is None or float(p_start[lo_c:hi_c].max(initial=0)) >= 0.65:
                 short_extra.append(
                     (
-                        round(max(0.0, start - min(before, 0.7)), 3),
-                        round(min(duration, end + min(after, 0.6)), 3),
+                        round(max(0.0, start - min(before, 0.9)), 3),
+                        round(min(duration, end + min(after, 0.7)), 3),
                     )
                 )
     else:
@@ -396,7 +418,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
 
     if spans and p_start is not None:
         trim_kw = (
-            dict(th_s=0.58, th_e=0.55, pad_l=1.15, pad_r=1.00) if clear else {}
+            dict(th_s=0.56, th_e=0.54, pad_l=1.35, pad_r=1.10) if clear else {}
         )
         spans = trim_spans(
             spans,
