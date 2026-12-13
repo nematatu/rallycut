@@ -198,3 +198,41 @@ class TestShots(unittest.TestCase):
         self.assertAlmostEqual(spans[0][0], 10.0, delta=0.1)
         self.assertGreaterEqual(spans[1][0], 23.5)
         self.assertLessEqual(spans[1][1], 34.0)
+
+    def test_broadcast_court_mopper_wide_shot_rejected(self):
+        # Shot 1 [10.0, 14.0]: brief wide-camera court mopper walking with dropped arms -> rejected.
+        # Shot 2 [20.0, 32.0]: real rally -> kept.
+        n = 180
+        frames = np.repeat([190, 30, 190, 30, 190], [50, 20, 30, 60, 20]).reshape(
+            -1, 1, 1, 1
+        )
+        score = np.zeros(n)
+        score[50:70] = 0.72
+        score[100:160] = 0.90
+        p_start = np.full(n, 0.20)
+        p_end = np.full(n, 0.20)
+        all_frozen = np.zeros(n)
+        all_walk = np.zeros(n)
+        max_arms = np.full(n, -0.20)
+        pickup_bow = np.zeros(n)
+        all_still = np.zeros(n)
+        p_start[50:70] = 0.90
+        p_end[50:70] = 0.90
+        all_walk[50:66] = 1.0
+        p_start[100:160] = 0.95
+        p_end[100:160] = 0.95
+        max_arms[110:150] = 0.15
+        boundary = (
+            p_start,
+            p_end,
+            all_frozen,
+            all_walk,
+            max_arms,
+            pickup_bow,
+            all_still,
+        )
+        spans = court_play(
+            frames, score, [(10.0, 14.0), (20.0, 32.0)], n / 5, 1.0, 0.7, boundary=boundary
+        )
+        self.assertEqual(len(spans), 1)
+        self.assertGreaterEqual(spans[0][0], 19.5)

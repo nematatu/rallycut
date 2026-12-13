@@ -255,3 +255,131 @@ class TestRallyCut(unittest.TestCase):
             self.assertTrue(a[:27].max() < 20)
             self.assertTrue(a[27:, 2].min() > 230)
             self.assertTrue(a[:, 0].max() < 20)
+
+    def test_static_seats_and_seated_pose_filter(self):
+        from rallycut.boundary import _on_seat, static_seats
+        from rallycut.detect import athletes
+
+        # Stationary line judge at (150, 300) + balcony railing spectator at (260, 440)
+        # across 220 frames, alongside a moving player traversing the court.
+        frames = []
+        for i in range(220):
+            lj = np.zeros(56, dtype=np.float32)
+            lj[:5] = [150 + (i % 3), 300, 30, 80, 0.9]
+            spec = np.zeros(56, dtype=np.float32)
+            spec[:5] = [260 + (i % 5), 440, 40, 90, 0.9]
+            px = 200 + (i * 11) % 240
+            pl = np.zeros(56, dtype=np.float32)
+            pl[:5] = [px, 320, 35, 110, 0.95]
+            frames.append([lj, spec, pl])
+        seats = static_seats(frames)
+        self.assertTrue(_on_seat(151, 300, seats))
+        self.assertTrue(_on_seat(262, 440, seats))
+        self.assertFalse(_on_seat(360, 320, seats))
+
+        # Seated pose geometry (long torso > 0.41*h, horizontal thigh, short lower leg) rejected.
+        seated = np.zeros(56, dtype=np.float32)
+        seated[:5] = [300, 300, 40, 100, 0.95]
+        p = seated[5:].reshape(17, 3)
+        p[:, 2] = 0.9
+        p[5:7, :2] = [[295, 250], [305, 250]]   # shoulder
+        p[11:13, :2] = [[295, 295], [305, 295]]  # hip (torso = 45 = 0.45*h)
+        p[13:15, :2] = [[295, 299], [305, 299]]  # knee (knee-hip = 4 < 0.08*h)
+        p[15:, :2] = [[295, 322], [305, 322]]    # foot (foot-hip = 27 < 0.68*45)
+        self.assertEqual(list(athletes([seated])), [])
+
+    def test_leading_stillness_and_mopper_or_pickup_rejection(self):
+        from rallycut.boundary import trim_spans
+
+        # Span 1 [0..14s]: 3.0s motionless pre-serve waiting + 8s rally -> leading wait snipped.
+        # Span 2 [16..20s]: low-prob court-mopping/walking span -> rejected.
+        # Span 3 [22..25s]: brief walking + shuttle-pickup bow span -> rejected.
+        n = 140
+        p_start = np.full(n, 0.15)
+        p_end = np.full(n, 0.15)
+        all_frozen = np.zeros(n)
+        all_walk = np.zeros(n)
+        all_still = np.zeros(n)
+        max_arms = np.full(n, -0.22)
+        pickup_bow = np.zeros(n)
+        impacts = np.zeros(n)
+        # Span 1: 1.0..4.0s motionless doubles stance (raw=0.65 -> elevated ps/pe), 4.0..12.0s play
+        p_start[5:20] = 0.85
+        p_end[5:20] = 0.82
+        all_still[5:20] = 1.0
+        p_start[20:60] = 0.95
+        p_end[20:60] = 0.94
+        # Span 2: 16.0..20.0s low-prob walking mopper
+        p_start[80:100] = 0.66
+        p_end[80:100] = 0.62
+        all_walk[80:100] = 1.0
+        # Span 3: 22.0..25.0s shuttle-pickup bow + walking
+        p_start[110:125] = 0.88
+        p_end[110:125] = 0.85
+        all_walk[110:118] = 1.0
+        pickup_bow[118:122] = 1.0
+        trimmed = trim_spans(
+            [(0.0, 13.0), (16.0, 20.0), (22.0, 25.0)],
+            [0.0, 0.0, 0.0],
+            p_start,
+            p_end,
+            all_frozen,
+            all_walk,
+            28.0,
+            max_arms=max_arms,
+            pickup_bow=pickup_bow,
+            all_still=all_still,
+            impacts=impacts,
+        )
+        self.assertEqual(len(trimmed), 1)
+        self.assertGreaterEqual(trimmed[0][0], 2.8)
+        self.assertLessEqual(trimmed[0][0], 4.2)
+
+    def test_drop_court_entries_and_post_still_depth_bursts(self):
+        from rallycut.detect import _drop_court_entries, _post_still_depth_bursts
+
+        def make_pose(x, y, h):
+            row = np.zeros(56, dtype=np.float32)
+            row[:5] = [x, y, 0.35 * h, h, 0.95]
+            p = row[5:].reshape(17, 3)
+            p[:, 2] = 0.95
+            p[5:7, :2] = [[x - 0.1 * h, y - 0.35 * h], [x + 0.1 * h, y - 0.35 * h]]
+            p[9:11, :2] = [[x - 0.15 * h, y - 0.1 * h], [x + 0.15 * h, y - 0.1 * h]]
+            p[11:13, :2] = [[x - 0.08 * h, y], [x + 0.08 * h, y]]
+            p[13:15, :2] = [[x - 0.08 * h, y + 0.22 * h], [x + 0.08 * h, y + 0.22 * h]]
+            p[15:, :2] = [[x - 0.08 * h, y + 0.45 * h], [x + 0.08 * h, y + 0.45 * h]]
+            return row
+
+        # Straight-line walk onto recently empty court rejected by _drop_court_entries
+        frames = [[] for _ in range(30)]
+        for k in range(15):
+            frames.append([make_pose(160 + k * 20, 320, 120)])
+        n_core = np.array([4] * 10 + [0] * 20 + [1] * 15 + [4] * 40)
+        raw = np.zeros(len(n_core))
+        raw[30:45] = 0.35
+        self.assertEqual(
+            _drop_court_entries([(6.0, 9.0)], frames + [[] for _ in range(40)], raw, n_core),
+            [],
+        )
+
+        # Post-stillness radial depth sprint recovered by _post_still_depth_bursts
+        d_frames = []
+        for k in range(30):
+            if k < 18:
+                d_frames.append([make_pose(320, 310, 150)])
+            else:
+                t = k - 18
+                h_t = min(260, 150 + t * 14)
+                d_frames.append([make_pose(320 + t * 12, 310 + t * 5, h_t)])
+        n_d = len(d_frames)
+        raw_d = np.full(n_d, 0.35)
+        ps_d = np.full(n_d, 0.45)
+        wlk_d = np.zeros(n_d)
+        stl_d = np.zeros(n_d)
+        stl_d[:18] = 1.0
+        rec = _post_still_depth_bursts(
+            d_frames, raw_d, ps_d, wlk_d, stl_d, [], n_d / 5.0, 1.0, 0.7
+        )
+        self.assertEqual(len(rec), 1)
+        self.assertLessEqual(rec[0][0], 3.8)
+        self.assertGreaterEqual(rec[0][1], 4.6)

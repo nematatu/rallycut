@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from .boundary import analyze_boundaries, trim_spans
+from .boundary import _on_seat, analyze_boundaries, static_seats, trim_spans
 from .pose import FPS
 from .scenes import camera_clusters, court_play, select_shots
 
@@ -15,9 +15,15 @@ def athletes(frame):
         p = row[5:].reshape(17, 3)
         if min(p[11:13, 2].mean(), p[15:, 2].mean()) < 0.42:
             continue
-        shoulder, hip, _knee, foot = (p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15))
+        shoulder, hip, knee, foot = (p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15))
         torso = hip[1] - shoulder[1]
         if torso < 0.10 * h or foot[1] < hip[1] + 0.2 * h:
+            continue
+        if (
+            torso > 0.41 * h
+            and (knee[1] - hip[1]) < 0.08 * h
+            and (foot[1] - hip[1]) < 0.68 * torso
+        ):
             continue
         size = max(0.82 * h, 1.17 * (foot[1] - shoulder[1]))
         yield size, hip, p
@@ -74,23 +80,49 @@ def _court_signals(frames, *, is_fixed_cam=True):
     n_core = np.zeros(n, dtype=int)
     far_boost = np.zeros(n)
 
+    # First pass: collect valid candidates (including close-range baseline side margins).
+    pre_hs = []
+    for frame in frames:
+        best_h = 0.0
+        for row in frame:
+            x, y, _w, h, _conf = row[:5]
+            if 32 < h < 390 and 85 < x < 555 and 170 < y < 480 and h > best_h:
+                best_h = h
+        if best_h > 0:
+            pre_hs.append(best_h)
+    close_baseline = is_fixed_cam and len(pre_hs) >= 50 and float(np.median(pre_hs)) >= 225.0
+    pre_med_h = float(np.median(pre_hs)) if pre_hs else 100.0
+
+    seats = static_seats(frames) if is_fixed_cam else []
     for fi, frame in enumerate(frames):
         cands = []
         for row in frame:
             x, y, _w, h, _conf = row[:5]
-            if not (32 < h < 340 and 170 < y < 480):
+            if not (32 < h < 390 and 170 < y < 480):
                 continue
-            if not (85 < x < 555):
+            in_x = 85 < x < 555 or (
+                close_baseline and 20 < x < 620 and h >= 0.65 * pre_med_h
+            )
+            if not in_x:
                 if (15 < x <= 85 or 555 <= x < 625) and h > 80:
                     edge_present[fi] = True
+                continue
+            if seats and _on_seat(x, y, seats):
                 continue
             p = row[5:].reshape(17, 3)
             if min(p[11:13, 2].mean(), p[15:, 2].mean()) < 0.42:
                 continue
-            shoulder, hip, _knee, foot = (
+            shoulder, hip, knee, foot = (
                 p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15)
             )
-            if hip[1] - shoulder[1] < 0.10 * h or foot[1] < hip[1] + 0.2 * h:
+            torso = hip[1] - shoulder[1]
+            if torso < 0.10 * h or foot[1] < hip[1] + 0.2 * h:
+                continue
+            if (
+                torso > 0.41 * h
+                and (knee[1] - hip[1]) < 0.08 * h
+                and (foot[1] - hip[1]) < 0.68 * torso
+            ):
                 continue
             size = max(0.82 * h, 1.17 * (foot[1] - shoulder[1]))
             cands.append((size, hip, p))
@@ -184,9 +216,6 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
         if audio_spans:
             return _merge_sorted(audio_spans)
     support = np.convolve(impacts, [0.5, 1, 0.5], mode="full")[1:-1].clip(0, 1)
-    score = raw + 0.23 * support * (raw > 0.1)
-    smooth = np.convolve(score, np.ones(5) / 5, mode="full")[2:-2]
-    threshold = np.clip(0.4 * np.percentile(smooth, 95), 0.28, 0.55)
     # Trust isolated attacks only if this recording has a clear association
     # between impact sounds and fast movements (no music / crowded gym).
     moving = impacts[raw > 0.45]
@@ -196,6 +225,11 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
         and len(idle) >= 50
         and np.mean(moving > 0.8) > max(0.12, 3 * np.mean(idle > 0.8))
     )
+    noisy_audio = (not clear) and imp_rate > 0.25
+    audio_w = 0.06 if noisy_audio else 0.23
+    score = raw + audio_w * support * (raw > 0.1)
+    smooth = np.convolve(score, np.ones(5) / 5, mode="full")[2:-2]
+    threshold = np.clip(0.4 * np.percentile(smooth, 95), 0.28, 0.55)
     instant = (raw > 0.4) & (impacts > 0.8) & clear
     # A quiet, stationary setup followed by a raised racket and sudden
     # footwork can identify a short point even without a usable microphone.
@@ -211,10 +245,10 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             ):
                 instant[i] = True
 
-    p_start = p_end = all_frozen = all_walk = max_arms = pickup_bow = None
+    p_start = p_end = all_frozen = all_walk = max_arms = pickup_bow = all_still = None
     if is_fixed_cam:
-        p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow = analyze_boundaries(
-            frames, impacts, is_fixed_cam=True
+        p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow, all_still = (
+            analyze_boundaries(frames, impacts, is_fixed_cam=True, return_still=True)
         )
 
     raw_groups = []
@@ -256,12 +290,56 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 continue
             spans_clear.append((start - before, end + after))
         else:
-            if not instant[group].any() and (
-                peak < max(0.46, threshold + 0.15) or len(group) < 4
+            confirmed_burst = False
+            if (
+                is_fixed_cam
+                and not noisy_audio
+                and p_start is not None
+                and all_walk is not None
+            ):
+                lo_b = max(0, left - 4)
+                hi_b = min(len(raw), right + 4)
+                confirmed_burst = (
+                    (
+                        float(raw[lo_b:hi_b].max(initial=0.0)) >= 0.68
+                        or (
+                            float(raw[lo_b:hi_b].max(initial=0.0)) >= 0.64
+                            and float(p_start[lo_b:hi_b].max(initial=0.0)) >= 0.85
+                            and float(p_end[lo_b:hi_b].max(initial=0.0)) >= 0.80
+                        )
+                    )
+                    and float(impacts[lo_b:hi_b].max(initial=0.0)) >= 0.80
+                    and float(wrists[lo_b:hi_b].max(initial=-0.3)) >= 0.05
+                    and float(p_start[lo_b:hi_b].max(initial=0.0)) >= 0.78
+                    and float(p_end[lo_b:hi_b].max(initial=0.0)) >= 0.66
+                    and float(all_walk[lo_b:hi_b].mean()) < 0.25
+                )
+            sustained_rally = (
+                is_fixed_cam
+                and p_start is not None
+                and all_walk is not None
+                and len(group) >= 9
+                and peak >= 0.48
+                and float(wrists[left:right].max(initial=-0.3)) >= 0.10
+                and float(p_start[left:right].max(initial=0.0)) >= 0.80
+                and float(p_end[left:right].max(initial=0.0)) >= 0.80
+                and float(all_walk[left:right].mean()) < 0.15
+            )
+            peak_th = (
+                max(0.46, threshold + 0.12)
+                if float(raw[group].max()) >= 0.80
+                else max(0.46, threshold + 0.15)
+            )
+            if (
+                not instant[group].any()
+                and not confirmed_burst
+                and not sustained_rally
+                and (peak < peak_th or len(group) < 4)
             ):
                 continue
             if (
                 not instant[group].any()
+                and not confirmed_burst
                 and len(group) < 9
                 and peak < 0.6
                 and raw[group].max() < 0.8
@@ -284,8 +362,22 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 g_imp = impacts[pr:left]
                 g_edge = edge[pr:left]
                 g_nc = n_core[pr:left]
+                dead_gap = (
+                    all_still is not None
+                    and gf >= 8
+                    and int(
+                        np.sum(
+                            (all_still[pr:left] > 0.5)
+                            & (raw[pr:left] < 0.15)
+                            & (smooth[pr:left] < 0.08)
+                            & (p_start[pr:left] < 0.35)
+                        )
+                    )
+                    >= 7
+                )
                 high_clear = (
-                    gf <= 20
+                    not dead_gap
+                    and gf <= 20
                     and np.max(g_raw, initial=0) > 0.70
                     and np.max(g_wr, initial=-0.3) > -0.12
                     and np.any(g_imp > 0.80)
@@ -303,6 +395,7 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
 
     spans = []
     far_protected = []
+    span_raw_bounds = []
     for left, right in raw_groups:
         far_end_t = 0.0
         if not clear and is_fixed_cam:
@@ -376,13 +469,75 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                 while left > 1 and left / FPS > start - 0.8 and smooth[left - 1] > 0.12:
                     left -= 1
                 start = min(start, left / FPS)
+            elif (
+                is_fixed_cam
+                and p_start is not None
+                and all_still is not None
+                and all_walk is not None
+            ):
+                # Walk back across continuous non-still, non-walking opening exchanges
+                # (e.g. soft lifts before a smash) so boundary trimming sees the true serve.
+                min_t = (spans[-1][1] + 1.25 + before) if spans else 0.0
+                cur_l = left
+                while (
+                    cur_l > 0
+                    and (left - cur_l) < int(3.0 * FPS)
+                    and (cur_l - 1) / FPS > min_t
+                    and smooth[cur_l - 1] > 0.18
+                    and all_still[cur_l - 1] < 0.5
+                    and all_walk[cur_l - 1] < 0.5
+                ):
+                    cur_l -= 1
+                if cur_l < left:
+                    left = cur_l
+                    start = min(start, left / FPS)
 
         a, b = max(0.0, start - before), min(duration, end + after)
         if spans and a <= spans[-1][1] + 1.25:
-            a = spans.pop()[0]
-            far_end_t = max(far_end_t, far_protected.pop())
+            prev_l, prev_r = span_raw_bounds[-1]
+            dead_valley = False
+            if (
+                is_fixed_cam
+                and p_start is not None
+                and all_still is not None
+                and left - prev_r >= 8
+            ):
+                dead_frames = int(
+                    np.sum(
+                        (all_still[prev_r:left] > 0.5)
+                        & (raw[prev_r:left] < 0.15)
+                        & (smooth[prev_r:left] < 0.08)
+                        & (p_start[prev_r:left] < 0.35)
+                    )
+                )
+                brief_still = (
+                    prev_r - prev_l <= 3
+                    and float(all_still[prev_r:left].mean()) >= 0.80
+                    and float(smooth[prev_r:left].min(initial=1.0)) < 0.08
+                    and int(
+                        np.sum(
+                            (all_still[prev_r:left] > 0.5)
+                            & (p_start[prev_r:left] < 0.35)
+                            & (p_end[prev_r:left] < 0.35)
+                        )
+                    )
+                    >= 5
+                )
+                if dead_frames >= 7 or brief_still:
+                    dead_valley = True
+            if dead_valley:
+                mid = (prev_r + left) / (2.0 * FPS)
+                pa, pb = spans[-1]
+                spans[-1] = (pa, round(min(pb, mid - 0.05), 3))
+                a = max(a, mid + 0.05)
+            else:
+                a = spans.pop()[0]
+                far_end_t = max(far_end_t, far_protected.pop())
+                prev_l, _ = span_raw_bounds.pop()
+                left = prev_l
         spans.append((round(a, 3), round(b, 3)))
         far_protected.append(far_end_t)
+        span_raw_bounds.append((left, right))
 
     short_extra = []
     if clear:
@@ -432,9 +587,13 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             )
 
     if spans and p_start is not None:
-        trim_kw = (
-            dict(th_s=0.56, th_e=0.54, pad_l=1.35, pad_r=1.10) if clear else {}
-        )
+        pre_trim_spans = list(spans)
+        if clear:
+            trim_kw = dict(th_s=0.56, th_e=0.54, pad_l=1.35, pad_r=1.10)
+        elif noisy_audio:
+            trim_kw = dict(th_s=0.60, pad_l=1.15)
+        else:
+            trim_kw = {}
         spans = trim_spans(
             spans,
             far_protected,
@@ -445,13 +604,228 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
             duration,
             max_arms=max_arms,
             pickup_bow=pickup_bow,
+            all_still=all_still,
+            impacts=impacts,
+            noisy_audio=noisy_audio,
             **trim_kw,
         )
+        if is_fixed_cam and spans:
+            spans = _drop_court_entries(spans, frames, raw, n_core)
+        if is_fixed_cam and not clear and all_still is not None and all_walk is not None:
+            depth_extra = _post_still_depth_bursts(
+                frames,
+                raw,
+                p_start,
+                all_walk,
+                all_still,
+                pre_trim_spans,
+                duration,
+                before,
+                after,
+            )
+            if depth_extra:
+                short_extra.extend(depth_extra)
 
     if short_extra:
         spans = _merge_sorted(spans + short_extra, gap=1.5 if clear else 0.0)
 
     return spans
+
+
+def _post_still_depth_bursts(
+    frames, raw, p_start, all_walk, all_still, spans, duration, before, after
+):
+    """Recover brief post-stillness radial/depth sprints foreshortened in 2D rear views."""
+    n = len(frames)
+    if n < 20:
+        return []
+    seats = static_seats(frames)
+    prev, nid, tracks = [], 0, {}
+    for fi, frame in enumerate(frames):
+        cands = []
+        for row in frame:
+            x, y, _w, h, _c = row[:5]
+            if not (32 < h < 390 and 85 < x < 555 and 170 < y < 480):
+                continue
+            if seats and _on_seat(x, y, seats):
+                continue
+            pt = row[5:].reshape(17, 3)
+            if min(pt[11:13, 2].mean(), pt[15:, 2].mean()) < 0.42:
+                continue
+            sh, hp, kn, ft = (pt[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15))
+            torso = hp[1] - sh[1]
+            if torso < 0.10 * h or ft[1] < hp[1] + 0.2 * h:
+                continue
+            if (
+                torso > 0.41 * h
+                and (kn[1] - hp[1]) < 0.08 * h
+                and (ft[1] - hp[1]) < 0.68 * torso
+            ):
+                continue
+            sz = max(0.82 * h, 1.17 * (ft[1] - sh[1]))
+            cands.append((sz, hp))
+        cands.sort(key=lambda a: -a[0])
+        valid = cands[:4]
+        pairs = []
+        for ci, c in enumerate(valid):
+            for pi, pr in enumerate(prev):
+                dist = float(
+                    np.linalg.norm(pr[2] - c[1]) / c[0] + 0.18 * abs(pr[1] / c[0] - 1)
+                )
+                if dist < 0.9:
+                    pairs.append((dist, ci, pi))
+        pairs.sort()
+        uc, up, matched = set(), set(), {}
+        for _d, ci, pi in pairs:
+            if ci not in uc and pi not in up:
+                uc.add(ci)
+                up.add(pi)
+                matched[ci] = pi
+        cur = []
+        for ci, (sz, hp) in enumerate(valid):
+            if ci in matched:
+                tid = prev[matched[ci]][0]
+            else:
+                tid = nid
+                nid += 1
+            cur.append((tid, sz, hp))
+            tracks.setdefault(tid, []).append((fi, sz, hp))
+        prev = cur
+
+    recovered = []
+    for g in groups(np.flatnonzero(all_still > 0.5), 1):
+        if len(g) < 12:
+            continue
+        t_end = int(g[-1]) + 1
+        if t_end + 4 >= n:
+            continue
+        w0, w1 = t_end, min(n, t_end + 8)
+        if any(a < (w1 / FPS + 1.0) and b > (w0 / FPS - 1.0) for a, b in spans):
+            continue
+        if float(all_walk[w0:w1].mean()) >= 0.25 or float(all_still[w0:w1].mean()) >= 0.25:
+            continue
+        if float(p_start[w0:w1].max()) < 0.35:
+            continue
+        max_disp = max_dh = max_dsp = 0.0
+        for pts in tracks.values():
+            sub = [(fi, h, hp) for fi, h, hp in pts if t_end - 1 <= fi <= w1]
+            if len(sub) < 4:
+                continue
+            hs = np.array([q[1] for q in sub])
+            hps = np.array([q[2] for q in sub])
+            h0 = float(hs[0])
+            pre = [(fi, h, hp) for fi, h, hp in pts if t_end - 6 <= fi <= t_end - 1]
+            if len(pre) >= 3:
+                pre_hps = np.array([q[2] for q in pre])
+                rad = float(np.linalg.norm(pre_hps - pre_hps.mean(0), axis=1).max())
+                if rad / (h0 + 1e-6) < 0.14:
+                    max_disp = max(
+                        max_disp, float(np.linalg.norm(hps[-1] - hps[0])) / (h0 + 1e-6)
+                    )
+                    max_dh = max(
+                        max_dh, float(abs(np.log(float(hs.max()) / (float(hs.min()) + 1e-6))))
+                    )
+            for k in range(1, len(sub) - 1):
+                f0, h_0, _ = sub[k - 1]
+                f1, h_1, _ = sub[k]
+                f2, h_2, _ = sub[k + 1]
+                if f2 - f0 <= 3 and (h_1 - h_0) * (h_2 - h_1) > 0:
+                    dsp = abs(np.log(h_2 / (h_0 + 1e-6))) / ((f2 - f0) / FPS)
+                    if dsp > max_dsp:
+                        max_dsp = float(dsp)
+        radial_sprint = max_dh >= 0.32 and max_dsp >= 0.42 and max_disp >= 0.45
+        lunge_burst = (
+            max_dsp >= 0.60
+            and float(raw[w0:w1].max()) >= 0.70
+            and float(p_start[w0:w1].max()) >= 0.65
+        )
+        if radial_sprint or lunge_burst:
+            end_f = w1
+            while (
+                end_f > w0 + 4
+                and raw[end_f - 1] < 0.25
+                and p_start[end_f - 1] < 0.45
+            ):
+                end_f -= 1
+            a = max(0.0, w0 / FPS - min(before, 0.8))
+            b = min(duration, end_f / FPS + min(after, 0.35))
+            recovered.append((round(a, 3), round(b, 3)))
+    return recovered
+
+
+def _drop_court_entries(spans, frames, raw, n_core):
+    """Reject brief straight-line walks onto a recently empty court (e.g. side changes)."""
+    med_nc = float(np.median(n_core)) if len(n_core) else 0.0
+    if med_nc < 3.0:
+        return spans
+    kept = []
+    for a, b in spans:
+        if b - a >= 5.0:
+            kept.append((a, b))
+            continue
+        i0 = max(0, int(round(a * FPS)))
+        i1 = min(len(raw), int(round(b * FPS)))
+        if i1 - i0 < 5:
+            kept.append((a, b))
+            continue
+        pre = n_core[max(0, i0 - 25) : i0]
+        if (
+            len(pre) >= 10
+            and float(pre.mean()) < 0.55 * med_nc
+            and float(np.percentile(raw[i0:i1], 80)) < 0.60
+            and _is_straight_walk_span(frames[i0:i1])
+        ):
+            continue
+        kept.append((a, b))
+    return kept
+
+
+def _is_straight_walk_span(sub_frames):
+    """Return True when all moving players travel monotonically straight across the court."""
+    prev, nid, tracks = [], 0, {}
+    for fi, frame in enumerate(sub_frames):
+        cands = sorted(athletes(frame), key=lambda c: -c[0])[:4]
+        pairs = []
+        for ci, c in enumerate(cands):
+            for pi, pr in enumerate(prev):
+                dist = float(
+                    np.linalg.norm(pr[2] - c[1]) / c[0] + 0.18 * abs(pr[1] / c[0] - 1)
+                )
+                if dist < 0.9:
+                    pairs.append((dist, ci, pi))
+        pairs.sort()
+        uc, up, matched = set(), set(), {}
+        for _d, ci, pi in pairs:
+            if ci not in uc and pi not in up:
+                uc.add(ci)
+                up.add(pi)
+                matched[ci] = pi
+        cur = []
+        for ci, (sz, hip, _p) in enumerate(cands):
+            if ci in matched:
+                tid = prev[matched[ci]][0]
+            else:
+                tid = nid
+                nid += 1
+            cur.append((tid, sz, hip))
+            tracks.setdefault(tid, []).append((sz, hip))
+        prev = cur
+    movers = []
+    for pts in tracks.values():
+        if len(pts) < 4:
+            continue
+        hips = np.array([q[1] for q in pts])
+        hmed = float(np.median([q[0] for q in pts]))
+        plen = float(np.linalg.norm(np.diff(hips, axis=0), axis=1).sum())
+        disp = float(np.linalg.norm(hips[-1] - hips[0]))
+        if plen / (hmed + 1e-6) > 0.30:
+            movers.append((disp / (plen + 1e-6), disp / (hmed + 1e-6)))
+    if not movers:
+        return False
+    min_eff = min(m[0] for m in movers)
+    max_ndisp = max(m[1] for m in movers)
+    w_eff = sum(m[0] * m[1] for m in movers) / (sum(m[1] for m in movers) + 1e-6)
+    return min_eff >= 0.70 and w_eff >= 0.85 and max_ndisp >= 1.20
 
 
 def _merge_sorted(spans, gap=0.0):

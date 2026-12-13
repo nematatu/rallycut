@@ -152,6 +152,14 @@ def court_play(
                 # even when static wide receiving stance elevates p_end >= 0.55.
                 i0 = max(0, int(round(start * FPS)))
                 j0 = min(n, int(round(end * FPS)))
+                # Reject brief pure walking / court-mopping wide shots with dropped arms.
+                if (
+                    j0 - i0 >= 8
+                    and (end - start) <= 5.5
+                    and float(all_walk[i0:j0].mean()) >= 0.65
+                    and float(max_arms[i0:j0].max(initial=-0.3)) < -0.05
+                ):
+                    continue
                 for sg in _groups(np.flatnonzero(all_still[i0:j0] > 0.5), 1):
                     if len(sg) < 5:
                         continue

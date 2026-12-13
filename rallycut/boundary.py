@@ -76,6 +76,48 @@ def _groups(indices, gap):
         yield from np.split(indices, np.flatnonzero(np.diff(indices) > gap) + 1)
 
 
+def static_seats(frames):
+    """Detect stationary non-player seats (line judges, umpires, railing/sideline crowds)."""
+    n = len(frames)
+    if n < 200:
+        return []
+    grid16 = {}
+    grid48 = {}
+    for frame in frames:
+        s16 = set()
+        s48 = set()
+        for row in frame:
+            x, y, _w, h, _conf = row[:5]
+            if not (25 < h < 340 and 85 < x < 555 and 170 < y < 480):
+                continue
+            c16 = (int(x // 16), int(y // 16))
+            if c16 not in s16:
+                s16.add(c16)
+                grid16[c16] = grid16.get(c16, 0) + 1
+            if y >= 410:
+                for dx in (0, 24):
+                    for dy in (0, 16):
+                        c48 = (int((x + dx) // 48), int((y + dy) // 32), dx, dy)
+                        if c48 not in s48:
+                            s48.add(c48)
+                            grid48[c48] = grid48.get(c48, 0) + 1
+    seats = []
+    for (gx, gy), cnt in grid16.items():
+        if cnt >= 0.45 * n:
+            seats.append((gx * 16 + 8.0, gy * 16 + 8.0, 14.0))
+    for (gx, gy, dx, dy), cnt in grid48.items():
+        if cnt >= 0.50 * n:
+            seats.append((gx * 48 + 24.0 - dx, gy * 32 + 16.0 - dy, 26.0))
+    return seats
+
+
+def _on_seat(x, y, seats):
+    for sx, sy, sr in seats:
+        if abs(x - sx) <= sr and abs(y - sy) <= sr:
+            return True
+    return False
+
+
 def analyze_boundaries(
     frames, impacts, is_fixed_cam=True, *, cut_frames=(), return_still=False
 ):
@@ -85,40 +127,68 @@ def analyze_boundaries(
         z = np.zeros(0, dtype=np.float64)
         return (z, z, z, z, z, z, z) if return_still else (z, z, z, z, z, z)
     cut_set = set(cut_frames)
+    seats = static_seats(frames) if is_fixed_cam else []
 
     top_hs = []
     parsed = []
     edge_act = np.zeros(n)
     pickup_bow = np.zeros(n)
 
+    pre_hs = []
+    for frame in frames:
+        best_h = 0.0
+        for row in frame:
+            x, y, _w, h, _conf = row[:5]
+            if 32 < h < 390 and 85 < x < 555 and 170 < y < 480 and h > best_h:
+                best_h = h
+        if best_h > 0:
+            pre_hs.append(best_h)
+    close_baseline = (
+        is_fixed_cam and len(pre_hs) >= 50 and float(np.median(pre_hs)) >= 225.0
+    )
+    pre_med_h = float(np.median(pre_hs)) if pre_hs else 100.0
+
     for fi, frame in enumerate(frames):
         cands = []
         for row in frame:
             x, y, _w, h, _conf = row[:5]
-            if not (32 < h < 340 and 170 < y < 480):
+            if not (32 < h < 390 and 170 < y < 480):
                 continue
-            if not (85 < x < 555):
+            in_x = 85 < x < 555 or (
+                close_baseline and 20 < x < 620 and h >= 0.65 * pre_med_h
+            )
+            if not in_x:
                 if (15 < x <= 85 or 555 <= x < 625) and h > 75:
                     edge_act[fi] = 1.0
+                continue
+            if seats and _on_seat(x, y, seats):
                 continue
             p = row[5:].reshape(17, 3)
             if min(p[11:13, 2].mean(), p[15:, 2].mean()) < 0.42:
                 continue
-            sh, hip, _kn, ft = (p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15))
-            if hip[1] - sh[1] < 0.10 * h or ft[1] < hip[1] + 0.2 * h:
+            sh, hip, kn, ft = (p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15))
+            torso_px = hip[1] - sh[1]
+            if ft[1] < hip[1] + 0.2 * h:
                 continue
-            sz = max(0.82 * h, 1.17 * (ft[1] - sh[1]))
-            torso = (hip[1] - sh[1]) / sz
-            arms_now = max(
-                [(p[i - 4, 1] - p[i, 1]) / sz for i in (9, 10) if p[i, 2] > 0.4],
+            arms_h = max(
+                [(p[i - 4, 1] - p[i, 1]) / h for i in (9, 10) if p[i, 2] > 0.4],
                 default=-0.3,
             )
-            low_w = max(
-                [(p[wi, 1] - hip[1]) / sz for wi in (9, 10) if p[wi, 2] > 0.35],
+            low_w_h = max(
+                [(p[wi, 1] - hip[1]) / h for wi in (9, 10) if p[wi, 2] > 0.35],
                 default=-0.5,
             )
-            if torso < 0.23 and low_w > 0.08 and arms_now < -0.15:
+            if torso_px < 0.23 * h and low_w_h > 0.08 and arms_h < -0.15:
                 pickup_bow[fi] = 1.0
+            if torso_px < 0.10 * h:
+                continue
+            if (
+                torso_px > 0.41 * h
+                and (kn[1] - hip[1]) < 0.08 * h
+                and (ft[1] - hip[1]) < 0.68 * torso_px
+            ):
+                continue
+            sz = max(0.82 * h, 1.17 * (ft[1] - sh[1]))
             cands.append((sz, hip, p))
         cands.sort(key=lambda a: -a[0])
         if cands:
@@ -226,6 +296,7 @@ def analyze_boundaries(
     walk_s = np.zeros(n)
     frozen_s = np.zeros(n)
     tid_walk_strict = set()
+    tid_still_win = set()
 
     for tid, pts in by_tid.items():
         m = len(pts)
@@ -240,6 +311,13 @@ def analyze_boundaries(
         w2d_a = np.array([p[1]["w2d"] for p in pts])
         for i in range(m):
             fi = int(fis[i])
+            lo_s, hi_s = max(0, i - 2), min(m - 1, i + 2)
+            if hi_s - lo_s >= 3 and fis[hi_s] - fis[lo_s] <= (hi_s - lo_s) + 2:
+                seg_h = hips[lo_s : hi_s + 1]
+                h_med_s = float(np.median(hs[lo_s : hi_s + 1]))
+                rad = float(np.linalg.norm(seg_h - seg_h.mean(0), axis=1).max())
+                if rad < 0.16 * h_med_s and float(arms_a[lo_s : hi_s + 1].max()) < -0.08:
+                    tid_still_win.add((tid, fi))
             lo, hi = max(0, i - 3), min(m - 1, i + 3)
             if hi - lo >= 3 and fis[hi] - fis[lo] <= (hi - lo) + 2:
                 plen = float(np.linalg.norm(np.diff(hips[lo : hi + 1], axis=0), axis=1).sum())
@@ -321,12 +399,24 @@ def analyze_boundaries(
             all_frozen[g] = 1.0
 
     # Arm-agnostic hip-stillness mask (doubles players holding rackets up waiting for serve,
-    # resilient to crowd applause impacts and tiny far-player wrist keypoint jitter).
-    still = (n_vis >= 1) & (edge_act < 0.5) & (sp1 < 0.45) & (acc1 < 0.70)
+    # resilient to crowd applause impacts, tiny wrist jitter, and sideline spectator flicker).
+    edge_chase = (edge_act >= 0.5) & (n_vis <= 1)
+    fg_still = np.zeros(n, dtype=bool)
+    for fi, finfo in enumerate(per_frame):
+        if not finfo or edge_chase[fi]:
+            continue
+        max_h_f = max(p["h"] for p in finfo)
+        fg = [p for p in finfo if p["h"] >= 0.50 * max_h_f]
+        if fg and all((p["tid"], fi) in tid_still_win for p in fg):
+            fg_still[fi] = True
+    still = (n_vis >= 1) & (~edge_chase) & (sp1 < 0.45) & (acc1 < 0.70)
     all_still = np.zeros(n)
     for g in _groups(np.flatnonzero(still), 1):
         if len(g) >= 6:
             all_still[g] = 1.0
+    for g in _groups(np.flatnonzero(still | fg_still), 2):
+        if len(g) >= 12:
+            all_still[int(g[0]) : int(g[-1]) + 1] = 1.0
 
     dyn = (1.0 - 0.85 * walk_only) * (
         0.40 * np.clip(sp1 - 0.4, 0, 2.5)
@@ -387,9 +477,12 @@ def trim_spans(
     *,
     max_arms=None,
     pickup_bow=None,
+    all_still=None,
+    impacts=None,
+    noisy_audio=False,
     th_s=0.68,
     th_e=0.60,
-    pad_l=1.05,
+    pad_l=0.95,
     pad_r=0.82,
     snip_th=0.42,
 ):
@@ -401,6 +494,7 @@ def trim_spans(
     # Only suppress leading probability during frozen states that have not yet begun a serve.
     frozen_dead = (all_frozen > 0.5) & (pe < 0.55)
     ps_lead = ps * (1.0 - 0.75 * frozen_dead)
+    has_real_play = float(p_start.max()) > 0.80
 
     trimmed = []
     for k, ((a, b), fe) in enumerate(zip(spans, far_protected)):
@@ -409,10 +503,62 @@ def trim_spans(
         if j - i < 8:
             trimmed.append((a, b))
             continue
+        # Reject non-rally spans:
+        # 1) low directional play probability dominated by walking (mopping) or stillness;
+        # 2) brief pure walking with dropped rackets and zero strong shuttle impacts;
+        # 3) brief 100%-motionless standing spans inflated only by adjacent-court audio.
+        if all_still is not None and has_real_play:
+            ps_m = float(p_start[i:j].max())
+            pe_m = float(p_end[i:j].max())
+            aw_m = float(all_walk[i:j].mean())
+            st_m = float(all_still[i:j].mean())
+            if (
+                ps_m < 0.70
+                and pe_m < 0.66
+                and (aw_m >= 0.30 or (j - i >= 15 and st_m >= 0.50))
+            ):
+                continue
+            bow_cnt = int(np.sum(pickup_bow[i:j] > 0.5)) if pickup_bow is not None else 0
+            if (
+                b - a < 4.0
+                and (
+                    (
+                        aw_m >= 0.50
+                        and ps_m < 0.75
+                        and pe_m < 0.72
+                        and max_arms is not None
+                        and float(max_arms[i:j].max(initial=-0.3)) < -0.05
+                    )
+                    or (bow_cnt >= 3 and aw_m >= 0.40)
+                )
+                and (
+                    noisy_audio
+                    or (
+                        impacts is not None
+                        and float(impacts[i:j].max(initial=0.0)) < 0.65
+                    )
+                )
+            ):
+                continue
+            if (
+                b - a < 3.5
+                and st_m >= 0.90
+                and ps_m < 0.80
+                and pe_m < 0.76
+                and (
+                    noisy_audio
+                    or (
+                        max_arms is not None
+                        and float(max_arms[i:j].max(initial=-0.3)) < 0.0
+                    )
+                )
+            ):
+                continue
         seg_s = ps_lead[i:j]
         seg_e = pe[i:j]
         seg_w = all_walk[i:j]
         seg_f = frozen_dead[i:j]
+        seg_st = all_still[i:j] if all_still is not None else None
         seg_bow = pickup_bow[i:j] if pickup_bow is not None else None
 
         l_rel, r_rel = 0, len(seg_e)
@@ -436,20 +582,42 @@ def trim_spans(
                     r_rel = g_start
                     break
 
+        # 1a2) Snip trailing shuttle-pickup bow separated by a >= 0.6s dip in play probability.
+        if seg_bow is not None and r_rel == len(seg_e):
+            dip_runs = [g for g in _groups(np.flatnonzero(seg_e < 0.55), 1) if len(g) >= 3]
+            for dg in reversed(dip_runs):
+                d_start, d_end = int(dg[0]), int(dg[-1]) + 1
+                if (
+                    d_start >= 6
+                    and 0 < len(seg_e) - d_end <= 14
+                    and float(seg_e[:d_start].max()) >= 0.65
+                    and int(np.sum(seg_bow[d_end:] > 0.5)) >= 2
+                ):
+                    r_rel = d_start
+                    break
+
         # 1b) Snip trailing sustained straight-line dropped-arm walk (>= 1.0s) after a strong rally core.
-        w_runs = [g for g in _groups(np.flatnonzero(seg_w[:r_rel] > 0.5), 1) if len(g) >= 5]
+        w_runs = [g for g in _groups(np.flatnonzero(seg_w[:r_rel] > 0.5), 2) if len(g) >= 5]
         for wg in reversed(w_runs):
             w_start, w_end = int(wg[0]), int(wg[-1]) + 1
             if w_start >= 6 and r_rel - w_end <= 20:
                 pre_seg = seg_e[:w_start]
                 walk_seg = seg_e[w_start:w_end]
                 tail_seg = seg_e[w_end:r_rel]
+                tail_clap = (
+                    len(wg) >= 6
+                    and pre_seg.max() >= 0.90
+                    and walk_seg.mean() < 0.66
+                    and 0 < len(tail_seg) <= 14
+                    and tail_seg.max() < 0.85
+                )
                 if (
                     pre_seg.max() >= 0.72
                     and walk_seg.mean() < 0.72
                     and (
                         len(tail_seg) == 0
                         or (tail_seg.max() < 0.78 and tail_seg.mean() < 0.65)
+                        or tail_clap
                     )
                 ):
                     r_rel = w_start
@@ -462,6 +630,36 @@ def trim_spans(
             if 2 <= f_start <= 15 and f_end <= 28 and r_rel - f_end >= 8:
                 if seg_s[f_end:r_rel].max() > 0.75:
                     l_rel = f_end
+                    break
+
+        # 1c2) Snip prolonged leading motionless/walking pre-serve waiting (>= 2.4s) before active play.
+        if seg_st is not None:
+            lead_idle = (seg_st[l_rel:r_rel] > 0.5) | (seg_w[l_rel:r_rel] > 0.5)
+            st_runs = [g for g in _groups(np.flatnonzero(lead_idle), 2) if len(g) >= 12]
+            for sg in st_runs:
+                s_st = l_rel + int(sg[0])
+                s_en = l_rel + int(sg[-1]) + 1
+                imp_in = (
+                    int(np.sum(impacts[i + s_st : i + s_en] > 0.65))
+                    if impacts is not None
+                    else 0
+                )
+                if (
+                    s_st - l_rel <= 20
+                    and s_en <= 75
+                    and r_rel - s_en >= 8
+                    and imp_in < 0.15 * len(sg)
+                    and float(seg_st[s_st:s_en].mean()) >= 0.78
+                    and float(ps[i + s_en : i + r_rel].max(initial=0.0)) > 0.82
+                    and float(seg_st[s_en:r_rel].mean()) < 0.60
+                    and (
+                        len(sg) >= 20
+                        or float(ps[i + s_st : i + s_en].max(initial=0.0))
+                        <= float(ps[i + s_en : i + r_rel].max(initial=0.0))
+                    )
+                ):
+                    l_rel = s_en
+                else:
                     break
 
         core_s = seg_s[l_rel:r_rel]
@@ -490,7 +688,14 @@ def trim_spans(
                     if gap_aw >= 1.0 and gap_arms <= -0.10:
                         first_idx = int(r1[0])
             new_l = l_rel + first_idx
-            while new_l < r_rel - 4 and frozen_dead[i + new_l]:
+            while new_l < r_rel - 4 and (
+                frozen_dead[i + new_l]
+                or (
+                    seg_st is not None
+                    and seg_st[new_l] > 0.5
+                    and ps[i + new_l] < 0.70
+                )
+            ):
                 new_l += 1
             a_cand = max(a, (i + new_l) / FPS - pad_l)
             a_new = a if (a == 0.0 and a_cand < 1.5) else a_cand
@@ -517,5 +722,46 @@ def trim_spans(
             b_new = max(b_new, min(b, fe))
         if b_new - a_new < 1.6:
             a_new, b_new = a, b
+        if all_still is not None and has_real_play and b_new - a_new < 4.0:
+            i_n = max(0, int(round(a_new * FPS)))
+            j_n = min(len(all_walk), int(round(b_new * FPS)))
+            bow_n = int(np.sum(pickup_bow[i_n:j_n] > 0.5)) if pickup_bow is not None else 0
+            aw_n = float(all_walk[i_n:j_n].mean()) if j_n > i_n else 0.0
+            idle_n = (
+                float(np.mean((all_walk[i_n:j_n] > 0.5) | (all_still[i_n:j_n] > 0.5)))
+                if j_n > i_n
+                else 0.0
+            )
+            if (
+                j_n > i_n
+                and (
+                    (
+                        aw_n >= 0.50
+                        and (
+                            (
+                                float(p_start[i_n:j_n].max(initial=0.0)) < 0.75
+                                and float(p_end[i_n:j_n].max(initial=0.0)) < 0.72
+                                and max_arms is not None
+                                and float(max_arms[i_n:j_n].max(initial=-0.3)) < -0.05
+                            )
+                            or (
+                                b_new - a_new < 3.0
+                                and idle_n >= 0.80
+                                and max_arms is not None
+                                and float(max_arms[i_n:j_n].max(initial=-0.3)) < 0.0
+                            )
+                        )
+                    )
+                    or (bow_n >= 3 and aw_n >= 0.40)
+                )
+                and (
+                    noisy_audio
+                    or (
+                        impacts is not None
+                        and float(impacts[i_n:j_n].max(initial=0.0)) < 0.65
+                    )
+                )
+            ):
+                continue
         trimmed.append((round(max(0.0, a_new), 3), round(min(duration, b_new), 3)))
     return trimmed
