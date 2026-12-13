@@ -49,10 +49,15 @@ def people(output):
 
 def extract(video, model=None, progress=None, *, thumbnails=None):
     opts = ort.SessionOptions()
+    opts.log_severity_level = 3
     opts.intra_op_num_threads = min(4, max(2, (os.cpu_count() or 2) // 2))
-    session = ort.InferenceSession(
-        str(weights(model)), opts, providers=["CPUExecutionProvider"]
-    )
+    available = ort.get_available_providers()
+    providers = [
+        p
+        for p in ("CoreMLExecutionProvider", "CPUExecutionProvider")
+        if p in available
+    ] or ["CPUExecutionProvider"]
+    session = ort.InferenceSession(str(weights(model)), opts, providers=providers)
     key = session.get_inputs()[0].name
     filt = (
         f"fps={FPS}:start_time=0,scale=640:640:force_original_aspect_ratio=decrease:"

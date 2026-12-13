@@ -320,15 +320,9 @@ def analyze_boundaries(
         if len(g) >= 8:
             all_frozen[g] = 1.0
 
-    # Arm-agnostic motionless stance (e.g. doubles players holding rackets up waiting for serve).
-    still = (
-        (n_vis >= 1)
-        & (edge_act < 0.5)
-        & (sp1 < 0.50)
-        & (acc1 < 0.65)
-        & (w2d1 < 1.05)
-        & (impacts < 0.55)
-    )
+    # Arm-agnostic hip-stillness mask (doubles players holding rackets up waiting for serve,
+    # resilient to crowd applause impacts and tiny far-player wrist keypoint jitter).
+    still = (n_vis >= 1) & (edge_act < 0.5) & (sp1 < 0.45) & (acc1 < 0.70)
     all_still = np.zeros(n)
     for g in _groups(np.flatnonzero(still), 1):
         if len(g) >= 6:

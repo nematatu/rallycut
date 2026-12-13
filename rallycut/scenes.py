@@ -6,7 +6,7 @@ inference. No score overlay, court colour or video-specific timing is used.
 
 import numpy as np
 
-from .boundary import trim_spans
+from .boundary import _groups, trim_spans
 from .pose import FPS
 
 
@@ -109,8 +109,8 @@ def court_play(
     duration,
     before,
     after,
-    cut_before=0.0,
-    cut_after=0.0,
+    cut_before=-0.1,
+    cut_after=-0.1,
     *,
     shots=None,
     boundary=None,
@@ -125,12 +125,16 @@ def court_play(
     total_active = 0
     for left, right in shots:
         active = np.flatnonzero(score[left:right] > 0.18)
-        if len(active) < FPS or np.max(score[left:right]) < 0.42:
+        peak = float(np.max(score[left:right])) if right > left else 0.0
+        min_active = 3 if peak >= 0.50 else FPS
+        if len(active) < min_active or peak < 0.42:
             continue
         total_active += len(active)
         # Split on sustained inactivity instead of isolated misses such as clears.
         for run in np.split(active, np.flatnonzero(np.diff(active) > FPS * 5) + 1):
-            if len(run) < FPS or score[left + run].max() < 0.42:
+            rpeak = float(score[left + run].max())
+            rmin = 3 if rpeak >= 0.50 else FPS
+            if len(run) < rmin or rpeak < 0.42:
                 continue
             a = (left + int(run[0])) / FPS
             b = (left + int(run[-1]) + 1) / FPS
@@ -144,13 +148,30 @@ def court_play(
                 p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow, all_still = (
                     boundary
                 )
+                # Snip leading hip-stillness waiting (e.g. doubles pre-serve formation)
+                # even when static wide receiving stance elevates p_end >= 0.55.
+                i0 = max(0, int(round(start * FPS)))
+                j0 = min(n, int(round(end * FPS)))
+                for sg in _groups(np.flatnonzero(all_still[i0:j0] > 0.5), 1):
+                    if len(sg) < 5:
+                        continue
+                    s_st, s_en = int(sg[0]), int(sg[-1]) + 1
+                    if (
+                        s_st <= 15
+                        and s_en <= 50
+                        and (j0 - i0) - s_en >= 8
+                        and float(p_start[i0 + s_en : j0].max(initial=0.0)) > 0.80
+                    ):
+                        start = max(lo, (i0 + s_en) / FPS - 1.05)
+                        break
                 ps_eff = p_start * (1.0 - 0.65 * all_still)
+                pe_eff = np.where(score < 0.35, p_end * 0.55, p_end)
                 frozen_eff = np.maximum(all_frozen, all_still)
                 trimmed = trim_spans(
                     [(round(start, 3), round(end, 3))],
                     [0.0],
                     ps_eff,
-                    p_end,
+                    pe_eff,
                     frozen_eff,
                     all_walk,
                     duration,

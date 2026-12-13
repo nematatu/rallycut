@@ -63,6 +63,7 @@ def expression(ranges):
 
 
 def render(video, output, spans, fps, audio):
+    output = Path(output)
     # Use integer frame indices on both paths. Carry fractional milliseconds
     # across cuts so AAC rounding cannot accumulate over a long match.
     frames, millis = [], []

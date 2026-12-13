@@ -25,12 +25,12 @@ class TestShots(unittest.TestCase):
         self.assertEqual(wide_shots(frames), [(0, 60), (90, 150)])
         score = np.ones(150)
         score[20:39] = 0
-        # Zero pre-cut bleed keeps off-angle replay/closeup frames out of the start.
+        # Half-sample inward inset (0.1s at 5fps) keeps sub-bin closeup frames out of hard cuts.
         self.assertEqual(
             court_play(
                 frames, score, [(0, 4), (7, 12), (13, 16), (19, 30)], 30, 1, 0.7
             ),
-            [(0.0, 12.0), (18.0, 30.0)],
+            [(0.0, 11.9), (18.1, 30.0)],
         )
 
     def test_dissolve_wide_shot(self):
@@ -58,7 +58,7 @@ class TestShots(unittest.TestCase):
         # Two halves of one wide shot separated by a 4-frame (0.8s) overlay flash.
         frames = np.repeat([30, 190, 30, 190], [40, 4, 40, 30]).reshape(-1, 1, 1, 1)
         spans = court_play(frames, np.ones(len(frames)), [(0, 16.8)], 22.8, 1, 0.7)
-        self.assertEqual(spans, [(0.0, 16.8)])
+        self.assertEqual(spans, [(0.0, 16.7)])
 
     def test_led_ad_board_change_preserves_wide_shot(self):
         # 20x20 court thumbnail where top 3 rows (15% LED ad board) flip from blue to red mid-rally.
@@ -152,3 +152,49 @@ class TestShots(unittest.TestCase):
             frames, np.zeros(20), is_fixed_cam=False, cut_frames={10}
         )
         self.assertLessEqual(ps_cut[10], ps_no_cut[10])
+
+    def test_ultra_short_serve_error_and_leading_stillness_snip(self):
+        # Shot 1 [10.0, 13.0]: brief 3-frame (0.6s) serve-error tail with peak >= 0.50 is kept.
+        # Shot 2 [20.0, 36.0]: 5s leading stillness (with elevated p_end) + 8s rally + low-score tail.
+        n = 200
+        frames = np.repeat([190, 30, 190, 30, 190], [50, 15, 35, 80, 20]).reshape(
+            -1, 1, 1, 1
+        )
+        score = np.zeros(n)
+        score[50:53] = [0.56, 0.29, 0.20]
+        score[100:165] = 0.85
+        score[165:180] = 0.20
+        p_start = np.full(n, 0.20)
+        p_end = np.full(n, 0.20)
+        all_frozen = np.zeros(n)
+        all_walk = np.zeros(n)
+        max_arms = np.full(n, -0.25)
+        pickup_bow = np.zeros(n)
+        all_still = np.zeros(n)
+        # Shot 1
+        p_start[50:53] = 0.65
+        p_end[50:53] = 0.50
+        # Shot 2: 20.0..25.0s motionless doubles stance with elevated p_start/p_end
+        p_start[100:125] = 0.78
+        p_end[100:125] = 0.75
+        all_still[100:125] = 1.0
+        # 25.0..33.0s rally, 33.0..36.0s low-motion walking tail with false p_end spike
+        p_start[125:165] = 0.95
+        p_end[125:165] = 0.95
+        p_end[165:175] = 0.72
+        boundary = (
+            p_start,
+            p_end,
+            all_frozen,
+            all_walk,
+            max_arms,
+            pickup_bow,
+            all_still,
+        )
+        spans = court_play(
+            frames, score, [(10.0, 13.0), (20.0, 36.0)], n / 5, 1.0, 0.7, boundary=boundary
+        )
+        self.assertEqual(len(spans), 2)
+        self.assertAlmostEqual(spans[0][0], 10.0, delta=0.1)
+        self.assertGreaterEqual(spans[1][0], 23.5)
+        self.assertLessEqual(spans[1][1], 34.0)
