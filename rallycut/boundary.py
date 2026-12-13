@@ -76,12 +76,15 @@ def _groups(indices, gap):
         yield from np.split(indices, np.flatnonzero(np.diff(indices) > gap) + 1)
 
 
-def analyze_boundaries(frames, impacts, is_fixed_cam=True):
+def analyze_boundaries(
+    frames, impacts, is_fixed_cam=True, *, cut_frames=(), return_still=False
+):
     """Compute directional play probabilities (p_start, p_end) and rest masks."""
     n = len(frames)
     if n == 0:
         z = np.zeros(0, dtype=np.float64)
-        return z, z, z, z, z, z
+        return (z, z, z, z, z, z, z) if return_still else (z, z, z, z, z, z)
+    cut_set = set(cut_frames)
 
     top_hs = []
     parsed = []
@@ -134,6 +137,8 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
     far_act = np.zeros(n)
 
     for fi, cands in enumerate(parsed):
+        if cut_set and fi in cut_set:
+            prev = []
         valid = [c for c in cands if c[0] <= h_cap][:4]
         pairs = []
         for ci, c in enumerate(valid):
@@ -315,6 +320,20 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
         if len(g) >= 8:
             all_frozen[g] = 1.0
 
+    # Arm-agnostic motionless stance (e.g. doubles players holding rackets up waiting for serve).
+    still = (
+        (n_vis >= 1)
+        & (edge_act < 0.5)
+        & (sp1 < 0.50)
+        & (acc1 < 0.65)
+        & (w2d1 < 1.05)
+        & (impacts < 0.55)
+    )
+    all_still = np.zeros(n)
+    for g in _groups(np.flatnonzero(still), 1):
+        if len(g) >= 6:
+            all_still[g] = 1.0
+
     dyn = (1.0 - 0.85 * walk_only) * (
         0.40 * np.clip(sp1 - 0.4, 0, 2.5)
         + 0.65 * np.clip(acc1 - 0.4, 0, 2.5)
@@ -358,6 +377,8 @@ def analyze_boundaries(frames, impacts, is_fixed_cam=True):
     le = np.clip(xe @ _END_COEF + _END_BIAS, -15.0, 15.0)
     p_start = 1.0 / (1.0 + np.exp(-ls))
     p_end = 1.0 / (1.0 + np.exp(-le))
+    if return_still:
+        return p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow, all_still
     return p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow
 
 

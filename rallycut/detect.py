@@ -4,7 +4,7 @@ import numpy as np
 
 from .boundary import analyze_boundaries, trim_spans
 from .pose import FPS
-from .scenes import court_play, wide_shots
+from .scenes import camera_clusters, court_play, select_shots
 
 
 def athletes(frame):
@@ -156,8 +156,8 @@ def groups(indices, gap):
 def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None):
     if not frames:
         return []
-    shots = wide_shots(thumbnails)
-    is_fixed_cam = not shots
+    clusters = camera_clusters(thumbnails)
+    is_fixed_cam = not clusters
     raw, wrists, edge, n_core, far_boost = _court_signals(
         frames, is_fixed_cam=is_fixed_cam
     )
@@ -411,10 +411,25 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
                     )
                 )
 
-    if shots:
+    if clusters:
         if short_extra:
             spans = _merge_sorted(spans + short_extra)
-        return court_play(thumbnails, smooth, spans, duration, before, after)
+        shots = select_shots(thumbnails, smooth, clusters=clusters)
+        if shots:
+            cuts = {l for l, _ in shots} | {r for _, r in shots}
+            boundary = analyze_boundaries(
+                frames, impacts, is_fixed_cam=False, cut_frames=cuts, return_still=True
+            )
+            return court_play(
+                thumbnails,
+                smooth,
+                spans,
+                duration,
+                before,
+                after,
+                shots=shots,
+                boundary=boundary,
+            )
 
     if spans and p_start is not None:
         trim_kw = (

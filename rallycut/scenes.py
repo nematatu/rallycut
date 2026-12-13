@@ -6,61 +6,118 @@ inference. No score overlay, court colour or video-specific timing is used.
 
 import numpy as np
 
+from .boundary import trim_spans
 from .pose import FPS
 
 
-def wide_shots(thumbnails):
+def _prep_thumbs(thumbnails):
+    arr = np.asarray(thumbnails, dtype=np.float32)
+    if arr.ndim == 4:
+        return arr.reshape(len(arr), -1, arr.shape[-1])
+    return arr.reshape(len(arr), -1)
+
+
+def _pixel_diff(x, ref):
+    """80th-percentile per-pixel RGB L1 diff: resilient to LED ad boards and score banners."""
+    if x.ndim == 3:
+        return np.percentile(np.abs(x - ref).mean(axis=-1), 80, axis=1)
+    return np.abs(x - ref).mean(axis=1)
+
+
+def camera_clusters(thumbnails, max_clusters=4):
+    """Return recurring static-camera shot lists separated by hard cuts."""
     if thumbnails is None or len(thumbnails) < FPS * 10:
         return []
-    x = np.asarray(thumbnails, dtype=np.float32).reshape(len(thumbnails), -1)
-    # Use a bounded sample for the most frequent background, not a time average
-    # that could mix completely different cameras.
-    step = max(1, len(x) // 90)
-    sample = x[::step][:100]
-    neighbors = np.array(
-        [np.sum(np.abs(sample - row).mean(axis=1) < 7) for row in sample]
-    )
-    if neighbors.max() < 0.25 * len(sample):
-        return []
-    reference = sample[neighbors.argmax()]
-    same = np.abs(x - reference).mean(axis=1) < 7
-    if same.mean() > 0.93:
-        return []
-    change = np.abs(np.diff(x, axis=0)).mean(axis=1)
-    bounds = np.flatnonzero(np.diff(np.r_[0, same, 0])).reshape(-1, 2)
-    shots = []
-    switches = 0
-    for start, stop in bounds:
-        if stop - start < 2 * FPS:
-            continue
-        if start:
-            lo = max(0, start - 4)
-            step_in = max(
-                float(change[start - 1]),
-                float(np.abs(x[start] - x[lo]).mean()),
-            )
-            if step_in < 11:
+    x = _prep_thumbs(thumbnails)
+    n = len(x)
+    x_flat = x.reshape(n, -1)
+    change = np.abs(np.diff(x_flat, axis=0)).mean(axis=1)
+    # Bounded uniform sample across the entire recording (covers long broadcasts with breaks).
+    sample = x[np.linspace(0, n - 1, min(n, 220), dtype=int)]
+    remaining = np.ones(len(sample), dtype=bool)
+    clusters = []
+    for _ in range(max_clusters):
+        idxs = np.flatnonzero(remaining)
+        if len(idxs) < 4:
+            break
+        sub = sample[idxs]
+        neighbors = np.array([np.sum(_pixel_diff(sub, row) < 7) for row in sub])
+        if neighbors.max() < max(4, 0.08 * len(sample)):
+            break
+        reference = sub[neighbors.argmax()]
+        remaining[_pixel_diff(sample, reference) < 11] = False
+        same = _pixel_diff(x, reference) < 7
+        if same.mean() > 0.93:
+            return []
+        bounds = np.flatnonzero(np.diff(np.r_[0, same, 0])).reshape(-1, 2)
+        shots = []
+        switches = 0
+        for start, stop in bounds:
+            if stop - start < 2 * FPS:
                 continue
-        if stop < len(x):
-            hi = min(len(x) - 1, stop + 3)
-            step_out = max(
-                float(change[stop - 1]),
-                float(np.abs(x[hi] - x[stop - 1]).mean()),
-            )
-            if step_out < 11:
-                continue
-        switches += int(start > 0) + int(stop < len(x))
-        shots.append((int(start), int(stop)))
-    if switches < 2 or sum(j - i for i, j in shots) < 0.25 * len(x):
+            if start:
+                lo = max(0, start - 4)
+                step_in = max(
+                    float(change[start - 1]),
+                    float(np.abs(x_flat[start] - x_flat[lo]).mean()),
+                )
+                if step_in < 11:
+                    continue
+            if stop < n:
+                hi = min(n - 1, stop + 3)
+                step_out = max(
+                    float(change[stop - 1]),
+                    float(np.abs(x_flat[hi] - x_flat[stop - 1]).mean()),
+                )
+                if step_out < 11:
+                    continue
+            switches += int(start > 0) + int(stop < n)
+            shots.append((int(start), int(stop)))
+        min_cov = 0.08 if len(shots) >= 2 else 0.25
+        if switches >= 2 and sum(j - i for i, j in shots) >= min_cov * n:
+            clusters.append(shots)
+    return clusters
+
+
+def wide_shots(thumbnails):
+    clusters = camera_clusters(thumbnails, max_clusters=1)
+    return clusters[0] if clusters else []
+
+
+def select_shots(thumbnails, score, *, clusters=None):
+    """Pick the static camera cluster with the strongest on-court play evidence."""
+    if clusters is None:
+        clusters = camera_clusters(thumbnails)
+    if not clusters:
         return []
-    return shots
+    best, best_key = [], (-1.0, -1)
+    for shots in clusters:
+        energy = sum(
+            float(np.maximum(0.0, score[l:r] - 0.45).sum()) for l, r in shots
+        )
+        cov = sum(r - l for l, r in shots)
+        key = (energy, cov)
+        if key > best_key:
+            best, best_key = shots, key
+    return best
 
 
 def court_play(
-    thumbnails, score, spans, duration, before, after, cut_before=0.7, cut_after=0.0
+    thumbnails,
+    score,
+    spans,
+    duration,
+    before,
+    after,
+    cut_before=0.0,
+    cut_after=0.0,
+    *,
+    shots=None,
+    boundary=None,
 ):
-    """Reject off-angle replays only with corroborating on-court play."""
-    shots = wide_shots(thumbnails)
+    """Reject off-angle replays and trim in-shot broadcast waiting/walking."""
+    if shots is None:
+        shots = select_shots(thumbnails, score)
     if not shots:
         return spans
     n = len(thumbnails)
@@ -71,7 +128,6 @@ def court_play(
         if len(active) < FPS or np.max(score[left:right]) < 0.42:
             continue
         total_active += len(active)
-        # A camera switch often cuts precisely to a serve or away at the point.
         # Split on sustained inactivity instead of isolated misses such as clears.
         for run in np.split(active, np.flatnonzero(np.diff(active) > FPS * 5) + 1):
             if len(run) < FPS or score[left + run].max() < 0.42:
@@ -84,7 +140,30 @@ def court_play(
             hi = min(duration, right / FPS + cut_after) if right < n else duration
             start = max(lo, start - before)
             end = min(hi, end + after)
-            if result and start <= result[-1][1] + 0.5:
+            if boundary is not None:
+                p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow, all_still = (
+                    boundary
+                )
+                ps_eff = p_start * (1.0 - 0.65 * all_still)
+                frozen_eff = np.maximum(all_frozen, all_still)
+                trimmed = trim_spans(
+                    [(round(start, 3), round(end, 3))],
+                    [0.0],
+                    ps_eff,
+                    p_end,
+                    frozen_eff,
+                    all_walk,
+                    duration,
+                    max_arms=max_arms,
+                    pickup_bow=pickup_bow,
+                    th_s=0.55,
+                    th_e=0.55,
+                    pad_l=1.05,
+                    pad_r=0.80,
+                )
+                start = max(lo, trimmed[0][0])
+                end = min(hi, trimmed[0][1])
+            if result and start <= result[-1][1] + 1.0:
                 start = result.pop()[0]
             result.append((round(start, 3), round(end, 3)))
     if total_active < 0.15 * sum(j - i for i, j in shots) or not result:
