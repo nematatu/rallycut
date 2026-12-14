@@ -18,12 +18,24 @@
 
 ---
 
-## ⚡ See What It Does in 3 Seconds
+## ⚡ Live Demo: Before vs. After
 
 Badminton recordings are **70–95% dead time** — picking up shuttles, towel breaks, court moppers, pre-serve waits, replays, and mid-game intervals. **RallyCut** removes all of it automatically and joins every active rally into a single, frame-accurate MP4 with perfect audio sync.
 
 <p align="center">
+  <img src="docs/assets/demo.gif" alt="Live side-by-side demo: Raw badminton match vs. RallyCut output skipping 50s of dead time straight into the next rally" width="100%" />
+</p>
+
+<p align="center">
   <img src="docs/assets/timeline-comparison.svg" alt="Before vs. After Real Match Timeline: 44:15 compressed to 12:16 of pure rallies" width="100%" />
+</p>
+
+## 🎥 Works Across Real Camera Angles
+
+From gym tripods and handheld diagonal phones to high balconies with spectators, outdoor night courts, and multi-camera BWF broadcasts — RallyCut tracks active players with 5 Hz pose estimation while automatically masking stationary officials and spectators:
+
+<p align="center">
+  <img src="docs/assets/multi-angle-showcase.jpg" alt="Real footage across 6 camera angles showing live YOLOv8n-pose skeletons on active players and auto-masked seated officials/spectators" width="100%" />
 </p>
 
 ---
