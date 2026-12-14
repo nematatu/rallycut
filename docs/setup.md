@@ -49,10 +49,10 @@ uv pip install -r requirements-rallycut.txt
 ## 3. 実行
 
 ```bash
-uv run python -m rallycut src/tatsuki-fumiya.mp4
+uv run python -m rallycut match.mp4
 ```
 
-`src/tatsuki-fumiya.mp4` は解析対象の動画ファイルに置き換える。
+`match.mp4` は解析対象の動画ファイルに置き換える。
 
 ## 4. 次回以降の実行
 
@@ -60,7 +60,7 @@ uv run python -m rallycut src/tatsuki-fumiya.mp4
 
 ```bash
 source .venv/bin/activate
-uv run python -m rallycut src/tatsuki-fumiya.mp4
+uv run python -m rallycut match.mp4
 ```
 
 仮想環境を終了する場合：
@@ -127,4 +127,4 @@ mise use -g uv@0.11.17
 
 ---
 
-2026年12月13日：依存パッケージのインストールおよび動画解析の開始まで動作確認済み。解析完了は未確認。
+2026年12月14日：macOS (Apple Silicon / CoreML) にて RC16 の依存パッケージ導入・動画解析・結合エンコード（平均 7.48 倍速）まで動作確認済み。
