@@ -4,107 +4,114 @@
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-バドミントンの試合動画から**ラリー中だけを自動抽出して1本の動画に結合する**ローカル CLI ツール **RallyCut**（`rallycut`）と、長尺練習動画を試合（ゲーム）単位に分割する **MatchSplit**（`matchsplit`）を収録したオープンソースプロジェクトです。
+English | [日本語](docs/README.ja.md)
 
-- **完全ローカル処理**：動画は外部サーバーへ一切送信しません（初回のみ SHA-256 検証済みの軽量 ONNX 姿勢モデル 約 13 MB を取得）。
-- **多画角・BWF 放送対応**：スマホ背面三脚・手持ち斜め・高所バルコニー・屋外コート・公式マルチカメラ放送（リプレイ／クローズアップ／インターバル除外）まで自動対応。
-- **高精度・高速**：全 51 動画（396 ラリー）で **F1 100.0%**、Apple Silicon（CoreML）環境で再エンコード込み **平均 7.48 倍速**、音声映像同期誤差 **0.3 ms 以下**。
+Local, privacy-first CLI tools for editing badminton match footage:
+
+- **RallyCut (`rallycut`)**: Automatically detects active rallies, cuts dead rest time / walking / shuttle pickups / replays / intervals, and joins pure rally footage into a single MP4.
+- **MatchSplit (`matchsplit`)**: Automatically splits long practice recordings into individual game clips.
+
+### Highlights
+- **100% local & private**: Videos never leave your machine (only a SHA-256-verified ~13 MB YOLOv8n-pose ONNX model is downloaded once on first run).
+- **Multi-angle & broadcast ready**: Works on fixed rear tripods, handheld diagonal footage, high balconies, outdoor courts, noisy multi-court gyms, and multi-camera BWF YouTube broadcasts.
+- **High accuracy & fast**: **100.0% F1** across 50 benchmark videos (325/325 rallies) + a full 44.2-minute BWF World Championships match (71/71 points); **7.48× realtime** average end-to-end on Apple Silicon (CoreML) with **≤ 0.3 ms A/V sync drift**.
 
 ---
 
-## クイックスタート（RallyCut）
+## Quick Start (RallyCut)
 
-### 1. 前提環境
-- **Python 3.11 または 3.12**
-- **FFmpeg / ffprobe**（`libx264` 対応。macOS: `brew install ffmpeg` / Ubuntu: `sudo apt install ffmpeg`）
+### 1. Prerequisites
+- **Python 3.11 or 3.12**
+- **FFmpeg & ffprobe** with `libx264` (macOS: `brew install ffmpeg`, Ubuntu/Debian: `sudo apt install ffmpeg`)
 
-### 2. インストール
+### 2. Install
 
 ```bash
 git clone https://github.com/nematatu/badminton-match-splitter.git
 cd badminton-match-splitter
 
-# uv を使う場合（推奨）
+# Using uv (recommended)
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -e .
 
-# 標準 venv を使う場合
+# Or standard venv
 python3.12 -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e .
 ```
 
-> macOS（`mise` + `uv`）の詳細手順とトラブルシューティングは [docs/setup.md](docs/setup.md) を参照してください。
+> Detailed macOS (`mise` + `uv`) setup and troubleshooting: [docs/setup.md](docs/setup.md).
 
-### 3. 実行
+### 3. Run
 
 ```bash
 rallycut match.mp4
-# または
+# or
 python -m rallycut match.mp4
 ```
 
-同じフォルダに `match.rallies.mp4`（ラリー結合動画）と `match.rallies.json`（検出区間 JSON）が生成されます。
+This writes `match.rallies.mp4` (joined rallies) and `match.rallies.json` (detected `[start, end]` timestamps) next to the input video.
 
 ```text
 RallyCut 0.2.0
-入力: match.mp4 (1280x720, 30.00 fps, 03:00, 音声あり, 41.2 MB)
+Input: match.mp4 (1280x720, 30.00 fps, 03:00, audio, 41.2 MB)
 
-[1/5] 姿勢モデルを準備し、映像を解析中 (5 fps)...
-      推論バックエンド: CoreML (Apple Silicon)
-      [########################] 100.0%  03:00 / 03:00  | 16.4x | 経過 00:11 | 残り 00:00
-[2/5] 音声の打球音を解析中...
-      [########################] 100.0%  03:00 / 03:00  | 180.0x | 経過 00:01 | 残り 00:00
-[3/5] ラリー区間を検出・境界トリミング中...
-      モード: マルチカメラ放送 | 検出: 3 区間 / 00:27 (元動画の 85.0% をカット, 0.12 秒)
-        #01  00:14.0 - 00:19.8  (5.8秒)
-        #02  01:09.4 - 01:18.2  (8.8秒)
-        #03  01:32.0 - 01:44.2  (12.2秒)
-[4/5] 動画を結合エンコード中 (H.264 / AAC)...
-      [########################] 100.0%  00:27 / 00:27  |  9.6x | 経過 00:03 | 残り 00:00
-[5/5] メタデータ JSON を書き出し中...
+[1/5] Preparing pose model & analyzing video (5 fps)...
+      Backend: CoreML (Apple Silicon)
+      [########################] 100.0%  03:00 / 03:00  | 16.4x | elapsed 00:11 | ETA 00:00
+[2/5] Analyzing audio onsets...
+      [########################] 100.0%  03:00 / 03:00  | 180.0x | elapsed 00:01 | ETA 00:00
+[3/5] Detecting rallies & trimming boundaries...
+      Mode: Multi-camera broadcast | Found: 3 rallies / 00:27 (85.0% trimmed, 0.12s)
+        #01  00:14.0 - 00:19.8  (5.8s)
+        #02  01:09.4 - 01:18.2  (8.8s)
+        #03  01:32.0 - 01:44.2  (12.2s)
+[4/5] Encoding & joining video (H.264 / AAC)...
+      [########################] 100.0%  00:27 / 00:27  |  9.6x | elapsed 00:03 | ETA 00:00
+[5/5] Writing metadata JSON...
 
-完了! 合計処理時間 00:15 (全体 11.86x)
-  動画: /path/to/match.rallies.mp4 (7.8 MB)
-  JSON: /path/to/match.rallies.json
+Done! Total time 00:15 (overall 11.86x)
+  Video: /path/to/match.rallies.mp4 (7.8 MB)
+  JSON:  /path/to/match.rallies.json
 ```
 
-### 主なオプション
+### Common Options
 
 ```bash
-rallycut match.mov -o edited.mp4        # 出力ファイル名を指定
-rallycut match.mp4 --in-place           # 元ファイルを一時ファイル経由で安全に上書き
-rallycut match.mp4 --analyze-only       # 動画出力せず JSON のみ高速生成
-rallycut match.mp4 --before 1.2 --after 0.8  # ラリー前後の余白秒数を調整
-rallycut match.mp4 --no-overwrite       # 既存ファイルの上書きを禁止
-rallycut match.mp4 --quiet              # 進捗表示を抑制（スクリプト向け）
+rallycut match.mov -o edited.mp4              # Custom output path
+rallycut match.mp4 --in-place                 # Safely overwrite input .mp4 via temp file
+rallycut match.mp4 --analyze-only             # Export JSON timestamps only (skip encoding)
+rallycut match.mp4 --before 1.2 --after 0.8   # Adjust pre/post rally padding (seconds)
+rallycut match.mp4 --no-overwrite             # Refuse to overwrite existing files
+rallycut match.mp4 --lang ja                  # Switch CLI status/progress output to Japanese
+rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)
 ```
 
-全オプションと内部アルゴリズムの詳細は [docs/rallycut.md](docs/rallycut.md) を参照してください。
+Full CLI reference and algorithm details: [docs/rallycut.md](docs/rallycut.md) (Japanese).
 
 ---
 
-## ベンチマーク結果（RC16）
+## Benchmarks (RC16)
 
-個別動画へのハードコードなし・採点基準 IoU ≥ 0.50 で、多様な画角・環境（体育館固定・手持ち・バルコニー・屋外・強騒音クラブ・BWF 公式放送）を検証した結果です（ネット真横の極端な部分画角は例外）。
+Evaluated with zero per-video hardcoding at IoU ≥ 0.50 across diverse camera angles and venues (fixed gyms, handheld diagonal, high balconies, outdoor night courts, noisy multi-court clubs, and multi-camera BWF broadcasts; extreme net-post partial-court angles excluded as out of scope):
 
-| 評価セット | 動画数 | 合計尺 | ラリー数 | 区間 F1 | 見逃し / 分割 / 誤結合 / 誤検出 | 休憩削除率 | 境界誤差中央値 (開始 / 終了) |
+| Suite | Videos | Duration | Rallies | Interval F1 | Miss / Split / Join / FP | Rest Removed | Median Boundary Error (Start / End) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 既存ベンチマーク群 | 30本 | 60.7分 | 137 | **100.0%** | 0 / 0 / 0 / 0 | 95.3% | 0.40秒 / 0.50秒 |
-| 新規多画角検証群（Wave 1〜3） | 20本 | 60.0分 | 188 | **100.0%** | 0 / 0 / 0 / 0 | 91.5% | 0.45秒 / 0.50秒 |
-| **全 50 ベンチマーク合計** | **50本** | **120.7分** | **325** | **100.0%** | **0 / 0 / 0 / 0** | **93.4%** | **0.45秒 / 0.50秒** |
-| フル尺 BWF 公式試合（2026 世界選手権 WD） | 1本 | 44.2分 | 71 pt | **100.0%** | 0 / 0 / 0 / 0 | 72.3% 削減 | — |
+| Existing benchmark suite | 30 | 60.7 min | 137 | **100.0%** | 0 / 0 / 0 / 0 | 95.3% | 0.40s / 0.50s |
+| Multi-angle generalization suite (Wave 1–3) | 20 | 60.0 min | 188 | **100.0%** | 0 / 0 / 0 / 0 | 91.5% | 0.45s / 0.50s |
+| **Combined 50-video benchmark** | **50** | **120.7 min** | **325** | **100.0%** | **0 / 0 / 0 / 0** | **93.4%** | **0.45s / 0.50s** |
+| Full BWF World Championships match (WD) | 1 | 44.2 min | 71 pts | **100.0%** | 0 / 0 / 0 / 0 | 72.3% cut | — |
 
-- **実 CLI 出力速度**（新規多画角 8 本・計 24 分・CoreML + 720p 再エンコード込み）：**平均 7.48 倍速**（6.06×〜11.86×）、**最大 A/V 同期誤差 0.0003 秒**。
+- **End-to-end CLI speed** (8 diverse 3-minute videos = 24.0 min total, CoreML + 720p H.264/AAC re-encode): **7.48× realtime average** (6.06×–11.86×), **max A/V sync drift 0.0003s**.
 
 ---
 
-## その他の収録ツール
+## Additional Tools
 
-### MatchSplit（長尺練習動画 → 試合ごとの自動分割 / P30F）
+### MatchSplit (Long Practice Recording → Per-Game Clips / P30F)
 
-凍結構成 **P30F** により、長尺の練習動画から試合（ゲーム）境界を検出してクリップを切り出します（`models/yolov8n.onnx` と `opencv-python-headless` が必要）。
+Splits multi-game practice recordings into separate game clips using the frozen **P30F** pipeline (requires `models/yolov8n.onnx` and `opencv-python-headless`):
 
 ```bash
 python -m pip install -e ".[matchsplit]"
@@ -112,12 +119,12 @@ matchsplit practice.mp4 --out output/
 # -> output/boundaries.json, output/clips/game01_*.mp4 ...
 ```
 
-- 300 秒ブロック単位で `.work/` にキャッシュし中断再開が可能。既定は無劣化 stream copy（`--reencode` でフレーム精度切り出し）。
-- Google Colab GPU 実行用ノートブックは [notebooks/colab_split.ipynb](notebooks/colab_split.ipynb)、設計・検証履歴は [docs/evaluation.md](docs/evaluation.md) を参照してください。
+- Caches 300s chunks under `.work/` for resume support; defaults to lossless stream copy (`--reencode` for frame-accurate cuts).
+- Google Colab GPU notebook: [notebooks/colab_split.ipynb](notebooks/colab_split.ipynb) | Design & evaluation log: [docs/evaluation.md](docs/evaluation.md).
 
-### 半自動・目視レビューツール（ML なし）
+### Lightweight Review Utilities (No ML)
 
-FFmpeg と NumPy のみでサムネイル一覧レビュー HTML の生成および `segments.csv` からの無劣化切り出しを行えます。
+Generate thumbnail review HTML and cut from `segments.csv` using only FFmpeg and NumPy:
 
 ```bash
 python3 tools/make_review.py practice.mp4 --out review/
@@ -126,36 +133,33 @@ python3 tools/split_matches.py cut practice.mp4 --segments segments.csv --out cl
 
 ---
 
-## ディレクトリ構成
+## Project Structure
 
 ```text
 badminton-match-splitter/
-├── rallycut/                  # ラリー単位の休憩カット CLI (`rallycut` / `python -m rallycut`)
-│   ├── __main__.py            # CLI エントリーポイント・進捗表示
-│   ├── audio.py               # 4帯域オンセット音響特徴
-│   ├── boundary.py            # 方向性境界トリミング・固定座席/着席/歩行/前屈マスク
-│   ├── detect.py              # 姿勢+音響+3D奥行速度によるラリー区間検出
-│   ├── media.py               # FFprobe メタデータ取得・FFmpeg 結合レンダリング
-│   ├── pose.py                # YOLOv8n-pose (ONNX / CoreML) 姿勢推定
-│   └── scenes.py              # マルチカメラ主画角推定・リプレイ/モップ除外
-├── matchsplit/                # 試合単位の全自動分割 CLI (`matchsplit`, P30F)
-├── tools/                     # 軽量ユーティリティ（ML なし・目視レビュー補助）
-├── notebooks/                 # Google Colab 実行ノートブック
-├── data/                      # カメラ幾何設定・試合境界正解データ
-├── docs/                      # ユーザー・セットアップ・評価ドキュメント
-│   ├── rallycut.md            # RallyCut 詳細ガイド・CLI オプション・RC16 性能評価
-│   ├── setup.md               # macOS (mise + uv) 環境構築手順
-│   └── evaluation.md          # matchsplit 設計・検証履歴 (v1–v34)
-├── research/                  # RallyCut ベンチマーク集計・進捗記録 (RC01–RC16)
-├── tests/                     # ユニットテスト・結合テスト (34 テスト)
-├── .github/                   # GitHub Actions CI・Issue / PR テンプレート
-├── pyproject.toml             # パッケージ・CLI エントリーポイント定義
-└── requirements-rallycut.txt  # RallyCut 最小依存リスト
+├── rallycut/                  # Rally-level rest-cutter CLI (`rallycut` / `python -m rallycut`)
+│   ├── __main__.py            # CLI entry point & live progress reporter (en/ja)
+│   ├── audio.py               # 4-band broadband onset audio features
+│   ├── boundary.py            # Directional boundary trimming & static-seat/walk/bow masks
+│   ├── detect.py              # Pose + audio + 3D depth-sprint rally detection
+│   ├── media.py               # FFprobe metadata & frame-accurate FFmpeg renderer
+│   ├── pose.py                # YOLOv8n-pose (ONNX / CoreML) pose extraction
+│   └── scenes.py              # Multi-camera main-angle clustering & replay/mopper filtering
+├── matchsplit/                # Per-game match splitter CLI (`matchsplit`, P30F)
+├── tools/                     # ML-free review & manual cutting utilities
+├── notebooks/                 # Google Colab notebook for GPU execution
+├── data/                      # Camera geometry configs & match-boundary ground truth
+├── docs/                      # Guides, Japanese README, setup & evaluation docs
+├── research/                  # RallyCut benchmark scripts & RC01–RC16 research log
+├── tests/                     # Unit & integration test suite (34 tests)
+├── .github/                   # GitHub Actions CI & Issue/PR templates
+├── pyproject.toml             # Package & console script metadata
+└── requirements-rallycut.txt  # Minimal RallyCut dependencies
 ```
 
 ---
 
-## テスト
+## Testing
 
 ```bash
 python -m unittest discover -s tests -v
@@ -163,14 +167,14 @@ python -m unittest discover -s tests -v
 
 ---
 
-## コントリビューション・セキュリティ
+## Contributing & Security
 
-- バグ報告や改善提案は [CONTRIBUTING.md](CONTRIBUTING.md) および [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) をご確認ください。
-- セキュリティに関する報告は [SECURITY.md](SECURITY.md)、変更履歴は [CHANGELOG.md](CHANGELOG.md) を参照してください。
+- Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting issues or PRs.
+- See [SECURITY.md](SECURITY.md) for local-processing details and vulnerability reporting, and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ---
 
-## ライセンス・サードパーティ表記
+## License & Third-Party Notice
 
-- 本リポジトリのソースコードは [MIT License](LICENSE) のもとで公開されています。
-- `rallycut` は実行時に [Xenova/yolov8n-pose (ONNX)](https://huggingface.co/Xenova/yolov8n-pose) の学習済み重みを自動取得します（リポジトリ本体には同梱していません）。モデル重みを同梱して再配布する場合は、Ultralytics YOLOv8 のライセンス条件（AGPL-3.0 / 商用ライセンス）をご確認ください。
+- Source code in this repository is licensed under the [MIT License](LICENSE).
+- `rallycut` downloads [Xenova/yolov8n-pose (ONNX)](https://huggingface.co/Xenova/yolov8n-pose) weights at runtime (not bundled in this repo). If you redistribute the weights, please review the Ultralytics YOLOv8 license terms (AGPL-3.0 / commercial license).

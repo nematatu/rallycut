@@ -15,6 +15,81 @@ from .media import probe_meta, render
 from .pose import FPS, extract
 from .scenes import camera_clusters
 
+_TEXT = {
+    "en": {
+        "err_inplace_output": "--in-place cannot be combined with -o/--output",
+        "err_input_ext": "Check that input file exists and output ends with .mp4",
+        "err_margin": "Padding (--before / --after) must be >= 0 and < 3600 seconds",
+        "err_json_overwrite_input": "Cannot overwrite input video with JSON: {report}",
+        "err_no_overwrite": "File already exists (remove --no-overwrite to replace): {target}",
+        "err_ffmpeg": "FFmpeg and ffprobe are required on PATH",
+        "audio_yes": "audio",
+        "audio_no": "no audio",
+        "input": "Input: {name} ({res}{fps:.2f} fps, {dur}, {audio}, {size})",
+        "step_pose": "Preparing pose model & analyzing video ({fps} fps)...",
+        "backend": "      Backend: {label}",
+        "downloading": "      Downloading model",
+        "progress": (
+            "      [{bar}] {pct:5.1f}%  {cur} / {tot}  "
+            "| {speed:4.1f}x | elapsed {elapsed} | ETA {eta}"
+        ),
+        "step_audio": "Analyzing audio onsets...",
+        "no_audio_skip": "      No audio stream (using pose features only)",
+        "step_detect": "Detecting rallies & trimming boundaries...",
+        "cam_multi": "Multi-camera broadcast",
+        "cam_fixed": "Fixed camera",
+        "no_rallies": "No rallies detected. Existing outputs were left unchanged.",
+        "detected": (
+            "      Mode: {mode} | Found: {count} rallies / {kept} "
+            "({cut:.1f}% trimmed, {sec:.2f}s)"
+        ),
+        "interval_item": "        #{idx:02d}  {a} - {b}  ({dur:.1f}s)",
+        "more_intervals": "        ... and {n} more rallies",
+        "step_render": "Encoding & joining video ({codec})...",
+        "step_json": "Writing metadata JSON...",
+        "done": "Done! Total time {elapsed} (overall {speed:.2f}x)",
+        "out_video": "  Video: {path} ({size})",
+        "out_json": "  JSON:  {path}",
+        "failed": "Processing failed: {exc}",
+    },
+    "ja": {
+        "err_inplace_output": "--in-place と -o/--output は同時に指定できません",
+        "err_input_ext": "入力ファイルと出力の拡張子 (.mp4) を確認してください",
+        "err_margin": "前後の余白は0秒以上3600秒未満で指定してください",
+        "err_json_overwrite_input": "入力ファイルにJSONを上書きできません: {report}",
+        "err_no_overwrite": "上書きできません: {target}",
+        "err_ffmpeg": "FFmpeg と ffprobe が必要です",
+        "audio_yes": "音声あり",
+        "audio_no": "音声なし",
+        "input": "入力: {name} ({res}{fps:.2f} fps, {dur}, {audio}, {size})",
+        "step_pose": "姿勢モデルを準備し、映像を解析中 ({fps} fps)...",
+        "backend": "      推論バックエンド: {label}",
+        "downloading": "      モデル取得中",
+        "progress": (
+            "      [{bar}] {pct:5.1f}%  {cur} / {tot}  "
+            "| {speed:4.1f}x | 経過 {elapsed} | 残り {eta}"
+        ),
+        "step_audio": "音声の打球音を解析中...",
+        "no_audio_skip": "      音声トラックなし（姿勢特徴のみで判定します）",
+        "step_detect": "ラリー区間を検出・境界トリミング中...",
+        "cam_multi": "マルチカメラ放送",
+        "cam_fixed": "固定カメラ",
+        "no_rallies": "ラリーを検出できませんでした。出力は変更していません。",
+        "detected": (
+            "      モード: {mode} | 検出: {count} 区間 / {kept} "
+            "(元動画の {cut:.1f}% をカット, {sec:.2f} 秒)"
+        ),
+        "interval_item": "        #{idx:02d}  {a} - {b}  ({dur:.1f}秒)",
+        "more_intervals": "        ... ほか {n} 区間",
+        "step_render": "動画を結合エンコード中 ({codec})...",
+        "step_json": "メタデータ JSON を書き出し中...",
+        "done": "完了! 合計処理時間 {elapsed} (全体 {speed:.2f}x)",
+        "out_video": "  動画: {path} ({size})",
+        "out_json": "  JSON: {path}",
+        "failed": "処理に失敗しました: {exc}",
+    },
+}
+
 
 def _fmt_time(seconds):
     seconds = max(0.0, float(seconds))
@@ -61,7 +136,8 @@ def _provider_label(provider):
 class _Reporter:
     """Step-by-step live progress reporter writing strictly to stderr."""
 
-    def __init__(self, quiet=False):
+    def __init__(self, msg, quiet=False):
+        self.msg = msg
         self.quiet = quiet
         self.tty = sys.stderr.isatty()
         self._last_draw = 0.0
@@ -100,10 +176,14 @@ class _Reporter:
         elapsed = max(now - started_at, 1e-6)
         speed = current / elapsed if current > 0 else 0.0
         eta = (total - current) / speed if speed > 1e-6 and current < total else 0.0
-        line = (
-            f"      [{_bar(ratio)}] {ratio * 100:5.1f}%  "
-            f"{_fmt_time(current)} / {_fmt_time(total)}  "
-            f"| {speed:4.1f}x | 経過 {_fmt_time(elapsed)} | 残り {_fmt_time(eta)}"
+        line = self.msg["progress"].format(
+            bar=_bar(ratio),
+            pct=ratio * 100.0,
+            cur=_fmt_time(current),
+            tot=_fmt_time(total),
+            speed=speed,
+            elapsed=_fmt_time(elapsed),
+            eta=_fmt_time(eta),
         )
         if self.tty:
             sys.stderr.write("\r" + line + "\033[K")
@@ -123,14 +203,15 @@ class _Reporter:
         if total > 0 and received < total and now - self._last_draw < 0.15:
             return
         self._last_draw = now
+        prefix = self.msg["downloading"]
         if total > 0:
             ratio = max(0.0, min(1.0, received / total))
             line = (
-                f"      モデル取得中 [{_bar(ratio, 18)}] {ratio * 100:5.1f}% "
+                f"{prefix} [{_bar(ratio, 18)}] {ratio * 100:5.1f}% "
                 f"({_fmt_size(received)} / {_fmt_size(total)})"
             )
         else:
-            line = f"      モデル取得中 ({_fmt_size(received)})"
+            line = f"{prefix} ({_fmt_size(received)})"
         if self.tty:
             sys.stderr.write("\r" + line + "\033[K")
             self._active_line = True
@@ -145,40 +226,56 @@ class _Reporter:
 def main():
     parser = argparse.ArgumentParser(
         prog="rallycut",
-        description="バドミントンのラリーを自動検出し、休憩をカットして1本のMP4に結合します",
+        description="Automatically detect badminton rallies, cut dead rest time, and join into one MP4.",
     )
-    parser.add_argument("video", type=Path, help="入力動画ファイル (.mp4, .mov 等)")
-    parser.add_argument("-o", "--output", type=Path, help="出力先 (.mp4)")
-    parser.add_argument("--model", type=Path, help="保存済みのYOLOv8n-pose ONNX")
+    parser.add_argument("video", type=Path, help="Input video file (.mp4, .mov, etc.)")
+    parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
+    parser.add_argument("--model", type=Path, help="Path to local YOLOv8n-pose ONNX model")
     parser.add_argument(
-        "--before", type=float, default=1.0, help="検出開始前に残す秒数 (既定: 1.0)"
+        "--before",
+        type=float,
+        default=1.0,
+        help="Seconds to keep before each rally start (default: 1.0)",
     )
     parser.add_argument(
-        "--after", type=float, default=0.7, help="検出終了後に残す秒数 (既定: 0.7)"
+        "--after",
+        type=float,
+        default=0.7,
+        help="Seconds to keep after each rally end (default: 0.7)",
     )
-    parser.add_argument("--analyze-only", action="store_true", help="JSONのみ書き出す")
+    parser.add_argument(
+        "--analyze-only",
+        action="store_true",
+        help="Write detected intervals JSON only without rendering video",
+    )
     parser.add_argument(
         "-i",
         "--in-place",
         action="store_true",
-        help="入力ファイル自体を上書きする（.mp4 のみ）",
+        help="Overwrite the input file safely via a temporary file (.mp4 only)",
     )
     parser.add_argument(
         "-f",
         "--force",
         action="store_true",
-        help="出力ファイルの上書きを許可（既定で有効・互換用）",
+        help="Allow overwriting existing output files (enabled by default)",
     )
     parser.add_argument(
         "--no-overwrite",
         action="store_true",
-        help="既存ファイルがある場合は上書きせず終了する",
+        help="Refuse to overwrite existing output files",
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("en", "ja"),
+        default="en",
+        help="CLI progress/status language (default: en)",
     )
     parser.add_argument(
         "-q",
         "--quiet",
         action="store_true",
-        help="進行状況の表示を抑制する",
+        help="Suppress progress bars and status messages",
     )
     parser.add_argument(
         "--version",
@@ -186,29 +283,31 @@ def main():
         version=f"%(prog)s {__version__}",
     )
     args = parser.parse_args()
+    msg = _TEXT[args.lang]
+
     video = args.video.resolve()
     if args.in_place and args.output:
-        parser.error("--in-place と -o/--output は同時に指定できません")
+        parser.error(msg["err_inplace_output"])
     if args.in_place:
         output = video
     else:
         output = (args.output or video.with_name(video.stem + ".rallies.mp4")).absolute()
     report = output.with_suffix(".json")
     if not video.is_file() or output.suffix.lower() != ".mp4":
-        parser.error("入力ファイルと出力の拡張子 (.mp4) を確認してください")
+        parser.error(msg["err_input_ext"])
     if not all(0 <= x < 3600 for x in [args.before, args.after]):
-        parser.error("前後の余白は0秒以上3600秒未満で指定してください")
+        parser.error(msg["err_margin"])
     if report.exists() and report.samefile(video):
-        parser.error(f"入力ファイルにJSONを上書きできません: {report}")
+        parser.error(msg["err_json_overwrite_input"].format(report=report))
     if args.no_overwrite and not args.force:
         for target in [report] if args.analyze_only else [output, report]:
             if target.exists():
-                parser.error(f"上書きできません: {target}")
+                parser.error(msg["err_no_overwrite"].format(target=target))
     if not all(shutil.which(name) for name in ("ffprobe", "ffmpeg")):
-        parser.error("FFmpeg と ffprobe が必要です")
+        parser.error(msg["err_ffmpeg"])
 
     output.parent.mkdir(exist_ok=True, parents=True)
-    ui = _Reporter(quiet=args.quiet)
+    ui = _Reporter(msg, quiet=args.quiet)
     total_steps = 4 if args.analyze_only else 5
     run_started = time.perf_counter()
 
@@ -217,21 +316,27 @@ def main():
     fps = meta["fps"]
     audio = meta["audio"]
     res = f"{meta['width']}x{meta['height']}, " if meta["width"] and meta["height"] else ""
-    audio_str = "音声あり" if audio else "音声なし"
+    audio_str = msg["audio_yes"] if audio else msg["audio_no"]
     ui.log(f"RallyCut {__version__}")
     ui.log(
-        f"入力: {video.name} ({res}{float(fps):.2f} fps, {_fmt_time(duration)}, "
-        f"{audio_str}, {_fmt_size(meta['size_bytes'])})"
+        msg["input"].format(
+            name=video.name,
+            res=res,
+            fps=float(fps),
+            dur=_fmt_time(duration),
+            audio=audio_str,
+            size=_fmt_size(meta["size_bytes"]),
+        )
     )
     ui.log()
 
-    # Step 1 & 2: Model setup + Pose extraction
-    ui.step(1, total_steps, f"姿勢モデルを準備し、映像を解析中 ({FPS} fps)...")
+    # Step 1: Model setup + Pose extraction
+    ui.step(1, total_steps, msg["step_pose"].format(fps=FPS))
     thumbnails = []
     pose_started = [time.perf_counter()]
 
     def _on_session(provider):
-        ui.log(f"      推論バックエンド: {_provider_label(provider)}")
+        ui.log(msg["backend"].format(label=_provider_label(provider)))
         pose_started[0] = time.perf_counter()
 
     poses = extract(
@@ -245,7 +350,7 @@ def main():
     ui.progress(duration, duration, pose_started[0], force=True)
 
     # Step 2: Audio onset extraction
-    ui.step(2, total_steps, "音声の打球音を解析中...")
+    ui.step(2, total_steps, msg["step_audio"])
     if audio:
         audio_started = time.perf_counter()
         hits = attacks(
@@ -256,39 +361,45 @@ def main():
         ui.progress(duration, duration, audio_started, force=True)
     else:
         hits = np.zeros(len(poses))
-        ui.log("      音声トラックなし（姿勢特徴のみで判定します）")
+        ui.log(msg["no_audio_skip"])
 
     # Step 3: Rally detection
-    ui.step(3, total_steps, "ラリー区間を検出・境界トリミング中...")
+    ui.step(3, total_steps, msg["step_detect"])
     det_started = time.perf_counter()
-    cam_mode = "マルチカメラ放送" if camera_clusters(thumbnails) else "固定カメラ"
+    cam_mode = msg["cam_multi"] if camera_clusters(thumbnails) else msg["cam_fixed"]
     spans = detect(
         poses, hits, duration, args.before, args.after, thumbnails=thumbnails
     )
     det_elapsed = time.perf_counter() - det_started
     if not spans:
-        print(
-            "ラリーを検出できませんでした。出力は変更していません。",
-            file=sys.stderr,
-        )
+        print(msg["no_rallies"], file=sys.stderr)
         return 2
 
     seconds = round(sum(b - a for a, b in spans), 3)
     cut_pct = max(0.0, (1.0 - seconds / duration) * 100.0) if duration > 0 else 0.0
     ui.log(
-        f"      モード: {cam_mode} | 検出: {len(spans)} 区間 / {_fmt_time(seconds)} "
-        f"(元動画の {cut_pct:.1f}% をカット, {det_elapsed:.2f} 秒)"
+        msg["detected"].format(
+            mode=cam_mode,
+            count=len(spans),
+            kept=_fmt_time(seconds),
+            cut=cut_pct,
+            sec=det_elapsed,
+        )
     )
     max_preview = 10
     for idx, (a, b) in enumerate(spans[:max_preview], 1):
-        ui.log(f"        #{idx:02d}  {_fmt_stamp(a)} - {_fmt_stamp(b)}  ({b - a:.1f}秒)")
+        ui.log(
+            msg["interval_item"].format(
+                idx=idx, a=_fmt_stamp(a), b=_fmt_stamp(b), dur=b - a
+            )
+        )
     if len(spans) > max_preview:
-        ui.log(f"        ... ほか {len(spans) - max_preview} 区間")
+        ui.log(msg["more_intervals"].format(n=len(spans) - max_preview))
 
     data = {"duration": duration, "kept_seconds": seconds, "intervals": spans}
     if not args.analyze_only:
         codec_label = "H.264 / AAC" if audio else "H.264"
-        ui.step(4, total_steps, f"動画を結合エンコード中 ({codec_label})...")
+        ui.step(4, total_steps, msg["step_render"].format(codec=codec_label))
         ren_started = time.perf_counter()
         render(
             video,
@@ -299,23 +410,21 @@ def main():
             progress=lambda cur, tot: ui.progress(cur, tot, ren_started),
         )
         ui.progress(seconds, seconds, ren_started, force=True)
-        ui.step(5, total_steps, "メタデータ JSON を書き出し中...")
+        ui.step(5, total_steps, msg["step_json"])
     else:
-        ui.step(4, total_steps, "メタデータ JSON を書き出し中...")
+        ui.step(4, total_steps, msg["step_json"])
 
     report.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
 
     total_elapsed = time.perf_counter() - run_started
     overall_speed = duration / total_elapsed if total_elapsed > 0 else 0.0
     ui.log()
-    ui.log(
-        f"完了! 合計処理時間 {_fmt_time(total_elapsed)} (全体 {overall_speed:.2f}x)"
-    )
+    ui.log(msg["done"].format(elapsed=_fmt_time(total_elapsed), speed=overall_speed))
     if not args.analyze_only:
         out_size = _fmt_size(output.stat().st_size) if output.is_file() else ""
-        ui.log(f"  動画: {output} ({out_size})")
+        ui.log(msg["out_video"].format(path=output, size=out_size))
         print(output)
-    ui.log(f"  JSON: {report}")
+    ui.log(msg["out_json"].format(path=report))
     print(report)
     return 0
 
@@ -324,4 +433,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (ValueError, OSError, subprocess.CalledProcessError, KeyError) as exc:
-        sys.exit(f"処理に失敗しました: {exc}")
+        lang = "ja" if "--lang=ja" in sys.argv or ("--lang" in sys.argv and sys.argv[sys.argv.index("--lang") + 1 : sys.argv.index("--lang") + 2] == ["ja"]) else "en"
+        sys.exit(_TEXT[lang]["failed"].format(exc=exc))

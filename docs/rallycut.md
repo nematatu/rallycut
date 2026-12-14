@@ -89,6 +89,7 @@ python -m rallycut "試合.mp4" --model /path/to/model.onnx
 | `--before` | `1.0` | ラリー検出開始の前に残す余白秒数 |
 | `--after` | `0.7` | ラリー検出終了の後に残す余白秒数 |
 | `--model` | 自動取得 | 任意の YOLOv8n-pose ONNX ファイルパス |
+| `--lang` | `en` | CLI 表示言語（`en` / `ja`） |
 | `-q`, `--quiet` | 無効 | 進行状況バーやサマリー表示を抑制 |
 | `--version` | — | バージョンを表示して終了 |
 
