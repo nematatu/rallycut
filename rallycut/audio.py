@@ -7,7 +7,7 @@ import numpy as np
 from .pose import FPS
 
 
-def attacks(video, length):
+def attacks(video, length, progress=None):
     cmd = [
         "ffmpeg",
         "-nostdin",
@@ -27,9 +27,12 @@ def attacks(video, length):
     ]
     window = np.hanning(160)
     chunks = []
+    frames_read = 0
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
         while data := proc.stdout.read(320 * 2000):
             samples = np.frombuffer(data, dtype="<i2", count=len(data) // 320 * 160)
+            n_frames = len(samples) // 160
+            frames_read += n_frames
             spectrum = np.abs(np.fft.rfft(samples.reshape(-1, 160) * window)) ** 2
             chunks.append(
                 np.mean(
@@ -40,6 +43,8 @@ def attacks(video, length):
                     axis=0,
                 )
             )
+            if progress is not None:
+                progress(frames_read / 100.0)
         if proc.wait() or not chunks:
             return np.zeros(length)
     energy = np.concatenate(chunks)

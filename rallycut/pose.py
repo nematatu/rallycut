@@ -15,14 +15,19 @@ URL = "https://huggingface.co/Xenova/yolov8n-pose/resolve/main/onnx/model.onnx"
 SHA = "04f6d2416266f2aba6c5ba8b26de33ed9eba3279f972ac02e33f9f1366547586"
 
 
-def weights(path=None):
+def weights(path=None, progress=None):
     if path is None:
         path = Path.home() / ".cache/rallycut/pose.onnx"
         if not path.exists():
             path.parent.mkdir(exist_ok=True, parents=True)
             with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
                 file = Path(tmp) / "pose.onnx"
-                urllib.request.urlretrieve(URL, file)
+                hook = (
+                    (lambda blocks, bsize, total: progress(blocks * bsize, total))
+                    if progress is not None
+                    else None
+                )
+                urllib.request.urlretrieve(URL, file, reporthook=hook)
                 weights(file).replace(path)
     if hashlib.sha256(path.read_bytes()).hexdigest() != SHA:
         raise ValueError(f"Unexpected pose model SHA256: {path}")
@@ -47,7 +52,15 @@ def people(output):
     return np.array(keep, dtype=np.float32).reshape(-1, 56)
 
 
-def extract(video, model=None, progress=None, *, thumbnails=None):
+def extract(
+    video,
+    model=None,
+    progress=None,
+    *,
+    thumbnails=None,
+    on_session=None,
+    download_progress=None,
+):
     opts = ort.SessionOptions()
     opts.log_severity_level = 3
     opts.intra_op_num_threads = min(4, max(2, (os.cpu_count() or 2) // 2))
@@ -57,7 +70,12 @@ def extract(video, model=None, progress=None, *, thumbnails=None):
         for p in ("CoreMLExecutionProvider", "CPUExecutionProvider")
         if p in available
     ] or ["CPUExecutionProvider"]
-    session = ort.InferenceSession(str(weights(model)), opts, providers=providers)
+    session = ort.InferenceSession(
+        str(weights(model, progress=download_progress)), opts, providers=providers
+    )
+    if on_session is not None:
+        active = session.get_providers()
+        on_session(active[0] if active else "CPUExecutionProvider")
     key = session.get_inputs()[0].name
     filt = (
         f"fps={FPS}:start_time=0,scale=640:640:force_original_aspect_ratio=decrease:"
@@ -99,10 +117,12 @@ def extract(video, model=None, progress=None, *, thumbnails=None):
                 )
                 tensor /= 255
                 poses.append(people(session.run(None, {key: tensor})[0]))
-                if progress and len(poses) % (FPS * 10) == 0:
+                if progress and len(poses) % FPS == 0:
                     progress(len(poses) / FPS)
         finally:
             proc.stdout.close()
         if proc.wait() or not poses:
             raise ValueError("Video decode failed")
+    if progress:
+        progress(len(poses) / FPS)
     return poses

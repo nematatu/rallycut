@@ -23,7 +23,8 @@ def _filter_complex_file_flag():
     return "-/filter_complex"
 
 
-def probe(video):
+def _probe_raw(video):
+    video = Path(video)
     cmd = [
         "ffprobe",
         "-v",
@@ -55,14 +56,35 @@ def probe(video):
     ]
     fps = min(rates, key=lambda x: abs(x - rate)) if 23 < rate <= 245 else max(1, rate)
     duration = float(v.get("duration") or info["format"]["duration"])
-    return duration, Fraction(fps), any(s["codec_type"] == "audio" for s in streams)
+    audio = any(s["codec_type"] == "audio" for s in streams)
+    width = int(v.get("width") or 0)
+    height = int(v.get("height") or 0)
+    size_bytes = video.stat().st_size if video.is_file() else 0
+    return duration, Fraction(fps), audio, width, height, size_bytes
+
+
+def probe(video):
+    duration, fps, audio, _w, _h, _size = _probe_raw(video)
+    return duration, fps, audio
+
+
+def probe_meta(video):
+    duration, fps, audio, width, height, size_bytes = _probe_raw(video)
+    return {
+        "duration": duration,
+        "fps": fps,
+        "audio": audio,
+        "width": width,
+        "height": height,
+        "size_bytes": size_bytes,
+    }
 
 
 def expression(ranges):
     return "+".join(f"between(n,{a},{b - 1})" for a, b in ranges)
 
 
-def render(video, output, spans, fps, audio):
+def render(video, output, spans, fps, audio, progress=None):
     output = Path(output)
     # Use integer frame indices on both paths. Carry fractional milliseconds
     # across cuts so AAC rounding cannot accumulate over a long match.
@@ -75,6 +97,7 @@ def render(video, output, spans, fps, audio):
         length = round((total + b - a) * 1000 / fps) - round(total * 1000 / fps)
         millis.append((lo, lo + length))
         total += b - a
+    target_seconds = total / float(fps) if total > 0 else 0.0
     vf = (
         f"[0:V:0]fps={fps}:start_time=0,select='{expression(frames)}',"
         f"setpts=N,pad=ceil(iw/2)*2:ceil(ih/2)*2[v]"
@@ -118,5 +141,34 @@ def render(video, output, spans, fps, audio):
         ]
         if audio:
             cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "160k"]
-        subprocess.run(cmd + ["-movflags", "+faststart", str(temp)], check=True)
+        if progress is None:
+            subprocess.run(cmd + ["-movflags", "+faststart", str(temp)], check=True)
+        else:
+            full_cmd = cmd + [
+                "-progress",
+                "pipe:1",
+                "-stats_period",
+                "0.25",
+                "-movflags",
+                "+faststart",
+                str(temp),
+            ]
+            with subprocess.Popen(full_cmd, stdout=subprocess.PIPE, text=True) as proc:
+                try:
+                    for raw_line in proc.stdout:
+                        line = raw_line.strip()
+                        if line.startswith("out_time_us="):
+                            val = line.split("=", 1)[1]
+                            try:
+                                sec = max(0.0, int(val) / 1_000_000.0)
+                                progress(min(sec, target_seconds), target_seconds)
+                            except ValueError:
+                                pass
+                        elif line == "progress=end":
+                            progress(target_seconds, target_seconds)
+                finally:
+                    proc.stdout.close()
+                rc = proc.wait()
+                if rc != 0:
+                    raise subprocess.CalledProcessError(rc, full_cmd)
         os.replace(temp, output)
