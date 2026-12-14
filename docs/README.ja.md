@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="RallyCut — バドミントン動画の休憩を自動カット" width="100%" />
+<img src="assets/hero.jpg" alt="RallyCut — バドミントン動画の休憩を自動カット" width="100%" />
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
