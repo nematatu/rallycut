@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="RallyCut: Automatically cut rest time from badminton videos">
+  <rect width="960" height="320" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Minimal Title & 1-line Subtitle -->
+  <text x="48" y="68" fill="#f0f6fc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="40" font-weight="800" letter-spacing="-1">RallyCut</text>
+  <text x="234" y="66" fill="#8b949e" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="18" font-weight="500">Auto-cut rest time from badminton videos.</text>
+
+  <!-- Command chip (top right) -->
+  <rect x="688" y="38" width="224" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="706" y="61" fill="#10b981" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="700">$</text>
+  <text x="724" y="61" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600">rallycut match.mp4</text>
+
+  <!-- Divider -->
+  <line x1="48" y1="96" x2="912" y2="96" stroke="#21262d" stroke-width="1"/>
+
+  <!-- BEFORE row -->
+  <text x="48" y="130" fill="#8b949e" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="700">BEFORE</text>
+  <text x="116" y="130" fill="#6e7681" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">44:15  Raw match video</text>
+
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="48" y="142" width="110" height="38" rx="6" fill="#21262d" stroke="#30363d"/>
+    <text x="103" y="165" fill="#8b949e">✕ Warmup</text>
+
+    <rect x="164" y="142" width="84" height="38" rx="6" fill="#10b981"/>
+    <text x="206" y="165" fill="#042f2e">Rally 1</text>
+
+    <rect x="254" y="142" width="142" height="38" rx="6" fill="#21262d" stroke="#f85149" stroke-dasharray="4 3"/>
+    <text x="325" y="165" fill="#f85149">✕ Rest / Walk</text>
+
+    <rect x="402" y="142" width="104" height="38" rx="6" fill="#10b981"/>
+    <text x="454" y="165" fill="#042f2e">Rally 2</text>
+
+    <rect x="512" y="142" width="150" height="38" rx="6" fill="#21262d" stroke="#f85149" stroke-dasharray="4 3"/>
+    <text x="587" y="165" fill="#f85149">✕ Replay / Pickup</text>
+
+    <rect x="668" y="142" width="92" height="38" rx="6" fill="#10b981"/>
+    <text x="714" y="165" fill="#042f2e">Rally 3</text>
+
+    <rect x="766" y="142" width="146" height="38" rx="6" fill="#21262d" stroke="#f85149" stroke-dasharray="4 3"/>
+    <text x="839" y="165" fill="#f85149">✕ Interval</text>
+  </g>
+
+  <!-- Simple downward arrow -->
+  <text x="190" y="207" text-anchor="middle" fill="#10b981" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="800">↓</text>
+
+  <!-- AFTER row -->
+  <text x="48" y="232" fill="#34d399" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="700">AFTER</text>
+  <text x="116" y="232" fill="#34d399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600">12:16  Rallies only (-72% cut)</text>
+
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="48" y="244" width="84" height="38" rx="6" fill="#10b981"/>
+    <text x="90" y="267" fill="#042f2e">Rally 1</text>
+
+    <rect x="136" y="244" width="104" height="38" rx="6" fill="#10b981"/>
+    <text x="188" y="267" fill="#042f2e">Rally 2</text>
+
+    <rect x="244" y="244" width="92" height="38" rx="6" fill="#10b981"/>
+    <text x="290" y="267" fill="#042f2e">Rally 3</text>
+
+    <rect x="342" y="244" width="570" height="38" rx="6" fill="#161b22" stroke="#30363d" stroke-dasharray="4 4"/>
+    <text x="627" y="267" fill="#8b949e" font-weight="600">Dead time automatically removed · 100% local · frame-accurate MP4</text>
+  </g>
+</svg>
