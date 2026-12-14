@@ -103,10 +103,31 @@ def render(video, output, spans, fps, audio, progress=None):
         f"setpts=N,pad=ceil(iw/2)*2:ceil(ih/2)*2[v]"
     )
     if audio:
-        vf += (
-            f";[0:a:0]aresample=48000:async=1:first_pts=0,apad=whole_len={millis[-1][1] * 48},"
-            f"asetnsamples=n=48:p=0,aselect='{expression(millis)}',asetpts=N/SR/TB[a]"
+        base_audio = (
+            f"[0:a:0]aresample=48000:async=1:first_pts=0,"
+            f"apad=whole_len={millis[-1][1] * 48}"
         )
+        if len(millis) == 1:
+            lo, hi = millis[0]
+            vf += (
+                f";{base_audio},atrim=start_sample={lo * 48}:end_sample={hi * 48},"
+                "asetpts=PTS-STARTPTS[a]"
+            )
+        else:
+            # Use asplit + atrim + concat instead of aselect to avoid FFmpeg 8.0/8.0.1
+            # upstream bug #20949 where aselect passes through unselected audio frames.
+            splits = "".join(f"[asrc{i}]" for i in range(len(millis)))
+            trims = [
+                f"[asrc{i}]atrim=start_sample={lo * 48}:end_sample={hi * 48},"
+                f"asetpts=PTS-STARTPTS[aseg{i}]"
+                for i, (lo, hi) in enumerate(millis)
+            ]
+            segs = "".join(f"[aseg{i}]" for i in range(len(millis)))
+            vf += (
+                f";{base_audio},asplit={len(millis)}{splits};"
+                + ";".join(trims)
+                + f";{segs}concat=n={len(millis)}:v=0:a=1[a]"
+            )
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         script = Path(folder) / "cuts.txt"
         script.write_text(vf, encoding="utf8")
