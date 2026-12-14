@@ -10,14 +10,11 @@
 
 </div>
 
-**RallyCut** is a local CLI tool that takes a raw badminton match video, automatically cuts out dead time (rest, walking, shuttle pickups, court moppers, replays, and intervals), and joins every active rally into a single MP4.
-
-- **100% local**: videos never leave your machine (only a ~13 MB SHA-256-verified ONNX pose model is cached once on first run).
-- **Fast & synced**: **7.48× realtime** average end-to-end on Apple Silicon (CoreML) with **≤ 0.3 ms A/V sync**.
+🏸 **RallyCut** is an open-source, 100% local CLI tool that removes dead time (rest, walking, shuttle pickups, court moppers, replays, and intervals) from badminton match videos and joins every active rally into a single MP4.
 
 ---
 
-## Live Demo
+## 🎬 Live Demo
 
 <p align="center">
   <img src="docs/assets/demo.gif" alt="Original match video vs. RallyCut output skipping 50 seconds of dead time into the next rally" width="100%" />
@@ -25,7 +22,30 @@
 
 ---
 
-## Quick Start
+## ✨ Why RallyCut?
+
+Most existing badminton rally cutters either lock you into paid/iOS-only apps, rely on fragile shuttlecock tracking that breaks when the shuttle blurs out, or require gigabytes of PyTorch & GPU VRAM. **RallyCut takes a completely different approach:**
+
+- 🪶 **Tiny & Zero-PyTorch (`~13 MB`)**: Only depends on `numpy`, `onnxruntime`, and `ffmpeg`. Installs in seconds — no CUDA setup, no multi-GB video foundation models.
+- 👁️ **Works Even When the Shuttle Is Invisible**: Instead of brittle frame-by-frame shuttle tracking, RallyCut reads **5 Hz player biomechanics + 4-band audio onsets + scene geometry** — so it stays accurate on compressed phone clips, bright gym ceilings, high balconies, and outdoor night courts.
+- 🧹 **Built for Real-World Chaos**: Automatically masks seated line judges/coaches/spectators, filters 90° shuttle-pickup bows & court moppers, attenuates noisy adjacent courts, and strips BWF broadcast replays, closeups, and warmups.
+- 🔒 **100% Local, Free & Scriptable**: Your match videos never leave your computer. Runs at **7.48× realtime** on Apple Silicon (CoreML) with **≤ 0.3 ms A/V sync**, and works on plain CPU too.
+
+### 🆚 How RallyCut Compares
+
+| | **🏸 RallyCut** | 📱 Commercial Apps *(SportArc, Slice, etc.)* | 🎯 Shuttle-Tracking OSS *(TrackNet-based)* | 🧠 Heavy Video-Model OSS *(PyTorch / V-JEPA)* |
+|---|---|---|---|---|
+| **Price & License** | ✅ Free / MIT OSS | ❌ Paid / Closed | ✅ Free / OSS | ✅ Free / OSS |
+| **100% Local & Cross-Platform** | ✅ macOS / Linux / Win | ⚠️ iOS-only or Cloud upload | ✅ Local | ✅ Local |
+| **Dependencies & Model Size** | ✅ **~13 MB ONNX** *(no PyTorch)* | — | ❌ PyTorch + 50–200 MB | ❌ PyTorch + 1–4 GB |
+| **Runs Fast Without CUDA GPU** | ✅ **7.48× CoreML** / 2–3× CPU | ✅ Device / Cloud | ❌ Slow on CPU | ⚠️ Needs GPU / high RAM |
+| **Invisible / Blurry Shuttle** | ✅ Pose + Audio *(no shuttle needed)* | ⚠️ Varies | ❌ Breaks when shuttle vanishes | ✅ Visual features |
+| **Broadcast Replays & Officials** | ✅ Auto-masked & filtered | ⚠️ Fixed-cam focused | ❌ Often needs manual crop | ⚠️ Varies |
+| **Batch CLI + JSON Export** | ✅ Built-in (`--analyze-only`) | ❌ GUI only | ⚠️ Scriptable | ✅ CLI |
+
+---
+
+## ⚡ Quick Start
 
 Requires **Python 3.11 or 3.12** and **FFmpeg / ffprobe** (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian).
 
@@ -42,7 +62,7 @@ rallycut match.mp4
 
 Outputs `match.rallies.mp4` (joined rallies) and `match.rallies.json` (detected `[start, end]` timestamps) next to the input file.
 
-### Common Options
+### 🛠️ Common Options
 
 ```bash
 rallycut match.mov -o edited.mp4              # Custom output path
@@ -54,7 +74,7 @@ rallycut match.mp4 --quiet                    # Suppress progress bars (for scri
 ```
 
 <details>
-<summary>Using standard <code>venv</code> or previewing CLI progress output</summary>
+<summary>💻 Using standard <code>venv</code> or previewing CLI progress output</summary>
 
 ```bash
 python3.12 -m venv .venv
@@ -84,9 +104,9 @@ Done! Total time 00:15 (overall 11.86x)
 
 ---
 
-## Works Across Camera Angles
+## 🎥 Works Across Camera Angles
 
-Tracks active players with 5 Hz pose estimation + 4-band audio onsets while automatically masking stationary officials/spectators and filtering replays, moppers, and shuttle pickups *(extreme net-post partial-court angles are excluded as out of scope)*.
+Automatically tracks active players while masking stationary officials/spectators and filtering replays, moppers, and shuttle pickups *(extreme net-post partial-court angles are excluded as out of scope)*.
 
 <p align="center">
   <img src="docs/assets/multi-angle-showcase.jpg" alt="Real footage across 6 camera angles showing tracked players and auto-masked seated officials/spectators" width="100%" />
@@ -94,7 +114,7 @@ Tracks active players with 5 Hz pose estimation + 4-band audio onsets while auto
 
 ---
 
-## Benchmarks (RC16)
+## 📊 Benchmarks (RC16)
 
 Evaluated with zero per-video hardcoding at **IoU ≥ 0.50** across **51 videos (164.9 min, 396 rallies)**:
 
@@ -105,11 +125,11 @@ Evaluated with zero per-video hardcoding at **IoU ≥ 0.50** across **51 videos 
 | **Combined 50-video benchmark** | **50** | **325** | **100.0%** | **0 / 0 / 0 / 0** | **93.4%** | **0.45s / 0.50s** |
 | Full BWF World Championships match (44.2 min) | 1 | 71 pts | **100.0%** | 0 / 0 / 0 / 0 | 72.3% cut | — |
 
-End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [research/PROGRESS.md](research/PROGRESS.md) for the full log.
+⚡ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [research/PROGRESS.md](research/PROGRESS.md) for the full log.
 
 ---
 
-## Project Structure & Testing
+## 🗂️ Project Structure & Testing
 
 <details>
 <summary>View repository layout &amp; test command</summary>
@@ -136,7 +156,7 @@ python -m unittest discover -s tests -v
 
 ---
 
-## License
+## 📄 License
 
 - Source code: [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).
 - `rallycut` downloads [Xenova/yolov8n-pose (ONNX)](https://huggingface.co/Xenova/yolov8n-pose) weights at runtime (not bundled). Check Ultralytics YOLOv8 license terms if redistributing model weights.
