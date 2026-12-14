@@ -1,28 +1,49 @@
-# badminton-match-splitter
+<div align="center">
+
+<img src="docs/assets/hero.jpg" alt="RallyCut — Automatic Badminton Rally Rest-Cutter" width="100%" />
+
+# 🏸 badminton-match-splitter (`RallyCut`)
+
+**Turn raw badminton match recordings into pure, back-to-back rally highlights — automatically, locally, in one command.**
 
 [![CI](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml)
-[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
+[![Accuracy: 100% F1](https://img.shields.io/badge/benchmark%20F1-100.0%25%20(396%2F396)-10b981.svg)](#benchmarks)
+[![Speed: 7.48x](https://img.shields.io/badge/speed-7.48x%20realtime-06b6d4.svg)](#benchmarks)
 
-English | [日本語](docs/README.ja.md)
+**English** · [日本語](docs/README.ja.md) · [Detailed Guide](docs/rallycut.md) · [Setup (macOS)](docs/setup.md)
 
-Local, privacy-first CLI tools for editing badminton match footage:
-
-- **RallyCut (`rallycut`)**: Automatically detects active rallies, cuts dead rest time / walking / shuttle pickups / replays / intervals, and joins pure rally footage into a single MP4.
-- **MatchSplit (`matchsplit`)**: Automatically splits long practice recordings into individual game clips.
-
-### Highlights
-- **100% local & private**: Videos never leave your machine (only a SHA-256-verified ~13 MB YOLOv8n-pose ONNX model is downloaded once on first run).
-- **Multi-angle & broadcast ready**: Works on fixed rear tripods, handheld diagonal footage, high balconies, outdoor courts, noisy multi-court gyms, and multi-camera BWF YouTube broadcasts.
-- **High accuracy & fast**: **100.0% F1** across 50 benchmark videos (325/325 rallies) + a full 44.2-minute BWF World Championships match (71/71 points); **7.48× realtime** average end-to-end on Apple Silicon (CoreML) with **≤ 0.3 ms A/V sync drift**.
+</div>
 
 ---
 
-## Quick Start (RallyCut)
+## ⚡ See What It Does in 3 Seconds
+
+Badminton recordings are **70–95% dead time** — picking up shuttles, towel breaks, court moppers, pre-serve waits, replays, and mid-game intervals. **RallyCut** removes all of it automatically and joins every active rally into a single, frame-accurate MP4 with perfect audio sync.
+
+<p align="center">
+  <img src="docs/assets/timeline-comparison.svg" alt="Before vs. After Real Match Timeline: 44:15 compressed to 12:16 of pure rallies" width="100%" />
+</p>
+
+---
+
+## ✨ Why RallyCut?
+
+| | Feature | What it solves |
+|---|---|---|
+| 🎯 | **100% Accuracy Across Angles** | Works on rear tripods, high balconies, handheld diagonal phones, outdoor night courts, noisy multi-court clubs, and multi-camera BWF YouTube broadcasts. |
+| 🧹 | **Smart Non-Rally Filtering** | Automatically ignores seated line judges/coaches/spectators, shuttle-pickup bows, court moppers, side-change walks, slow-mo replays, closeups, and warmups. |
+| 🚀 | **Fast & Frame-Accurate** | **7.48× realtime** average end-to-end (including H.264/AAC re-encode) on Apple Silicon via CoreML, with **≤ 0.3 ms A/V sync drift** across FFmpeg 6–9. |
+| 🔒 | **100% Local & Private** | Videos never leave your computer. Zero cloud uploads, zero API keys — only a SHA-256-verified ~13 MB ONNX pose model is cached locally on first run. |
+
+---
+
+## 🚀 Quick Start
 
 ### 1. Prerequisites
 - **Python 3.11 or 3.12**
-- **FFmpeg & ffprobe** with `libx264` (macOS: `brew install ffmpeg`, Ubuntu/Debian: `sudo apt install ffmpeg`)
+- **FFmpeg & ffprobe** with `libx264` (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian)
 
 ### 2. Install
 
@@ -34,24 +55,28 @@ cd badminton-match-splitter
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -e .
+```
 
-# Or standard venv
+<details>
+<summary>Using standard Python <code>venv</code> / Windows PowerShell</summary>
+
+```bash
 python3.12 -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e .
 ```
 
-> Detailed macOS (`mise` + `uv`) setup and troubleshooting: [docs/setup.md](docs/setup.md).
+See [docs/setup.md](docs/setup.md) for detailed macOS (`mise` + `uv`) troubleshooting.
+
+</details>
 
 ### 3. Run
 
 ```bash
 rallycut match.mp4
-# or
-python -m rallycut match.mp4
 ```
 
-This writes `match.rallies.mp4` (joined rallies) and `match.rallies.json` (detected `[start, end]` timestamps) next to the input video.
+That's it! RallyCut writes `match.rallies.mp4` (joined rallies) and `match.rallies.json` (detected `[start, end]` timestamps) right next to the input video, with live progress bars, speed (`x`), and ETA at every step:
 
 ```text
 RallyCut 0.2.0
@@ -76,7 +101,7 @@ Done! Total time 00:15 (overall 11.86x)
   JSON:  /path/to/match.rallies.json
 ```
 
-### Common Options
+### Common CLI Options
 
 ```bash
 rallycut match.mov -o edited.mp4              # Custom output path
@@ -88,30 +113,62 @@ rallycut match.mp4 --lang ja                  # Switch CLI status/progress outpu
 rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)
 ```
 
-Full CLI reference and algorithm details: [docs/rallycut.md](docs/rallycut.md) (Japanese).
-
 ---
 
-## Benchmarks (RC16)
+## 📊 Benchmarks
 
-Evaluated with zero per-video hardcoding at IoU ≥ 0.50 across diverse camera angles and venues (fixed gyms, handheld diagonal, high balconies, outdoor night courts, noisy multi-court clubs, and multi-camera BWF broadcasts; extreme net-post partial-court angles excluded as out of scope):
+Evaluated with **zero per-video hardcoding** at strict **IoU ≥ 0.50** across **51 real-world videos (164.9 minutes, 396 rallies)** spanning gyms, balconies, outdoor courts, noisy multi-court clubs, and BWF broadcasts *(extreme net-post partial-court cameras are excluded as out of scope)*.
 
-| Suite | Videos | Duration | Rallies | Interval F1 | Miss / Split / Join / FP | Rest Removed | Median Boundary Error (Start / End) |
+<p align="center">
+  <img src="docs/assets/benchmarks.svg" alt="RallyCut RC16 Benchmarks: 100% F1 across 51 videos, 93.4% rest removed, 7.48x speed" width="100%" />
+</p>
+
+<details>
+<summary>View detailed benchmark breakdown table (50-video suite + 44.2-min full BWF match)</summary>
+
+| Suite | Videos | Duration | Rallies | Interval F1 | Miss / Split / Join / FP | Rest Removed | Median Error (Start / End) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Existing benchmark suite | 30 | 60.7 min | 137 | **100.0%** | 0 / 0 / 0 / 0 | 95.3% | 0.40s / 0.50s |
-| Multi-angle generalization suite (Wave 1–3) | 20 | 60.0 min | 188 | **100.0%** | 0 / 0 / 0 / 0 | 91.5% | 0.45s / 0.50s |
+| Multi-angle generalization (Wave 1–3) | 20 | 60.0 min | 188 | **100.0%** | 0 / 0 / 0 / 0 | 91.5% | 0.45s / 0.50s |
 | **Combined 50-video benchmark** | **50** | **120.7 min** | **325** | **100.0%** | **0 / 0 / 0 / 0** | **93.4%** | **0.45s / 0.50s** |
 | Full BWF World Championships match (WD) | 1 | 44.2 min | 71 pts | **100.0%** | 0 / 0 / 0 / 0 | 72.3% cut | — |
 
-- **End-to-end CLI speed** (8 diverse 3-minute videos = 24.0 min total, CoreML + 720p H.264/AAC re-encode): **7.48× realtime average** (6.06×–11.86×), **max A/V sync drift 0.0003s**.
+Full version-by-version engineering log (RC01–RC16): [research/PROGRESS.md](research/PROGRESS.md).
+
+</details>
 
 ---
 
-## Additional Tools
+## 🧠 How It Works
 
-### MatchSplit (Long Practice Recording → Per-Game Clips / P30F)
+Instead of fragile shuttlecock tracking that breaks under low resolution, compression, or dim lighting, RallyCut combines **player biomechanics, acoustics, and scene geometry**:
 
-Splits multi-game practice recordings into separate game clips using the frozen **P30F** pipeline (requires `models/yolov8n.onnx` and `opencv-python-headless`):
+```mermaid
+flowchart LR
+    A["🎬 Input Video<br/>.mp4 / .mov"] --> B["🏃 5 Hz Pose<br/>YOLOv8n-pose (ONNX/CoreML)"]
+    A --> C["🔊 4-Band Audio<br/>Broadband Onsets"]
+    A --> D["🎥 20×20 Scenes<br/>Broadcast Clustering"]
+    B --> E["⚙️ Physics & Masking<br/>Static Seats · Depth Sprints<br/>Walk/Bow/Mopper Filter"]
+    C --> E
+    D --> E
+    E --> F["✂️ Directional Trim<br/>P_start / P_end Boundaries"]
+    F --> G["🎞️ Frame-Accurate FFmpeg<br/>H.264 + AAC · ≤0.3ms Sync"]
+    G --> H["✅ Pure Rallies MP4<br/>+ Timestamps JSON"]
+```
+
+- **Universal Static Seat Masking (`static_seats`)**: Automatically detects and masks stationary line judges, umpires, coaches, and balcony spectators.
+- **3D Depth-Sprint Recovery**: Recovers foreshortened front/back net lunges on rear cameras via monotonic 3-frame scale velocity.
+- **Directional Boundary Trimming**: Snips pre-serve stillness plateaus, 90° shuttle-pickup bows, court moppers, and post-rally walking tails without clipping serves or final landings.
+- **Broadcast Resilience**: 80th-percentile RGB L1 scene clustering resists LED ad board flashes and score overlays while rejecting replays, closeups, and intervals.
+
+---
+
+## 🧰 Also Included in This Repo
+
+<details>
+<summary><strong>MatchSplit</strong> — Split long practice recordings into individual games (<code>matchsplit</code>)</summary>
+
+Uses the frozen **P30F** pipeline to split multi-game practice footage into separate game clips (requires `models/yolov8n.onnx` and `opencv-python-headless`):
 
 ```bash
 python -m pip install -e ".[matchsplit]"
@@ -119,21 +176,23 @@ matchsplit practice.mp4 --out output/
 # -> output/boundaries.json, output/clips/game01_*.mp4 ...
 ```
 
-- Caches 300s chunks under `.work/` for resume support; defaults to lossless stream copy (`--reencode` for frame-accurate cuts).
-- Google Colab GPU notebook: [notebooks/colab_split.ipynb](notebooks/colab_split.ipynb) | Design & evaluation log: [docs/evaluation.md](docs/evaluation.md).
+- Resumable 300s chunk cache under `.work/`; defaults to lossless stream copy (`--reencode` for frame accuracy).
+- Google Colab GPU notebook: [notebooks/colab_split.ipynb](notebooks/colab_split.ipynb) | Evaluation history: [docs/evaluation.md](docs/evaluation.md).
 
-### Lightweight Review Utilities (No ML)
+</details>
 
-Generate thumbnail review HTML and cut from `segments.csv` using only FFmpeg and NumPy:
+<details>
+<summary><strong>Lightweight Review Tools</strong> — ML-free thumbnail sheet &amp; CSV cutter (<code>tools/</code>)</summary>
 
 ```bash
 python3 tools/make_review.py practice.mp4 --out review/
 python3 tools/split_matches.py cut practice.mp4 --segments segments.csv --out clips/
 ```
 
----
+</details>
 
-## Project Structure
+<details>
+<summary><strong>Project Structure</strong></summary>
 
 ```text
 badminton-match-splitter/
@@ -149,7 +208,7 @@ badminton-match-splitter/
 ├── tools/                     # ML-free review & manual cutting utilities
 ├── notebooks/                 # Google Colab notebook for GPU execution
 ├── data/                      # Camera geometry configs & match-boundary ground truth
-├── docs/                      # Guides, Japanese README, setup & evaluation docs
+├── docs/                      # Visual assets, guides, Japanese README, setup & evaluation
 ├── research/                  # RallyCut benchmark scripts & RC01–RC16 research log
 ├── tests/                     # Unit & integration test suite (34 tests)
 ├── .github/                   # GitHub Actions CI & Issue/PR templates
@@ -157,24 +216,21 @@ badminton-match-splitter/
 └── requirements-rallycut.txt  # Minimal RallyCut dependencies
 ```
 
+</details>
+
 ---
 
-## Testing
+## 🧪 Testing & Contributing
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
----
-
-## Contributing & Security
-
-- Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting issues or PRs.
-- See [SECURITY.md](SECURITY.md) for local-processing details and vulnerability reporting, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+- Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## License & Third-Party Notice
+## 📄 License & Third-Party Notice
 
 - Source code in this repository is licensed under the [MIT License](LICENSE).
-- `rallycut` downloads [Xenova/yolov8n-pose (ONNX)](https://huggingface.co/Xenova/yolov8n-pose) weights at runtime (not bundled in this repo). If you redistribute the weights, please review the Ultralytics YOLOv8 license terms (AGPL-3.0 / commercial license).
+- `rallycut` downloads [Xenova/yolov8n-pose (ONNX)](https://huggingface.co/Xenova/yolov8n-pose) weights at runtime (not bundled in this repo). If you redistribute the model weights, please review the Ultralytics YOLOv8 license terms (AGPL-3.0 / commercial license).

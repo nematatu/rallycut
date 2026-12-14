@@ -1,20 +1,45 @@
-# badminton-match-splitter
+<div align="center">
+
+<img src="assets/hero.jpg" alt="RallyCut — バドミントン動画の自動ラリー抽出ツール" width="100%" />
+
+# 🏸 badminton-match-splitter (`RallyCut`)
+
+**バドミントンの試合動画から、休憩・歩行・リプレイを全自動でカットして「純粋なラリーだけの動画」を1コマンドで作るローカル CLI ツール。**
 
 [![CI](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml)
-[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
+[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](../LICENSE)
+[![Accuracy: 100% F1](https://img.shields.io/badge/benchmark%20F1-100.0%25%20(396%2F396)-10b981.svg)](#ベンチマーク結果)
+[![Speed: 7.48x](https://img.shields.io/badge/speed-7.48x%20realtime-06b6d4.svg)](#ベンチマーク結果)
 
-[English](../README.md) | 日本語
+[English](../README.md) · **日本語** · [詳細ガイド](rallycut.md) · [macOS 環境構築](setup.md)
 
-バドミントンの試合動画から**ラリー中だけを自動抽出して1本の動画に結合する**ローカル CLI ツール **RallyCut**（`rallycut`）と、長尺練習動画を試合（ゲーム）単位に分割する **MatchSplit**（`matchsplit`）を収録したオープンソースプロジェクトです。
-
-- **完全ローカル処理**：動画は外部サーバーへ一切送信しません（初回のみ SHA-256 検証済みの軽量 ONNX 姿勢モデル 約 13 MB を取得）。
-- **多画角・BWF 放送対応**：スマホ背面三脚・手持ち斜め・高所バルコニー・屋外コート・公式マルチカメラ放送（リプレイ／クローズアップ／インターバル除外）まで自動対応。
-- **高精度・高速**：全 51 動画（396 ラリー）で **F1 100.0%**、Apple Silicon（CoreML）環境で再エンコード込み **平均 7.48 倍速**、音声映像同期誤差 **0.3 ms 以下**。
+</div>
 
 ---
 
-## クイックスタート（RallyCut）
+## ⚡ 3秒でわかる RallyCut
+
+バドミントンの試合動画は、**全体の 70〜95% がラリー以外の空き時間**（シャトル拾い・待機・モップ掛け・リプレイ・インターバル）です。**RallyCut** はそれらを全自動でカットし、音声ズレのない1本のMP4に結合します。
+
+<p align="center">
+  <img src="assets/timeline-comparison.svg" alt="RallyCut 処理前後のタイムライン比較：44分15秒の試合が12分16秒の純粋なラリー映像に" width="100%" />
+</p>
+
+---
+
+## ✨ 主な特長
+
+| | 特長 | できること |
+|---|---|---|
+| 🎯 | **多画角・BWF 放送まで F1 100%** | 背面三脚・高所バルコニー・手持ち斜め・夜間屋外・騒音クラブ・BWF 公式マルチカメラ放送まで汎用対応。 |
+| 🧹 | **非ラリー動作の賢い自動除外** | 着席審判／コーチ／観客、シャトル拾いの90度前屈、モップ掛け、コートチェンジ歩行、リプレイ・ウォームアップを自動除外。 |
+| 🚀 | **高速・高同期レンダリング** | Apple Silicon（CoreML）でエンコード込み **平均 7.48 倍速**、A/V 同期誤差 **0.3 ms 以下**（FFmpeg 6〜9 互換）。 |
+| 🔒 | **完全ローカル・プライバシー保護** | 動画は外部送信しません。初回のみ SHA-256 検証済みの軽量 ONNX モデル（約 13 MB）をローカルキャッシュ。 |
+
+---
+
+## 🚀 クイックスタート
 
 ### 1. 前提環境
 - **Python 3.11 または 3.12**
@@ -30,25 +55,16 @@ cd badminton-match-splitter
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -e .
-
-# 標準 venv を使う場合
-python3.12 -m venv .venv
-source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -e .
 ```
-
-> macOS（`mise` + `uv`）の詳細手順とトラブルシューティングは [setup.md](setup.md) を参照してください。
 
 ### 3. 実行
 
 ```bash
 rallycut match.mp4               # 既定は英語表示
 rallycut match.mp4 --lang ja     # 日本語表示で実行
-# または
-python -m rallycut match.mp4 --lang ja
 ```
 
-同じフォルダに `match.rallies.mp4`（ラリー結合動画）と `match.rallies.json`（検出区間 JSON）が生成されます。
+同じフォルダに `match.rallies.mp4` と `match.rallies.json` が生成され、全工程の進捗バー・処理倍率（`x`）・残り予測時間（ETA）がリアルタイムに表示されます。
 
 ```text
 RallyCut 0.2.0
@@ -73,7 +89,7 @@ RallyCut 0.2.0
   JSON: /path/to/match.rallies.json
 ```
 
-### 主なオプション
+### よく使うオプション
 
 ```bash
 rallycut match.mov -o edited.mp4              # 出力ファイル名を指定
@@ -85,4 +101,14 @@ rallycut match.mp4 --lang ja                  # CLI 表示を日本語に切替�
 rallycut match.mp4 --quiet                    # 進捗表示を抑制（スクリプト向け）
 ```
 
-全オプション・アルゴリズム詳細・RC16 ベンチマークは [rallycut.md](rallycut.md)、研究記録は [research/PROGRESS.md](../research/PROGRESS.md) を参照してください。
+---
+
+## 📊 ベンチマーク結果
+
+個別動画へのハードコードなし・厳格基準 **IoU ≥ 0.50** で **全 51 動画（164.9 分・396 ラリー）** を検証した結果です（ネット真横の極端な部分画角のみ例外）。
+
+<p align="center">
+  <img src="assets/benchmarks.svg" alt="RC16 ベンチマーク：全51動画 F1 100.0%、休憩削除率 93.4%、平均 7.48倍速" width="100%" />
+</p>
+
+全オプション・アルゴリズム詳細・表形式の内訳は [rallycut.md](rallycut.md)、研究記録（RC01〜RC16）は [research/PROGRESS.md](../research/PROGRESS.md) を参照してください。
