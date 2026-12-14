@@ -1,4 +1,4 @@
-# badminton-match-splitter 環境構築
+# RallyCut 環境構築
 
 macOS（Apple Silicon / ARM64）での RallyCut の環境構築・実行手順。
 

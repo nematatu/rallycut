@@ -16,9 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Noisy adjacent-court audio attenuation (`imp_rate > 25%`).
 - **Interactive CLI progress display**:
   - Step-by-step status (`[1/5]`–`[5/5]`), model download progress, inference backend display (CoreML / CPU), live ASCII progress bars with realtime speed (`x`), elapsed time, and ETA for pose extraction, audio analysis, and FFmpeg encoding.
-  - Added `--quiet` / `-q` and `--version` CLI flags, plus `rallycut` and `matchsplit` console entry points in `pyproject.toml`.
+  - Added `--lang {en,ja}`, `--quiet` / `-q`, and `--version` CLI flags, plus the `rallycut` console entry point in `pyproject.toml`.
 - **OSS repository infrastructure**:
-  - Added MIT `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub Actions CI, and Issue/PR templates.
+  - Unified repository, package, and CLI naming under `rallycut`, removed legacy `matchsplit` files from the working tree (preserved in Git history), and added MIT `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub Actions CI, and Issue/PR templates.
 - **Regression test suite**: Expanded to 34 unit and integration tests covering fixed-camera and multi-camera broadcast edge cases.
 
 ### Changed

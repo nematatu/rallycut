@@ -2,7 +2,7 @@
 
 <img src="docs/assets/hero.svg" alt="RallyCut — Auto-cut rest time from badminton videos" width="100%" />
 
-[![CI](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml)
+[![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 
@@ -10,7 +10,7 @@
 
 </div>
 
-**RallyCut** is a local CLI tool that takes a raw badminton match recording, automatically cuts out dead time (rest, walking, shuttle pickups, court moppers, replays, and intervals), and joins every active rally into a single MP4.
+**RallyCut** is a local CLI tool that takes a raw badminton match video, automatically cuts out dead time (rest, walking, shuttle pickups, court moppers, replays, and intervals), and joins every active rally into a single MP4.
 
 - **100% local**: videos never leave your machine (only a ~13 MB SHA-256-verified ONNX pose model is cached once on first run).
 - **Fast & synced**: **7.48× realtime** average end-to-end on Apple Silicon (CoreML) with **≤ 0.3 ms A/V sync**.
@@ -30,8 +30,8 @@
 Requires **Python 3.11 or 3.12** and **FFmpeg / ffprobe** (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian).
 
 ```bash
-git clone https://github.com/nematatu/badminton-match-splitter.git
-cd badminton-match-splitter
+git clone https://github.com/nematatu/rallycut.git
+cd rallycut
 
 uv venv --python 3.12
 source .venv/bin/activate
@@ -109,35 +109,23 @@ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC e
 
 ---
 
-## More Tools & Repo Layout
+## Project Structure & Testing
 
 <details>
-<summary><strong>MatchSplit</strong> (split long practice videos into games) &amp; <strong>Review Tools</strong></summary>
-
-```bash
-# Split multi-game practice footage into individual game clips (P30F)
-python -m pip install -e ".[matchsplit]"
-matchsplit practice.mp4 --out output/
-
-# Lightweight ML-free review & CSV cutting utilities
-python3 tools/make_review.py practice.mp4 --out review/
-python3 tools/split_matches.py cut practice.mp4 --segments segments.csv --out clips/
-```
-
-See [notebooks/colab_split.ipynb](notebooks/colab_split.ipynb) and [docs/evaluation.md](docs/evaluation.md) for details.
-
-</details>
-
-<details>
-<summary><strong>Project Structure &amp; Testing</strong></summary>
+<summary>View repository layout &amp; test command</summary>
 
 ```text
-rallycut/     # Rally rest-cutter CLI (`rallycut` / `python -m rallycut`)
-matchsplit/   # Per-game match splitter CLI (`matchsplit`)
-tools/        # ML-free review & manual cutting utilities
-docs/         # Guides, visual assets, setup & evaluation docs
-research/     # Benchmark scripts & RC01–RC16 research log
-tests/        # Unit & integration tests (34 tests)
+rallycut/
+├── __main__.py    # CLI entry point & live progress reporter (en/ja)
+├── audio.py       # 4-band broadband onset audio features
+├── boundary.py    # Directional boundary trimming & static-seat/walk/bow masks
+├── detect.py      # Pose + audio + 3D depth-sprint rally detection
+├── media.py       # FFprobe metadata & frame-accurate FFmpeg renderer
+├── pose.py        # YOLOv8n-pose (ONNX / CoreML) pose extraction
+└── scenes.py      # Multi-camera main-angle clustering & replay/mopper filtering
+docs/              # Guides, visual assets & setup docs
+research/          # Benchmark scripts & RC01–RC16 research log
+tests/             # Unit & integration tests (34 tests)
 ```
 
 ```bash

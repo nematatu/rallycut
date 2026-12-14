@@ -2,7 +2,7 @@
 
 <img src="assets/hero.svg" alt="RallyCut — バドミントン動画の休憩を自動カット" width="100%" />
 
-[![CI](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/badminton-match-splitter/actions/workflows/ci.yml)
+[![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](../LICENSE)
 
@@ -30,8 +30,8 @@
 **Python 3.11 / 3.12** と **FFmpeg / ffprobe**（macOS: `brew install ffmpeg`）が必要です。
 
 ```bash
-git clone https://github.com/nematatu/badminton-match-splitter.git
-cd badminton-match-splitter
+git clone https://github.com/nematatu/rallycut.git
+cd rallycut
 
 uv venv --python 3.12
 source .venv/bin/activate

@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "badminton-match-splitter"
+name = "rallycut"
 version = "0.2.0"
-description = "Local badminton video editing tools: automatic rally rest-cutter (rallycut) and per-game match splitter (matchsplit)."
+description = "Automatically cut dead rest time from badminton match videos locally with one CLI command."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11,<3.13"
@@ -43,23 +43,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-matchsplit = [
-    "opencv-python-headless>=4.8",
-]
 gpu = [
     "onnxruntime-gpu>=1.18,<2",
-    "opencv-python-headless>=4.8",
 ]
 
 [project.scripts]
 rallycut = "rallycut.__main__:main"
-matchsplit = "matchsplit.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/nematatu/badminton-match-splitter"
-Repository = "https://github.com/nematatu/badminton-match-splitter"
-Issues = "https://github.com/nematatu/badminton-match-splitter/issues"
-Documentation = "https://github.com/nematatu/badminton-match-splitter/blob/main/docs/rallycut.md"
+Homepage = "https://github.com/nematatu/rallycut"
+Repository = "https://github.com/nematatu/rallycut"
+Issues = "https://github.com/nematatu/rallycut/issues"
+Documentation = "https://github.com/nematatu/rallycut/blob/main/docs/rallycut.md"
 
 [tool.setuptools.packages.find]
-include = ["rallycut*", "matchsplit*"]
+include = ["rallycut*"]

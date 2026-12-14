@@ -1,4 +1,4 @@
-# Contributing to badminton-match-splitter
+# Contributing to RallyCut
 
 Thank you for your interest in contributing! Bug reports, multi-angle edge-case reports, documentation improvements, and pull requests are all welcome.
 
