@@ -1,23 +1,31 @@
 <div align="center">
 
-<img src="docs/assets/hero.jpg" alt="RallyCut — Auto-cut rest time from badminton videos" width="100%" />
+# 🏸 RallyCut
+
+**Auto-cut dead time from badminton match videos and join every active rally into one MP4.**  
+100% local · Zero PyTorch (`~13 MB` ONNX) · Apple Silicon CoreML & CPU
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
+[![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 
-**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/rallycut.md) · [macOS Setup](docs/setup.md)
+**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/rallycut.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc16)
+
+<br />
+
+<img src="docs/assets/hero.gif" alt="RallyCut automatically cuts dead time between badminton rallies and ripples active rallies together" width="100%" />
 
 </div>
 
-🏸 **RallyCut** is an open-source, 100% local CLI tool that removes dead time (rest, walking, shuttle pickups, court moppers, replays, and intervals) from badminton match videos and joins every active rally into a single MP4.
-
 ---
 
-## 🎬 Live Demo
+## 🎬 Live CLI Demo
+
+One command removes walking, shuttle pickups, court moppers, replays, and intervals — keeping only active rallies with frame-accurate audio sync:
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Original match video vs. RallyCut output skipping 50 seconds of dead time into the next rally" width="100%" />
+  <img src="docs/assets/cli-demo.gif" alt="Running rallycut match.mp4 in the terminal with live progress bars and previewing the resulting pure-rally match.rallies.mp4" width="100%" />
 </p>
 
 ---
@@ -74,30 +82,12 @@ rallycut match.mp4 --quiet                    # Suppress progress bars (for scri
 ```
 
 <details>
-<summary>💻 Using standard <code>venv</code> or previewing CLI progress output</summary>
+<summary>💻 Prefer standard <code>venv</code> instead of <code>uv</code>?</summary>
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e .
-```
-
-```text
-RallyCut 0.2.0
-Input: match.mp4 (1280x720, 30.00 fps, 03:00, audio, 41.2 MB)
-
-[1/5] Preparing pose model & analyzing video (5 fps)...
-      Backend: CoreML (Apple Silicon)
-      [########################] 100.0%  03:00 / 03:00  | 16.4x | elapsed 00:11 | ETA 00:00
-[2/5] Analyzing audio onsets...
-      [########################] 100.0%  03:00 / 03:00  | 180.0x | elapsed 00:01 | ETA 00:00
-[3/5] Detecting rallies & trimming boundaries...
-      Mode: Multi-camera broadcast | Found: 3 rallies / 00:27 (85.0% trimmed, 0.12s)
-[4/5] Encoding & joining video (H.264 / AAC)...
-      [########################] 100.0%  00:27 / 00:27  |  9.6x | elapsed 00:03 | ETA 00:00
-[5/5] Writing metadata JSON...
-
-Done! Total time 00:15 (overall 11.86x)
 ```
 
 </details>

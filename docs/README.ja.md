@@ -1,23 +1,31 @@
 <div align="center">
 
-<img src="assets/hero.jpg" alt="RallyCut — バドミントン動画の休憩を自動カット" width="100%" />
+# 🏸 RallyCut
+
+**バドミントン試合動画の休憩・空き時間を自動カットし、ラリー中だけを 1 本の MP4 に結合。**  
+完全ローカル · PyTorch 不要（約 13 MB ONNX） · Apple Silicon CoreML & CPU 対応
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
+[![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](../CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](../LICENSE)
 
-[English](../README.md) · **日本語** · [詳細ガイド](rallycut.md) · [macOS 環境構築](setup.md)
+[English](../README.md) · **日本語** · [詳細ガイド](rallycut.md) · [macOS 環境構築](setup.md) · [ベンチマーク](#-ベンチマークrc16)
+
+<br />
+
+<img src="assets/hero.gif" alt="RallyCut がラリー間の空き時間を自動カットし、アクティブなラリーだけを繋ぎ合わせるアニメーション" width="100%" />
 
 </div>
 
-🏸 **RallyCut** は、バドミントンの試合動画 1 本を入力するだけで、ラリー間の休憩・歩行・シャトル拾い・モップ掛け・リプレイ・インターバルを自動カットし、**ラリー中だけをつないだ 1 本の MP4 を作る**完全ローカルのオープンソース CLI ツールです。
-
 ---
 
-## 🎬 実動作デモ
+## 🎬 CLI 実行デモ
+
+コマンド 1 行で歩行・シャトル拾い・モップ掛け・リプレイ・インターバルを除去し、音声同期された純ラリー MP4 を出力します：
 
 <p align="center">
-  <img src="assets/demo.gif" alt="元動画と RallyCut 出力の左右比較：50秒の空き時間を自動スキップして次のラリーへ" width="100%" />
+  <img src="assets/cli-demo.gif" alt="ターミナルで rallycut match.mp4 を実行し、進捗バー完了後に純ラリー動画 match.rallies.mp4 が出力・再生されるデモ" width="100%" />
 </p>
 
 ---
