@@ -12,20 +12,22 @@
 - **Python 3.11 または 3.12**（`onnxruntime` が Python 3.15 等に未対応のため 3.12 推奨）
 - **FFmpeg / ffprobe**（`libx264` 対応。macOS なら `brew install ffmpeg`）
 
-### インストール（`uv` を使う場合・推奨）
+### インストール（PyPI・推奨）
+
+```bash
+uv tool install --python 3.12 rallycut
+# または標準 venv + pip:
+python3.12 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install rallycut
+```
+
+### 開発用インストール（ソースから）
 
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -e .
-```
-
-### インストール（標準 `venv` を使う場合）
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -e .
 ```
 
 > macOS（`mise` + `uv`）の詳細な構築手順・トラブルシューティングは [setup.md](setup.md) を参照してください。

@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](CHANGELOG.md)
+[![PyPI](https://img.shields.io/pypi/v/rallycut.svg)](https://pypi.org/project/rallycut/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 
 **English** · [日本語](docs/README.ja.md) · [Full Guide](docs/guide.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc17)
@@ -58,8 +58,10 @@ Most existing badminton rally cutters either lock you into paid/iOS-only apps, r
 Requires **Python 3.11 or 3.12** and **FFmpeg / ffprobe** (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian).
 
 ```bash
-# One-line install with uv (recommended)
-uv tool install --python 3.12 git+https://github.com/nematatu/rallycut.git
+# Install from PyPI (uv or pip)
+uv tool install --python 3.12 rallycut
+# or: pip install rallycut
+# or run without installing: uvx --python 3.12 rallycut match.mp4
 
 # Run on a match video
 rallycut match.mp4
@@ -86,7 +88,7 @@ rallycut match.mp4 --quiet                    # Suppress progress bars (for scri
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install git+https://github.com/nematatu/rallycut.git
+python -m pip install rallycut
 rallycut match.mp4
 ```
 

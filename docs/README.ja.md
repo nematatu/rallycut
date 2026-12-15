@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](../CHANGELOG.md)
+[![PyPI](https://img.shields.io/pypi/v/rallycut.svg)](https://pypi.org/project/rallycut/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](../LICENSE)
 
 [English](../README.md) · **日本語** · [詳細ガイド](guide.md) · [macOS 環境構築](setup.md) · [ベンチマーク](#-ベンチマークrc17)
@@ -58,8 +58,10 @@
 **Python 3.11 / 3.12** と **FFmpeg / ffprobe**（macOS: `brew install ffmpeg`）が必要です。
 
 ```bash
-# uv で 1 行インストール（おすすめ）
-uv tool install --python 3.12 git+https://github.com/nematatu/rallycut.git
+# PyPI から 1 行インストール（uv または pip）
+uv tool install --python 3.12 rallycut
+# または: pip install rallycut
+# インストールせず試す場合: uvx --python 3.12 rallycut match.mp4 --lang ja
 
 # 試合動画を自動カット
 rallycut match.mp4 --lang ja
@@ -84,7 +86,7 @@ rallycut match.mp4 --quiet                    # 進捗バーを非表示
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install git+https://github.com/nematatu/rallycut.git
+python -m pip install rallycut
 ```
 
 開発用にクローンする場合：
