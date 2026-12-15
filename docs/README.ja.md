@@ -58,13 +58,10 @@
 **Python 3.11 / 3.12** と **FFmpeg / ffprobe**（macOS: `brew install ffmpeg`）が必要です。
 
 ```bash
-git clone https://github.com/nematatu/rallycut.git
-cd rallycut
+# uv で 1 行インストール（おすすめ）
+uv tool install --python 3.12 git+https://github.com/nematatu/rallycut.git
 
-uv venv --python 3.12
-source .venv/bin/activate
-uv pip install -e .
-
+# 試合動画を自動カット
 rallycut match.mp4 --lang ja
 ```
 
@@ -80,6 +77,26 @@ rallycut match.mp4 --before 1.2 --after 0.8   # ラリー前後の余白秒数�
 rallycut match.mp4 --lang ja                  # CLI 表示を日本語に切替（既定: en）
 rallycut match.mp4 --quiet                    # 進捗バーを非表示
 ```
+
+<details>
+<summary>💻 <code>pip</code> やソースからインストールする場合</summary>
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install git+https://github.com/nematatu/rallycut.git
+```
+
+開発用にクローンする場合：
+
+```bash
+git clone https://github.com/nematatu/rallycut.git
+cd rallycut
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install -e .
+```
+
+</details>
 
 ---
 

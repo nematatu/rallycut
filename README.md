@@ -58,13 +58,10 @@ Most existing badminton rally cutters either lock you into paid/iOS-only apps, r
 Requires **Python 3.11 or 3.12** and **FFmpeg / ffprobe** (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian).
 
 ```bash
-git clone https://github.com/nematatu/rallycut.git
-cd rallycut
+# One-line install with uv (recommended)
+uv tool install --python 3.12 git+https://github.com/nematatu/rallycut.git
 
-uv venv --python 3.12
-source .venv/bin/activate
-uv pip install -e .
-
+# Run on a match video
 rallycut match.mp4
 ```
 
@@ -82,12 +79,24 @@ rallycut match.mp4 --quiet                    # Suppress progress bars (for scri
 ```
 
 <details>
-<summary>💻 Prefer standard <code>venv</code> instead of <code>uv</code>?</summary>
+<summary>💻 Install with <code>pip</code> or clone from source</summary>
+
+**With `pip` (Python 3.11 or 3.12):**
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -e .
+python -m pip install git+https://github.com/nematatu/rallycut.git
+rallycut match.mp4
+```
+
+**From source (for development):**
+
+```bash
+git clone https://github.com/nematatu/rallycut.git
+cd rallycut
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install -e .
 ```
 
 </details>
