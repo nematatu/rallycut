@@ -10,7 +10,7 @@
 [![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 
-**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/rallycut.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc16)
+**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/rallycut.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc17)
 
 <br />
 
@@ -104,15 +104,16 @@ Automatically tracks active players while masking stationary officials/spectator
 
 ---
 
-## 📊 Benchmarks (RC16)
+## 📊 Benchmarks (RC17)
 
-Evaluated with zero per-video hardcoding at **IoU ≥ 0.50** across **51 videos (164.9 min, 396 rallies)**:
+Evaluated with zero per-video hardcoding at **IoU ≥ 0.50** across **63 public videos (200.9 min, 466 rallies)** plus held-out smartphone matches:
 
 | Suite | Videos | Rallies | Interval F1 | Miss / Split / Join / FP | Rest Removed | Median Error (Start / End) |
 |---|---:|---:|---:|---:|---:|---:|
 | Existing suite | 30 | 137 | **100.0%** | 0 / 0 / 0 / 0 | 95.3% | 0.40s / 0.50s |
 | Multi-angle generalization (Wave 1–3) | 20 | 188 | **100.0%** | 0 / 0 / 0 / 0 | 91.5% | 0.45s / 0.50s |
-| **Combined 50-video benchmark** | **50** | **325** | **100.0%** | **0 / 0 / 0 / 0** | **93.4%** | **0.45s / 0.50s** |
+| Additional BWF tournaments (incl. Court 2/3) | 12 | 70 | **100.0%** | 0 / 0 / 0 / 0 | 99.6% | 0.15s / 0.10s |
+| **Combined 62-video benchmark** | **62** | **395** | **100.0%** | **0 / 0 / 0 / 0** | **95.0%** | **0.35s / 0.40s** |
 | Full BWF World Championships match (44.2 min) | 1 | 71 pts | **100.0%** | 0 / 0 / 0 / 0 | 72.3% cut | — |
 
 ⚡ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [research/PROGRESS.md](research/PROGRESS.md) for the full log.

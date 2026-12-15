@@ -629,7 +629,406 @@ def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None)
     if short_extra:
         spans = _merge_sorted(spans + short_extra, gap=1.5 if clear else 0.0)
 
+    if is_fixed_cam and spans and p_start is not None:
+        spans = _refine_fixed_cam(
+            spans,
+            frames,
+            impacts,
+            raw,
+            smooth,
+            wrists,
+            n_core,
+            p_start,
+            p_end,
+            all_walk,
+            max_arms,
+            pickup_bow,
+            all_still,
+            duration,
+            before,
+            after,
+            noisy_audio=noisy_audio,
+            imp_rate=imp_rate,
+        )
+
     return spans
+
+
+def _refine_fixed_cam(
+    spans,
+    frames,
+    impacts,
+    raw,
+    smooth,
+    wrists,
+    n_core,
+    p_start,
+    p_end,
+    all_walk,
+    max_arms,
+    pickup_bow,
+    all_still,
+    duration,
+    before,
+    after,
+    *,
+    noisy_audio=False,
+    imp_rate=0.0,
+):
+    """Bridge back-court camera-excursion splits, recover soft singles, and drop non-play FPs."""
+    n = len(frames)
+    top_hs = []
+    for frame in frames:
+        best_h = 0.0
+        for row in frame:
+            x, y, _w, h, _conf = row[:5]
+            if 32 < h < 390 and 85 < x < 555 and 170 < y < 480 and h > best_h:
+                best_h = h
+        if best_h > 0:
+            top_hs.append(best_h)
+    med_h = float(np.median(top_hs)) if len(top_hs) >= 50 else 100.0
+    h_cap = 1.55 * med_h if len(top_hs) >= 50 else 1e9
+    near_big = np.array(
+        [
+            any(
+                h_cap < row[3] < 390 and 20 < row[0] < 620 and 170 < row[1] < 480
+                for row in frame
+            )
+            for frame in frames
+        ],
+        dtype=bool,
+    )
+
+    # 1) Repair splits where a back-court smash/clear momentarily grows past h_cap.
+    merged = [spans[0]]
+    for a, b in spans[1:]:
+        pa, pb = merged[-1]
+        gap = a - pb
+        i_g = max(0, int(round(pb * FPS)))
+        j_g = min(n, int(round(a * FPS)))
+        if gap <= 2.4:
+            lo_g, hi_g = max(0, i_g - 4), min(n, j_g + 4)
+            big_in_gap = int(near_big[lo_g:hi_g].sum())
+            imp_in_gap = int((impacts[lo_g:hi_g] > 0.60).sum())
+            still_in_gap = (
+                float(all_still[i_g:j_g].mean())
+                if all_still is not None and j_g > i_g
+                else 0.0
+            )
+            if (big_in_gap >= 3 and imp_in_gap >= 1) or (
+                gap <= 0.8 and still_in_gap < 0.5 and imp_in_gap >= 1
+            ):
+                merged[-1] = (pa, max(pb, b))
+                continue
+        merged.append((a, b))
+    spans = merged
+
+    # 2) Snip off-screen shuttle-pickup return tails after a >= 2.0s dead valley.
+    snipped = []
+    for a, b in spans:
+        i, j = max(0, int(round(a * FPS))), min(n, int(round(b * FPS)))
+        if j - i >= 45 and all_walk is not None and max_arms is not None:
+            seg_e = p_end[i:j]
+            low_runs = [g for g in groups(np.flatnonzero(seg_e < 0.35), 1) if len(g) >= 10]
+            for lg in reversed(low_runs):
+                g0, g1 = int(lg[0]), int(lg[-1]) + 1
+                if g0 >= 15 and 5 <= (j - i) - g1 <= 30:
+                    t_i, t_j = i + g1, j
+                    t_imp = int((impacts[t_i:t_j] > 0.65).sum())
+                    t_wk = float(all_walk[t_i:t_j].mean())
+                    t_bow = (
+                        int((pickup_bow[t_i:t_j] > 0.5).sum())
+                        if pickup_bow is not None
+                        else 0
+                    )
+                    t_arm = float(
+                        max_arms[t_i : max(t_i + 1, t_j - 4)].max(initial=-0.3)
+                    )
+                    if t_imp == 0 and (t_wk >= 0.30 or t_bow >= 1) and t_arm < -0.05:
+                        b = round((i + g0) / FPS + 0.5, 3)
+                        break
+        snipped.append((a, b))
+    spans = snipped
+
+    # 3) Recover clean-audio low-energy singles rallies (tiny far opponent behind net).
+    if not noisy_audio and 0.01 < imp_rate < 0.16 and all_walk is not None and all_still is not None:
+        extra = []
+        for g in groups(np.flatnonzero(smooth > 0.14), FPS + 1):
+            gi, gj = int(g[0]), int(g[-1]) + 1
+            if any(x < gj / FPS + 0.5 and y > gi / FPS - 0.5 for x, y in spans):
+                continue
+            r_max = float(raw[gi:gj].max())
+            w_max = float(wrists[max(0, gi - 2) : min(n, gj + 2)].max(initial=-0.3))
+            ps_max = float(p_start[gi:gj].max(initial=0.0))
+            pe_max = float(p_end[gi:gj].max(initial=0.0))
+            wk_m = float(all_walk[gi:gj].mean())
+            imp_hi = int((impacts[max(0, gi - 4) : min(n, gj + 8)] > 0.65).sum())
+            imp_str = float(impacts[max(0, gi - 4) : min(n, gj + 4)].max(initial=0.0))
+            sust_singles = (
+                len(g) >= 12
+                and r_max >= 0.42
+                and w_max >= 0.10
+                and ps_max >= 0.80
+                and pe_max >= 0.80
+                and wk_m < 0.15
+                and imp_hi >= 3
+            )
+            pre_st = (
+                float(all_still[max(0, gi - 16) : max(1, gi - 2)].mean())
+                if gi >= 16
+                else 0.0
+            )
+            pre_imp = (
+                int((impacts[max(0, gi - 16) : max(1, gi - 2)] > 0.65).sum())
+                if gi >= 16
+                else 9
+            )
+            short_singles = (
+                len(g) >= 6
+                and 0.40 <= r_max < 0.70
+                and w_max >= 0.10
+                and imp_str >= 0.90
+                and pre_st >= 0.90
+                and pre_imp == 0
+                and ps_max >= 0.65
+            )
+            if sust_singles or short_singles:
+                a_r = max(0.0, gi / FPS - min(before, 1.0))
+                b_r = min(duration, gj / FPS + min(after, 1.0))
+                extra.append((round(a_r, 3), round(b_r, 3)))
+        if extra:
+            spans = _merge_sorted(spans + extra, gap=0.5)
+
+    # 4) Reject silent court moppers, camera walk-bys, straight walk-ins, and sideline stretching.
+    imp_spans = [
+        float(impacts[max(0, int(a * FPS)) : min(n, int(b * FPS))].max(initial=0.0))
+        for a, b in spans
+    ]
+    ps_spans = [
+        float(p_start[max(0, int(a * FPS)) : min(n, int(b * FPS))].max(initial=0.0))
+        for a, b in spans
+    ]
+    frac_imp50 = float(np.mean([x > 0.50 for x in imp_spans])) if imp_spans else 0.0
+    med_ps = float(np.median(ps_spans)) if ps_spans else 0.0
+
+    filtered = []
+    for a, b in spans:
+        i, j = max(0, int(round(a * FPS))), min(n, int(round(b * FPS)))
+        if j <= i:
+            continue
+        dur_s = b - a
+        r_max = float(raw[i:j].max())
+        sm_max = float(smooth[i:j].max())
+        ps_m = float(p_start[i:j].max())
+        pe_m = float(p_end[i:j].max())
+        wk_m = float(all_walk[i:j].mean()) if all_walk is not None else 0.0
+        arm_m = float(max_arms[i:j].max(initial=-0.3)) if max_arms is not None else 0.0
+        imp_m = float(impacts[i:j].max(initial=0.0))
+
+        # 4a) Silent mopper / court-entry walk in an audio-active match
+        if (
+            frac_imp50 >= 0.70
+            and med_ps >= 0.90
+            and dur_s <= 3.5
+            and imp_m < 0.20
+            and r_max <= 1.15
+            and ps_m <= 0.78
+            and pe_m <= 0.70
+            and wk_m >= 0.12
+        ):
+            continue
+        # 4b) Low-energy camera walk-by disappearing off-screen
+        post_empty = (
+            float(np.mean(n_core[j : min(n, j + 15)] == 0)) if j < n else 0.0
+        )
+        if dur_s <= 3.5 and sm_max < 0.28 and int(near_big[i:j].sum()) >= 3 and post_empty >= 0.50:
+            continue
+        # 4c) Brief monotonic straight-line walk-in / shuttle-return walk
+        if dur_s <= 3.5 and wk_m >= 0.32 and _is_straight_walk_span(frames[i:j]):
+            continue
+        # 4d) Sideline stretching / bowing with dropped arms away from center court
+        top_xs = []
+        for frame in frames[i:j]:
+            cands = [
+                row
+                for row in frame
+                if 32 < row[3] < 340 and 85 < row[0] < 555 and 170 < row[1] < 480
+            ]
+            if cands:
+                top_xs.append(max(cands, key=lambda row: row[3])[0])
+        in_mid = float(np.mean([180 < x < 460 for x in top_xs])) if top_xs else 1.0
+        bow_n = (
+            int((pickup_bow[i:j] > 0.5).sum()) if pickup_bow is not None else 0
+        )
+        if in_mid < 0.18 and arm_m < 0.0 and bow_n >= 2:
+            continue
+        filtered.append((a, b))
+    return _extend_rear_view_tails(
+        filtered,
+        frames,
+        impacts,
+        raw,
+        pickup_bow,
+        duration,
+        imp_rate=imp_rate,
+    )
+
+
+def _center_player_facing_and_h(frames, seats=()):
+    """Per-frame (facing_net: +1/0/-1, height) for the main center-court player."""
+    n = len(frames)
+    fdir = np.zeros(n, dtype=np.int8)
+    h_main = np.zeros(n, dtype=np.float32)
+    for fi, frame in enumerate(frames):
+        cands = [
+            row
+            for row in frame
+            if 32 < row[3] < 390
+            and 170 < row[1] < 480
+            and 200 < row[0] < 460
+            and not (seats and _on_seat(row[0], row[1], seats))
+        ]
+        if not cands:
+            cands = [
+                row
+                for row in frame
+                if 150 < row[3] < 390 and 40 < row[0] < 600 and 170 < row[1] < 480
+            ]
+        if not cands:
+            continue
+        row = max(cands, key=lambda q: q[3])
+        h = float(row[3])
+        h_main[fi] = h
+        p = row[5:].reshape(17, 3)
+        if p[5, 2] > 0.4 and p[6, 2] > 0.4:
+            dx = float(p[6, 0] - p[5, 0]) / (h + 1e-6)
+            if dx > 0.05:
+                fdir[fi] = 1
+            elif dx < -0.05:
+                fdir[fi] = -1
+    return fdir, h_main
+
+
+def _extend_rear_view_tails(
+    spans, frames, impacts, raw, pickup_bow, duration, *, imp_rate
+):
+    """Extend rear-view rally tails across back-court h_cap shots and facing-net exchanges."""
+    if not spans or not (0.01 < imp_rate < 0.16):
+        return spans
+    n = len(frames)
+    seats = static_seats(frames)
+    fdir, h_main = _center_player_facing_and_h(frames, seats)
+    valid_h = h_main[h_main > 0]
+    if len(valid_h) < 50:
+        return spans
+    in_rally_f = []
+    for a, b in spans:
+        i, j = max(0, int(round(a * FPS))), min(n, int(round(b * FPS)))
+        in_rally_f.extend(fdir[i:j][fdir[i:j] != 0].tolist())
+    if len(in_rally_f) < 20 or float(np.mean([x > 0 for x in in_rally_f])) < 0.65:
+        return spans
+
+    med_h = float(np.median(valid_h))
+    h_cap = 1.55 * med_h
+    strong_persp = (
+        float(np.percentile(valid_h, 95)) / max(float(np.percentile(valid_h, 15)), 1.0)
+    ) >= 1.65
+
+    out = []
+    for idx, (a, b) in enumerate(spans):
+        next_a = spans[idx + 1][0] if idx + 1 < len(spans) else duration
+        cur_j = min(n, int(round(b * FPS)))
+        max_j = min(
+            n, int(round(min(duration, next_a - 0.4) * FPS)), cur_j + int(5.5 * FPS)
+        )
+        used_big = False
+        while cur_j < max_j:
+            if h_main[cur_j] == 0:
+                prev_h = h_main[max(0, cur_j - 3) : cur_j]
+                prev_pos = prev_h[prev_h > 0]
+                at_far_net = bool(prev_pos.size and float(prev_pos[-1]) <= 85.0)
+                if not at_far_net or (
+                    cur_j + 4 <= n and not np.any(h_main[cur_j : cur_j + 4] > 0)
+                ):
+                    break
+            if cur_j + 1 < n and fdir[cur_j] < 0 and fdir[cur_j + 1] < 0:
+                break
+            if pickup_bow is not None and pickup_bow[cur_j] > 0.5:
+                break
+
+            # 1) Back-court near_big jump-smash / deep clear right at tail
+            win_big = slice(cur_j, min(max_j, cur_j + 5))
+            h_win = h_main[win_big]
+            imp_win = impacts[win_big]
+            if (
+                not used_big
+                and len(h_win) >= 2
+                and float(h_win.max()) > h_cap
+                and float(imp_win.max()) > 0.65
+                and not (cur_j > 0 and fdir[cur_j - 1] < 0 and fdir[cur_j] < 0)
+                and float(h_main[cur_j]) <= h_cap * 1.65
+            ):
+                imp_pos = np.flatnonzero(imp_win > 0.65)
+                adv = min(max_j, cur_j + int(imp_pos[-1]) + 4)
+                used_big = True
+                if adv > cur_j:
+                    cur_j = adv
+                    continue
+
+            # 2) Strong-perspective rear-view net-zone / depth-sprint continuation while facing net
+            if strong_persp:
+                win = slice(cur_j, min(max_j, cur_j + 9))
+                imp_pos = np.flatnonzero(impacts[win] > 0.65)
+                if imp_pos.size:
+                    k_hit = cur_j + int(imp_pos[0])
+                    seg_f = fdir[cur_j : k_hit + 1]
+                    seg_h = h_main[cur_j : k_hit + 1]
+                    seg_bow = (
+                        pickup_bow[cur_j : k_hit + 1]
+                        if pickup_bow is not None
+                        else np.zeros(1)
+                    )
+                    h_pos = seg_h[seg_h > 0]
+                    at_tiny_net = bool(h_pos.size and float(np.median(h_pos)) <= 85.0)
+                    left_court = (
+                        len(h_pos) == 0
+                        or (bool(np.any(seg_h == 0)) and not at_tiny_net)
+                        or (len(seg_h) >= 4 and float(np.mean(seg_h == 0)) > 0.65)
+                    )
+                    turned_cam = int(np.sum(seg_f < 0)) >= 2
+                    in_net = bool(
+                        h_pos.size and float(np.median(h_pos)) <= 0.92 * med_h
+                    )
+                    depth_move = bool(
+                        h_pos.size >= 2
+                        and abs(np.log(float(h_pos[-1]) / float(h_pos[0]))) >= 0.15
+                    )
+                    if (
+                        not left_court
+                        and not turned_cam
+                        and not np.any(seg_bow > 0.5)
+                        and bool(np.any(seg_f > 0))
+                        and (in_net or depth_move)
+                    ):
+                        cur_j = min(max_j, k_hit + 3)
+                        continue
+                if (
+                    cur_j + 4 <= max_j
+                    and fdir[cur_j] > 0
+                    and 0 < h_main[cur_j] <= 0.92 * med_h
+                ):
+                    w_r = raw[cur_j : min(max_j, cur_j + 8)]
+                    r_pos = np.flatnonzero(w_r >= 0.55)
+                    if r_pos.size:
+                        k_r = cur_j + int(r_pos[-1])
+                        if not np.any(fdir[cur_j : k_r + 1] < 0) and not np.any(
+                            h_main[cur_j : k_r + 1] == 0
+                        ):
+                            cur_j = min(max_j, k_r + 3)
+                            continue
+            break
+        out.append((a, round(min(duration, max(b, cur_j / FPS)), 3)))
+    return out
 
 
 def _post_still_depth_bursts(

@@ -383,3 +383,107 @@ class TestRallyCut(unittest.TestCase):
         self.assertEqual(len(rec), 1)
         self.assertLessEqual(rec[0][0], 3.8)
         self.assertGreaterEqual(rec[0][1], 4.6)
+
+    def test_refine_fixed_cam_bridges_backcourt_excursion_and_drops_mopper(self):
+        from rallycut.detect import _refine_fixed_cam
+
+        def pose_box(x, y, h):
+            row = np.zeros(56, dtype=np.float32)
+            row[:5] = [x, y, 0.35 * h, h, 0.95]
+            return row
+
+        # 180 frames (36s): median player h=100 -> h_cap=155.
+        # Span 1 [2..6s] & Span 2 [7..11s] separated by 1s back-court smash (h=220 > h_cap + impact) -> merged.
+        # Span 3 [14..18s] & Span 4 [21..25s]: audio-active rallies so frac_imp50=0.75 >= 0.70.
+        # Span 5 [28..30.5s]: silent mopper walk (imp=0, ps=0.70, pe=0.62, wk=0.20) -> dropped.
+        n = 180
+        frames = [[pose_box(320, 320, 100)] for _ in range(n)]
+        for k in range(30, 36):
+            frames[k] = [pose_box(310, 320, 220)]
+        impacts = np.zeros(n)
+        impacts[15] = 0.90
+        impacts[32] = 0.95
+        impacts[45] = 0.85
+        impacts[80] = 0.88
+        impacts[115] = 0.90
+        raw = np.full(n, 0.80)
+        smooth = np.full(n, 0.70)
+        wrists = np.full(n, 0.05)
+        n_core = np.full(n, 2, dtype=int)
+        p_start = np.full(n, 0.95)
+        p_end = np.full(n, 0.95)
+        all_walk = np.zeros(n)
+        max_arms = np.full(n, 0.10)
+        pickup_bow = np.zeros(n)
+        all_still = np.zeros(n)
+        # Span 5 mopper features
+        p_start[140:153] = 0.70
+        p_end[140:153] = 0.62
+        all_walk[140:153] = 0.20
+        out = _refine_fixed_cam(
+            [(2.0, 6.0), (7.0, 11.0), (14.0, 18.0), (21.0, 25.0), (28.0, 30.5)],
+            frames,
+            impacts,
+            raw,
+            smooth,
+            wrists,
+            n_core,
+            p_start,
+            p_end,
+            all_walk,
+            max_arms,
+            pickup_bow,
+            all_still,
+            n / 5.0,
+            1.0,
+            0.7,
+        )
+        self.assertEqual(out, [(2.0, 11.0), (14.0, 18.0), (21.0, 25.0)])
+
+    def test_extend_rear_view_tails_keeps_backcourt_smash_and_stops_on_turn(self):
+        from rallycut.detect import _extend_rear_view_tails
+
+        def pose_facing(x, h, facing_net=True):
+            row = np.zeros(56, dtype=np.float32)
+            row[:5] = [x, 320, 0.35 * h, h, 0.95]
+            p = row[5:].reshape(17, 3)
+            p[:, 2] = 0.95
+            dx = 0.12 * h if facing_net else -0.12 * h
+            p[5, :2] = [x - dx, 280]
+            p[6, :2] = [x + dx, 280]
+            return row
+
+        # 100 frames (20s): rear-view court where near player faces net (med_h ~105).
+        # Rally ends tentatively at 6.0s (frame 30), but player jumps at back court (h=220)
+        # with impact at 6.4s (frame 32) and continues facing net at 7.4s (frame 37),
+        # then turns to face camera at 8.0s (frame 40..42) -> stops cleanly around 8.0s.
+        n = 100
+        frames = [
+            [pose_facing(320, 75 if i % 4 == 0 else 110, True)] for i in range(n)
+        ]
+        frames[31] = [pose_facing(310, 190, True)]
+        frames[32] = [pose_facing(300, 230, True)]
+        frames[33] = [pose_facing(310, 180, True)]
+        for i in range(34, 40):
+            frames[i] = [pose_facing(320, 82, True)]
+        for i in range(40, 50):
+            frames[i] = [pose_facing(320, 130, False)]
+        impacts = np.zeros(n)
+        impacts[15] = 0.90
+        impacts[32] = 0.95
+        impacts[37] = 0.85
+        impacts[44] = 0.90  # post-turn adjacent-court impact must be ignored
+        raw = np.full(n, 0.20)
+        pickup_bow = np.zeros(n)
+        out = _extend_rear_view_tails(
+            [(2.0, 6.0)],
+            frames,
+            impacts,
+            raw,
+            pickup_bow,
+            n / 5.0,
+            imp_rate=0.04,
+        )
+        self.assertEqual(len(out), 1)
+        self.assertGreaterEqual(out[0][1], 7.6)
+        self.assertLessEqual(out[0][1], 8.2)
