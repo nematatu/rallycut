@@ -159,11 +159,9 @@ python -m rallycut "試合.mp4" --model /path/to/model.onnx
 
 ---
 
-## 6. テスト・検証履歴
+## 6. テスト
 
 ```bash
-# 全単体・回帰テストを実行（37テスト）
+# 全単体・回帰テストを実行（33テスト）
 python -m unittest discover -s tests -v
 ```
-
-バージョンごとの詳細な研究記録（RC01〜RC17）は [research/PROGRESS.md](../research/PROGRESS.md) を参照してください。

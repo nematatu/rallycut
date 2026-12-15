@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added `--lang {en,ja}`, `--quiet` / `-q`, and `--version` CLI flags, plus the `rallycut` console entry point in `pyproject.toml`.
 - **OSS repository infrastructure**:
   - Unified repository, package, docs, and CLI naming under `rallycut`, and added MIT `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub Actions CI, and Issue/PR templates.
-- **Regression test suite**: Expanded to 37 unit and integration tests covering fixed-camera, rear-view tail extension, and multi-camera broadcast edge cases.
+- **Regression test suite**: 33 unit and integration tests covering fixed-camera, rear-view tail extension, and multi-camera broadcast edge cases.
 
 ### Changed
 - **BWF multi-camera broadcast support (RC14–RC15)**: 80th-percentile RGB L1 scene clustering resilient to LED ad boards, tracker resets at camera cuts, 0.1s cut-boundary clamping, and Apple Silicon `CoreMLExecutionProvider` acceleration (average 7.48× realtime end-to-end).

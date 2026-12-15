@@ -116,7 +116,7 @@ Evaluated with zero per-video hardcoding at **IoU ≥ 0.50** across **63 public 
 | **Combined 62-video benchmark** | **62** | **395** | **100.0%** | **0 / 0 / 0 / 0** | **95.0%** | **0.35s / 0.40s** |
 | Full BWF World Championships match (44.2 min) | 1 | 71 pts | **100.0%** | 0 / 0 / 0 / 0 | 72.3% cut | — |
 
-⚡ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [research/PROGRESS.md](research/PROGRESS.md) for the full log.
+⚡ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [docs/guide.md](docs/guide.md) for detailed results.
 
 ---
 
@@ -135,8 +135,7 @@ rallycut/
 ├── pose.py        # YOLOv8n-pose (ONNX / CoreML) pose extraction
 └── scenes.py      # Multi-camera main-angle clustering & replay/mopper filtering
 docs/              # Guides, visual assets & setup docs
-research/          # Benchmark scripts & RC01–RC17 research log
-tests/             # Unit & integration tests (37 tests)
+tests/             # Unit & integration tests (33 tests)
 ```
 
 ```bash
