@@ -6,7 +6,7 @@
 完全ローカル · PyTorch 不要（約 13 MB ONNX） · Apple Silicon CoreML & CPU 対応
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
-[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
+[![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776ab.svg)](https://www.python.org/downloads/)
 [![PyPI](https://img.shields.io/pypi/v/rallycut.svg)](https://pypi.org/project/rallycut/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](../LICENSE)
 
@@ -55,7 +55,7 @@
 
 ## ⚡ クイックスタート
 
-**Python 3.11 / 3.12** と **FFmpeg / ffprobe**（macOS: `brew install ffmpeg`）が必要です。
+**Python 3.11〜3.13** と **FFmpeg / ffprobe**（macOS: `brew install ffmpeg`）が必要です。
 
 ```bash
 # PyPI から 1 行インストール（uv または pip）

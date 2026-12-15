@@ -6,15 +6,15 @@
 100% local · Zero PyTorch (`~13 MB` ONNX) · Apple Silicon CoreML & CPU
 
 [![CI](https://github.com/nematatu/rallycut/actions/workflows/ci.yml/badge.svg)](https://github.com/nematatu/rallycut/actions/workflows/ci.yml)
-[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776ab.svg)](https://www.python.org/downloads/)
+[![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776ab.svg)](https://www.python.org/downloads/)
 [![PyPI](https://img.shields.io/pypi/v/rallycut.svg)](https://pypi.org/project/rallycut/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](https://github.com/nematatu/rallycut/blob/main/LICENSE)
 
-**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/guide.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc17)
+**English** · [日本語](https://github.com/nematatu/rallycut/blob/main/docs/README.ja.md) · [Full Guide](https://github.com/nematatu/rallycut/blob/main/docs/guide.md) · [macOS Setup](https://github.com/nematatu/rallycut/blob/main/docs/setup.md) · [Benchmarks](#-benchmarks-rc17)
 
 <br />
 
-<img src="docs/assets/hero.gif" alt="RallyCut automatically cuts dead time between badminton rallies and ripples active rallies together" width="100%" />
+<img src="https://raw.githubusercontent.com/nematatu/rallycut/main/docs/assets/hero.gif" alt="RallyCut automatically cuts dead time between badminton rallies and ripples active rallies together" width="100%" />
 
 </div>
 
@@ -25,7 +25,7 @@
 One command removes walking, shuttle pickups, court moppers, replays, and intervals — keeping only active rallies with frame-accurate audio sync:
 
 <p align="center">
-  <img src="docs/assets/cli-demo.gif" alt="Running rallycut match.mp4 in the terminal with live progress bars and previewing the resulting pure-rally match.rallies.mp4" width="100%" />
+  <img src="https://raw.githubusercontent.com/nematatu/rallycut/main/docs/assets/cli-demo.gif" alt="Running rallycut match.mp4 in the terminal with live progress bars and previewing the resulting pure-rally match.rallies.mp4" width="100%" />
 </p>
 
 ---
@@ -55,7 +55,7 @@ Most existing badminton rally cutters either lock you into paid/iOS-only apps, r
 
 ## ⚡ Quick Start
 
-Requires **Python 3.11 or 3.12** and **FFmpeg / ffprobe** (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian).
+Requires **Python 3.11–3.13** and **FFmpeg / ffprobe** (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg` on Ubuntu/Debian).
 
 ```bash
 # Install from PyPI (uv or pip)
@@ -83,7 +83,7 @@ rallycut match.mp4 --quiet                    # Suppress progress bars (for scri
 <details>
 <summary>💻 Install with <code>pip</code> or clone from source</summary>
 
-**With `pip` (Python 3.11 or 3.12):**
+**With `pip` (Python 3.11–3.13):**
 
 ```bash
 python3.12 -m venv .venv
@@ -110,7 +110,7 @@ uv pip install -e .
 Automatically tracks active players while masking stationary officials/spectators and filtering replays, moppers, and shuttle pickups *(extreme net-post partial-court angles are excluded as out of scope)*.
 
 <p align="center">
-  <img src="docs/assets/multi-angle-showcase.jpg" alt="Real footage across 6 camera angles showing tracked players and auto-masked seated officials/spectators" width="100%" />
+  <img src="https://raw.githubusercontent.com/nematatu/rallycut/main/docs/assets/multi-angle-showcase.jpg" alt="Real footage across 6 camera angles showing tracked players and auto-masked seated officials/spectators" width="100%" />
 </p>
 
 ---
@@ -127,7 +127,7 @@ Evaluated with zero per-video hardcoding at **IoU ≥ 0.50** across **63 public 
 | **Combined 62-video benchmark** | **62** | **395** | **100.0%** | **0 / 0 / 0 / 0** | **95.0%** | **0.35s / 0.40s** |
 | Full BWF World Championships match (44.2 min) | 1 | 71 pts | **100.0%** | 0 / 0 / 0 / 0 | 72.3% cut | — |
 
-⚡ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [docs/guide.md](docs/guide.md) for detailed results.
+⚡ End-to-end CLI speed across 8 diverse 3-minute videos (CoreML + 720p H.264/AAC encode): **7.48× realtime average** (6.06×–11.86×), **≤ 0.3 ms A/V sync drift**. See [docs/guide.md](https://github.com/nematatu/rallycut/blob/main/docs/guide.md) for detailed results.
 
 ---
 
@@ -159,5 +159,5 @@ python -m unittest discover -s tests -v
 
 ## 📄 License
 
-- Source code: [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).
+- Source code: [MIT License](https://github.com/nematatu/rallycut/blob/main/LICENSE). See [CONTRIBUTING.md](https://github.com/nematatu/rallycut/blob/main/CONTRIBUTING.md), [CODE_OF_CONDUCT.md](https://github.com/nematatu/rallycut/blob/main/CODE_OF_CONDUCT.md), [SECURITY.md](https://github.com/nematatu/rallycut/blob/main/SECURITY.md), and [CHANGELOG.md](https://github.com/nematatu/rallycut/blob/main/CHANGELOG.md).
 - `rallycut` downloads [Xenova/yolov8n-pose (ONNX)](https://huggingface.co/Xenova/yolov8n-pose) weights at runtime (not bundled). Check Ultralytics YOLOv8 license terms if redistributing model weights.
