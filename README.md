@@ -10,7 +10,7 @@
 [![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 
-**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/rallycut.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc17)
+**English** · [日本語](docs/README.ja.md) · [Full Guide](docs/guide.md) · [macOS Setup](docs/setup.md) · [Benchmarks](#-benchmarks-rc17)
 
 <br />
 
@@ -135,8 +135,8 @@ rallycut/
 ├── pose.py        # YOLOv8n-pose (ONNX / CoreML) pose extraction
 └── scenes.py      # Multi-camera main-angle clustering & replay/mopper filtering
 docs/              # Guides, visual assets & setup docs
-research/          # Benchmark scripts & RC01–RC16 research log
-tests/             # Unit & integration tests (34 tests)
+research/          # Benchmark scripts & RC01–RC17 research log
+tests/             # Unit & integration tests (37 tests)
 ```
 
 ```bash

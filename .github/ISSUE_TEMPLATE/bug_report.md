@@ -12,7 +12,7 @@ A clear and concise description of what went wrong.
 - OS: (e.g., macOS 15 Apple Silicon, Ubuntu 24.04, Windows 11)
 - Python version: (`python --version`)
 - FFmpeg version: (`ffmpeg -version | head -n 1`)
-- RallyCut version: (`python -m rallycut --version`)
+- RallyCut version: (`rallycut --version`)
 
 ## Command & Logs
 ```text

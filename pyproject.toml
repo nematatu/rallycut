@@ -54,7 +54,7 @@ rallycut = "rallycut.__main__:main"
 Homepage = "https://github.com/nematatu/rallycut"
 Repository = "https://github.com/nematatu/rallycut"
 Issues = "https://github.com/nematatu/rallycut/issues"
-Documentation = "https://github.com/nematatu/rallycut/blob/main/docs/rallycut.md"
+Documentation = "https://github.com/nematatu/rallycut/blob/main/docs/guide.md"
 
 [tool.setuptools.packages.find]
 include = ["rallycut*"]

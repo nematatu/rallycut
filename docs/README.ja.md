@@ -10,7 +10,7 @@
 [![Version](https://img.shields.io/badge/version-0.2.0-1f6feb.svg)](../CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](../LICENSE)
 
-[English](../README.md) · **日本語** · [詳細ガイド](rallycut.md) · [macOS 環境構築](setup.md) · [ベンチマーク](#-ベンチマークrc17)
+[English](../README.md) · **日本語** · [詳細ガイド](guide.md) · [macOS 環境構築](setup.md) · [ベンチマーク](#-ベンチマークrc17)
 
 <br />
 
@@ -105,4 +105,4 @@ rallycut match.mp4 --quiet                    # 進捗バーを非表示
 | **全 62 ベンチマーク合計** | **62本** | **395** | **100.0%** | **0 / 0 / 0 / 0** | **95.0%** | **0.35秒 / 0.40秒** |
 | フル尺 BWF 世界選手権（44.2分） | 1本 | 71 pt | **100.0%** | 0 / 0 / 0 / 0 | 72.3% 削減 | — |
 
-⚡ 実 CLI 出力速度（新規多画角 8 本・計 24 分・CoreML + 720p 再エンコード込み）：**平均 7.48 倍速**（6.06×〜11.86×）、**最大 A/V 同期誤差 0.0003 秒**。詳細は [rallycut.md](rallycut.md) および [research/PROGRESS.md](../research/PROGRESS.md) を参照してください。
+⚡ 実 CLI 出力速度（新規多画角 8 本・計 24 分・CoreML + 720p 再エンコード込み）：**平均 7.48 倍速**（6.06×〜11.86×）、**最大 A/V 同期誤差 0.0003 秒**。詳細は [guide.md](guide.md) および [research/PROGRESS.md](../research/PROGRESS.md) を参照してください。
