@@ -81,7 +81,18 @@ def probe_meta(video):
 
 
 def expression(ranges):
-    return "+".join(f"between(n,{a},{b - 1})" for a, b in ranges)
+    """Select sorted, non-overlapping half-open frame ranges."""
+
+    # A long sum of between() terms can exceed FFmpeg's expression depth
+    # limit. Split at the first frame of the right half to keep depth logarithmic.
+    def build(lo, hi):
+        if hi - lo == 1:
+            a, b = ranges[lo]
+            return f"between(n,{a},{b - 1})"
+        mid = (lo + hi) // 2
+        return f"if(lt(n,{ranges[mid][0]}),{build(lo, mid)},{build(mid, hi)})"
+
+    return build(0, len(ranges)) if ranges else ""
 
 
 def render(video, output, spans, fps, audio, progress=None):
@@ -116,6 +127,9 @@ def render(video, output, spans, fps, audio, progress=None):
         else:
             # Use asplit + atrim + concat instead of aselect to avoid FFmpeg 8.0/8.0.1
             # upstream bug #20949 where aselect passes through unselected audio frames.
+            # Feed the split in 250 ms blocks at 48 kHz to reduce per-branch
+            # overhead on long matches. Keep the final partial block unpadded.
+            base_audio += ",asetnsamples=n=12000:p=0"
             splits = "".join(f"[asrc{i}]" for i in range(len(millis)))
             trims = [
                 f"[asrc{i}]atrim=start_sample={lo * 48}:end_sample={hi * 48},"

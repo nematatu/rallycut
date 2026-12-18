@@ -146,7 +146,7 @@ rallycut/
 ├── pose.py        # YOLOv8n-pose (ONNX / CoreML) pose extraction
 └── scenes.py      # Multi-camera main-angle clustering & replay/mopper filtering
 docs/              # Guides, visual assets & setup docs
-tests/             # Unit & integration tests (33 tests)
+tests/             # Unit & integration tests
 ```
 
 ```bash

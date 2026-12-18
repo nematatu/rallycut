@@ -186,11 +186,10 @@ class TestRallyCut(unittest.TestCase):
         self.assertGreaterEqual(trimmed[0][0], 2.5)
         self.assertLessEqual(trimmed[0][0], 3.6)
 
-    def test_join(self):
+    def render_colors(self, video_filter, seconds, spans):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "試合 1.mp4"
             dest = src.with_name("joined.mp4")
-            # Keep black and blue, drop the red interval. Check color and duration.
             subprocess.run(
                 [
                     "ffmpeg",
@@ -199,16 +198,11 @@ class TestRallyCut(unittest.TestCase):
                     "-f",
                     "lavfi",
                     "-i",
-                    (
-                        "color=black:s=160x90:r=30000/1001:d=1[b];"
-                        "color=red:s=160x90:r=30000/1001:d=1[r];"
-                        "color=blue:s=160x90:r=30000/1001:d=1[u];"
-                        "[b][r][u]concat=n=3:v=1:a=0"
-                    ),
+                    video_filter,
                     "-f",
                     "lavfi",
                     "-i",
-                    "sine=duration=3",
+                    f"sine=duration={seconds}",
                     "-c:v",
                     "libx264",
                     "-r",
@@ -218,7 +212,7 @@ class TestRallyCut(unittest.TestCase):
                 check=True,
             )
             _, fps, audio = probe(src)
-            render(src, dest, [(0, 0.9), (2.1, 3)], fps, audio)
+            render(src, dest, spans, fps, audio)
             info = json.loads(
                 subprocess.check_output(
                     [
@@ -232,8 +226,11 @@ class TestRallyCut(unittest.TestCase):
                     ]
                 )
             )
-            for stream in info["streams"]:
-                self.assertAlmostEqual(float(stream["duration"]), 1.8, delta=0.01)
+            streams = info["streams"]
+            self.assertEqual([s["codec_type"] for s in streams], ["video", "audio"])
+            expected = sum(b - a for a, b in spans)
+            for stream in streams:
+                self.assertAlmostEqual(float(stream["duration"]), expected, delta=0.01)
             pixels = subprocess.check_output(
                 [
                     "ffmpeg",
@@ -250,11 +247,36 @@ class TestRallyCut(unittest.TestCase):
                     "-",
                 ]
             )
-            a = np.frombuffer(pixels, np.uint8).reshape(-1, 3)
-            self.assertEqual(len(a), 54)
-            self.assertTrue(a[:27].max() < 20)
-            self.assertTrue(a[27:, 2].min() > 230)
-            self.assertTrue(a[:, 0].max() < 20)
+            return np.frombuffer(pixels, np.uint8).reshape(-1, 3)
+
+    def test_join(self):
+        # Keep black and blue, drop the red interval. Check color and duration.
+        a = self.render_colors(
+            "color=black:s=160x90:r=30000/1001:d=1[b];"
+            "color=red:s=160x90:r=30000/1001:d=1[r];"
+            "color=blue:s=160x90:r=30000/1001:d=1[u];"
+            "[b][r][u]concat=n=3:v=1:a=0",
+            3,
+            [(0, 0.9), (2.1, 3)],
+        )
+        self.assertEqual(len(a), 54)
+        self.assertTrue(a[:27].max() < 20)
+        self.assertTrue(a[27:, 2].min() > 230)
+        self.assertTrue(a[:, 0].max() < 20)
+
+    def test_join_many_rallies(self):
+        # A flat sum of over 100 between() terms fails to parse on FFmpeg 9.1.
+        # Keep both white frames in every group of four, dropping the black ones.
+        fps = 30000 / 1001
+        spans = [((4 * i + 1) / fps, (4 * i + 3) / fps) for i in range(151)]
+        pixels = self.render_colors(
+            "color=black:s=32x32:r=30000/1001:d=21,"
+            "drawbox=color=white:t=fill:enable='between(mod(n,4),1,2)'",
+            21,
+            spans,
+        )
+        self.assertEqual(len(pixels), 2 * len(spans))
+        self.assertGreater(pixels.min(), 230)
 
     def test_static_seats_and_seated_pose_filter(self):
         from rallycut.boundary import _on_seat, static_seats

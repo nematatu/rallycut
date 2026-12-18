@@ -96,6 +96,7 @@ python -m rallycut "試合.mp4" --model /path/to/model.onnx
 | `--version` | — | バージョンを表示して終了 |
 
 ### 出力仕様・終了コード
+- ラリーが多い長時間の動画でも、事前にファイルを分割する必要はありません。映像の選択条件を二分して組み立て、FFmpeg が解析する式の深さを抑えます。
 - 回転メタデータは FFmpeg で自動適用し、可変フレームレート（VFR）は近い固定フレームレート（CFR）へ変換します。FFmpeg 7〜9 のフィルタ指定仕様にも対応しています。
 - 終了コード：`0`＝正常終了、`2`＝ラリー未検出（既存出力は変更しません）、その他非 0＝引数／FFmpeg エラー。
 
@@ -164,6 +165,6 @@ python -m rallycut "試合.mp4" --model /path/to/model.onnx
 ## 6. テスト
 
 ```bash
-# 全単体・回帰テストを実行（33テスト）
+# 全単体・回帰テストを実行
 python -m unittest discover -s tests -v
 ```
