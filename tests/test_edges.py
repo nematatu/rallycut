@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from rallycut.detect import refine, short_returns
+from rallycut.detect import _short_exchanges, refine, short_returns
 
 
 class Edges(unittest.TestCase):
@@ -46,3 +46,68 @@ class Edges(unittest.TestCase):
         self.assertEqual(recover([(3, 7)]), [])
         self.wrists[:] = -0.3
         self.assertEqual(recover([]), [])
+
+
+class ShortExchanges(unittest.TestCase):
+    def setUp(self):
+        self.motion = np.zeros(60)
+        self.motion[20:26] = 0.42
+        self.hits = np.zeros(60)
+        self.hits[[20, 22, 25]] = 1
+        self.still = np.zeros(60)
+        self.still[10:20] = 1
+        self.walk = np.zeros(60)
+        self.bow = np.zeros(60)
+        self.players = np.full(60, 2)
+        self.play = np.zeros(60)
+        self.play[20:26] = 0.75
+
+    def recover(self, spans=(), before=1.0):
+        return _short_exchanges(
+            spans,
+            self.motion,
+            np.full(60, -0.04),
+            self.hits,
+            self.players,
+            self.play,
+            self.play,
+            self.still,
+            self.walk,
+            self.bow,
+            12,
+            before,
+            0.7,
+        )
+
+    def test_short_exchange_followed_by_pickup(self):
+        self.bow[28:32] = 1
+        np.testing.assert_allclose(self.recover(), [(3.0, 5.9)])
+        self.bow[22] = 1
+        self.assertEqual(self.recover(), [])
+
+    def test_stationary_partner_needs_strong_motion_and_reset(self):
+        self.still[20:27] = 1
+        self.assertEqual(self.recover(), [])
+        self.motion[22] = 0.7
+        np.testing.assert_allclose(self.recover(), [(3.0, 5.9)])
+        self.still[27:] = 1
+        self.assertEqual(self.recover(), [])
+
+    def test_ignore_walks_and_empty_court(self):
+        self.walk[20:26] = 1
+        self.assertEqual(self.recover(), [])
+        self.walk[:] = 0
+        self.players[10:20] = 0
+        self.assertEqual(self.recover(), [])
+
+    def test_ignore_one_sustained_sound_or_audio_without_play(self):
+        self.play[:] = 0
+        self.assertEqual(self.recover(), [])
+        self.play[20:26] = 0.75
+        self.hits[20:26] = 1
+        self.assertEqual(self.recover(), [])
+
+    def test_preserve_other_rallies_and_custom_padding(self):
+        self.assertEqual(self.recover([(3.5, 5)]), [])
+        self.assertEqual(self.recover([(0, 1.5)], before=3), [])
+        np.testing.assert_allclose(self.recover(before=0.4), [(3.6, 5.9)])

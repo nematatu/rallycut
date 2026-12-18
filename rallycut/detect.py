@@ -654,7 +654,88 @@ def detect(
             imp_rate=imp_rate,
         )
 
+    if is_fixed_cam and 0 < imp_rate < 0.25:
+        extra = _short_exchanges(
+            spans,
+            smooth,
+            wrists,
+            impacts,
+            n_core,
+            p_start,
+            p_end,
+            all_still,
+            all_walk,
+            pickup_bow,
+            duration,
+            before,
+            after,
+        )
+        if extra:
+            spans = _merge_sorted(spans + extra)
+
     return spans
+
+
+def _short_exchanges(
+    spans,
+    smooth,
+    wrists,
+    impacts,
+    n_core,
+    p_start,
+    p_end,
+    all_still,
+    all_walk,
+    pickup_bow,
+    duration,
+    before,
+    after,
+):
+    """Look for isolated serve/return sequences missed by the motion gates."""
+    # A stationary partner can hide the receiver's movement in the stillness
+    # mask. A lunge followed by a pickup can also look like sideline stretching.
+    # Check the exchange itself, independently of the trailing pickup.
+    context = 2 * FPS
+    occupied = np.zeros(len(smooth), dtype=bool)
+    for a, b in spans:
+        occupied[round(a * FPS) : round(b * FPS)] = True
+
+    extra = []
+    for hits in groups(np.flatnonzero(impacts > 0.65), FPS):
+        i, j = int(hits[0]), int(hits[-1]) + 1
+        # A single impact can straddle adjacent 200 ms audio bins.
+        if len(hits) < 3 or j - i > 3 * FPS or not np.any(np.diff(hits) > 1):
+            continue
+        if i < context or j + context > len(smooth):
+            continue
+        a, b = max(0.0, i / FPS - before), min(duration, j / FPS + after)
+        lo = min(i - context, round(a * FPS))
+        hi = max(j + context, round(b * FPS))
+        if occupied[lo:hi].any():
+            continue
+
+        setup = slice(i - context, i)
+        play = slice(i - 1, j + 1)
+        reset = slice(j, j + context)
+        if (
+            np.mean(n_core[setup] >= 2) < 0.6
+            or all_still[setup].mean() < 0.5
+            or all_still[reset].mean() >= 0.8
+            or all_walk[play].mean() > 0.2
+            or pickup_bow[play].any()
+        ):
+            continue
+        # Require stronger footwork if the foreground stayed still throughout.
+        peak_min = 0.65 if all_still[play].mean() > 0.8 else 0.30
+        if (
+            smooth[play].max() < peak_min
+            or wrists[play].max() < -0.10
+            or p_start[play].max() < 0.50
+            or p_end[play].max() < 0.50
+        ):
+            continue
+        extra.append((a, b))
+    return extra
 
 
 def _refine_fixed_cam(
