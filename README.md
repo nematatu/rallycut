@@ -75,10 +75,13 @@ Outputs `match.rallies.mp4` (joined rallies) and `match.rallies.json` (detected 
 rallycut match.mov -o edited.mp4              # Custom output path
 rallycut match.mp4 --in-place                 # Safely overwrite input .mp4 via temp file
 rallycut match.mp4 --analyze-only             # Export JSON timestamps only (skip encoding)
+rallycut match.mov --encoder h264_videotoolbox # Optional macOS hardware encoding
 rallycut match.mp4 --before 1.2 --after 0.8   # Adjust pre/post rally padding (seconds)
 rallycut match.mp4 --lang ja                  # Switch CLI progress output to Japanese
 rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)
 ```
+
+The default encoder is `libx264`. On supported Macs, `h264_videotoolbox` can shorten export time but may produce larger files. Both use the same rally detection and audio processing.
 
 <details>
 <summary>💻 Install with <code>pip</code> or clone from source</summary>

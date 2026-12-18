@@ -11,7 +11,7 @@ import numpy as np
 from . import __version__
 from .audio import attacks
 from .detect import detect
-from .media import probe_meta, render
+from .media import can_encode, probe_meta, render
 from .pose import FPS, extract
 from .scenes import camera_clusters
 
@@ -23,6 +23,7 @@ _TEXT = {
         "err_json_overwrite_input": "Cannot overwrite input video with JSON: {report}",
         "err_no_overwrite": "File already exists (remove --no-overwrite to replace): {target}",
         "err_ffmpeg": "FFmpeg and ffprobe are required on PATH",
+        "err_encoder": "VideoToolbox could not encode this input. Retry without --encoder.",
         "audio_yes": "audio",
         "audio_no": "no audio",
         "input": "Input: {name} ({res}{fps:.2f} fps, {dur}, {audio}, {size})",
@@ -59,6 +60,7 @@ _TEXT = {
         "err_json_overwrite_input": "入力ファイルにJSONを上書きできません: {report}",
         "err_no_overwrite": "上書きできません: {target}",
         "err_ffmpeg": "FFmpeg と ffprobe が必要です",
+        "err_encoder": "この入力では VideoToolbox を使えません。--encoder を外して再実行してください。",
         "audio_yes": "音声あり",
         "audio_no": "音声なし",
         "input": "入力: {name} ({res}{fps:.2f} fps, {dur}, {audio}, {size})",
@@ -232,6 +234,12 @@ def main():
     parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
     parser.add_argument("--model", type=Path, help="Path to local YOLOv8n-pose ONNX model")
     parser.add_argument(
+        "--encoder",
+        choices=("libx264", "h264_videotoolbox"),
+        default="libx264",
+        help="H.264 encoder (default: libx264). VideoToolbox on macOS may produce larger files.",
+    )
+    parser.add_argument(
         "--before",
         type=float,
         default=1.0,
@@ -305,13 +313,15 @@ def main():
                 parser.error(msg["err_no_overwrite"].format(target=target))
     if not all(shutil.which(name) for name in ("ffprobe", "ffmpeg")):
         parser.error(msg["err_ffmpeg"])
-
     output.parent.mkdir(exist_ok=True, parents=True)
     ui = _Reporter(msg, quiet=args.quiet)
     total_steps = 4 if args.analyze_only else 5
     run_started = time.perf_counter()
 
     meta = probe_meta(video)
+    if not args.analyze_only and args.encoder != "libx264":
+        if not can_encode(video, args.encoder):
+            parser.error(msg["err_encoder"])
     duration = meta["duration"]
     fps = meta["fps"]
     audio = meta["audio"]
@@ -366,9 +376,16 @@ def main():
     # Step 3: Rally detection
     ui.step(3, total_steps, msg["step_detect"])
     det_started = time.perf_counter()
-    cam_mode = msg["cam_multi"] if camera_clusters(thumbnails) else msg["cam_fixed"]
+    clusters = camera_clusters(thumbnails)
+    cam_mode = msg["cam_multi"] if clusters else msg["cam_fixed"]
     spans = detect(
-        poses, hits, duration, args.before, args.after, thumbnails=thumbnails
+        poses,
+        hits,
+        duration,
+        args.before,
+        args.after,
+        thumbnails=thumbnails,
+        clusters=clusters,
     )
     det_elapsed = time.perf_counter() - det_started
     if not spans:
@@ -399,6 +416,8 @@ def main():
     data = {"duration": duration, "kept_seconds": seconds, "intervals": spans}
     if not args.analyze_only:
         codec_label = "H.264 / AAC" if audio else "H.264"
+        if args.encoder == "h264_videotoolbox":
+            codec_label += " · VideoToolbox"
         ui.step(4, total_steps, msg["step_render"].format(codec=codec_label))
         ren_started = time.perf_counter()
         render(
@@ -408,6 +427,7 @@ def main():
             fps,
             audio,
             progress=lambda cur, tot: ui.progress(cur, tot, ren_started),
+            encoder=args.encoder,
         )
         ui.progress(seconds, seconds, ren_started, force=True)
         ui.step(5, total_steps, msg["step_json"])

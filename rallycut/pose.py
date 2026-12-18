@@ -86,8 +86,8 @@ def extract(
         "-nostdin",
         "-v",
         "error",
-        "-threads",
-        "2",
+        "-threads:v",
+        "0",
         "-i",
         str(video),
         "-map",
@@ -101,6 +101,7 @@ def extract(
         "-",
     ]
     poses = []
+    tensor = np.empty((1, 3, 640, 640), dtype=np.float32)
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
         try:
             while data := proc.stdout.read(640 * 640 * 3):
@@ -112,9 +113,7 @@ def extract(
                     thumbnails.append(
                         tiles.mean(axis=(1, 3), dtype=np.float32).astype(np.uint8)
                     )
-                tensor = np.ascontiguousarray(
-                    rgb.transpose(2, 0, 1)[None], dtype=np.float32
-                )
+                tensor[0] = rgb.transpose(2, 0, 1)
                 tensor /= 255
                 poses.append(people(session.run(None, {key: tensor})[0]))
                 if progress and len(poses) % FPS == 0:

@@ -8,6 +8,8 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
+_PAD_EVEN = "pad=ceil(iw/2)*2:ceil(ih/2)*2"
+
 
 def _filter_complex_file_flag():
     """Return the FFmpeg flag to load -filter_complex from a file.
@@ -95,7 +97,60 @@ def expression(ranges):
     return build(0, len(ranges)) if ranges else ""
 
 
-def render(video, output, spans, fps, audio, progress=None):
+def _encoder_args(encoder):
+    if encoder == "h264_videotoolbox":
+        return [
+            "-c:v",
+            encoder,
+            "-profile:v",
+            "high",
+            "-q:v",
+            "68",
+            "-pix_fmt",
+            "nv12",
+        ]
+    if encoder != "libx264":
+        raise ValueError(f"Unknown encoder: {encoder}")
+    return [
+        "-c:v",
+        encoder,
+        "-preset",
+        "veryfast",
+        "-crf",
+        "19",
+        "-pix_fmt",
+        "yuv420p",
+        "-threads",
+        str(min(6, max(3, os.cpu_count() or 3))),
+    ]
+
+
+def can_encode(video, encoder):
+    """Check hardware availability with a real frame before pose inference."""
+    result = subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-i",
+            str(video),
+            "-map",
+            "0:V:0",
+            "-frames:v",
+            "1",
+            "-vf",
+            _PAD_EVEN,
+            *_encoder_args(encoder),
+            "-f",
+            "null",
+            "-",
+        ]
+    )
+    return result.returncode == 0
+
+
+def render(video, output, spans, fps, audio, progress=None, *, encoder="libx264"):
     output = Path(output)
     # Use integer frame indices on both paths. Carry fractional milliseconds
     # across cuts so AAC rounding cannot accumulate over a long match.
@@ -111,7 +166,7 @@ def render(video, output, spans, fps, audio, progress=None):
     target_seconds = total / float(fps) if total > 0 else 0.0
     vf = (
         f"[0:V:0]fps={fps}:start_time=0,select='{expression(frames)}',"
-        f"setpts=N,pad=ceil(iw/2)*2:ceil(ih/2)*2[v]"
+        f"setpts=N,{_PAD_EVEN}[v]"
     )
     if audio:
         base_audio = (
@@ -151,8 +206,8 @@ def render(video, output, spans, fps, audio, progress=None):
             "-nostdin",
             "-v",
             "error",
-            "-threads",
-            "2",
+            "-threads:v",
+            "0",
             "-to",
             str(spans[-1][1] + 0.1),
             "-i",
@@ -163,16 +218,7 @@ def render(video, output, spans, fps, audio, progress=None):
             "[v]",
             "-r",
             str(fps),
-            "-c:v",
-            "libx264",
-            "-preset",
-            "veryfast",
-            "-crf",
-            "19",
-            "-pix_fmt",
-            "yuv420p",
-            "-threads",
-            str(min(6, max(3, os.cpu_count() or 3))),
+            *_encoder_args(encoder),
         ]
         if audio:
             cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "160k"]

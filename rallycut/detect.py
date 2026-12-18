@@ -185,10 +185,13 @@ def groups(indices, gap):
         yield from np.split(indices, np.flatnonzero(np.diff(indices) > gap) + 1)
 
 
-def detect(frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None):
+def detect(
+    frames, impacts, duration, before=1.0, after=0.7, *, thumbnails=None, clusters=None
+):
     if not frames:
         return []
-    clusters = camera_clusters(thumbnails)
+    if clusters is None:
+        clusters = camera_clusters(thumbnails)
     is_fixed_cam = not clusters
     raw, wrists, edge, n_core, far_boost = _court_signals(
         frames, is_fixed_cam=is_fixed_cam
