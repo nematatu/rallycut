@@ -46,3 +46,6 @@ timeline.html
 .idea/
 .vscode/
 *.swp
+
+# Local analysis projects
+*.rallycut/

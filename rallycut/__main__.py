@@ -12,7 +12,8 @@ from . import __version__
 from .audio import attacks
 from .detect import detect
 from .media import auto_decode_format, can_encode, probe_meta, render, use_seek_video
-from .pose import FPS, extract
+from .pose import FPS, extract, weights
+from .project import Project
 from .scenes import camera_clusters
 
 _TEXT = {
@@ -27,6 +28,7 @@ _TEXT = {
         "audio_yes": "audio",
         "audio_no": "no audio",
         "input": "Input: {name} ({res}{fps:.2f} fps, {dur}, {audio}, {size})",
+        "reuse": "Reusing pose and audio features from {folder}",
         "step_pose": "Preparing pose model & analyzing video ({fps} fps)...",
         "backend": "      Backend: {label}",
         "downloading": "      Downloading model",
@@ -64,6 +66,7 @@ _TEXT = {
         "audio_yes": "音声あり",
         "audio_no": "音声なし",
         "input": "入力: {name} ({res}{fps:.2f} fps, {dur}, {audio}, {size})",
+        "reuse": "保存済みの姿勢・音声解析を再利用します（{folder}）",
         "step_pose": "姿勢モデルを準備し、映像を解析中 ({fps} fps)...",
         "backend": "      推論バックエンド: {label}",
         "downloading": "      モデル取得中",
@@ -225,6 +228,46 @@ class _Reporter:
         sys.stderr.flush()
 
 
+def _analyze(video, args, ui, meta, decode_format):
+    msg = _TEXT[args.lang]
+    total_steps = 4 if args.analyze_only else 5
+    duration = meta["duration"]
+    # Step 1: Model setup + Pose extraction
+    ui.step(1, total_steps, msg["step_pose"].format(fps=FPS))
+    thumbnails = []
+    pose_started = [time.perf_counter()]
+
+    def _on_session(provider):
+        ui.log(msg["backend"].format(label=_provider_label(provider)))
+        pose_started[0] = time.perf_counter()
+
+    poses = extract(
+        video,
+        args.model,
+        lambda t: ui.progress(t, duration, pose_started[0]),
+        thumbnails=thumbnails,
+        on_session=_on_session,
+        download_progress=ui.download,
+        decode_format=decode_format,
+    )
+    ui.progress(duration, duration, pose_started[0], force=True)
+
+    # Step 2: Audio onset extraction
+    ui.step(2, total_steps, msg["step_audio"])
+    if meta["audio"]:
+        audio_started = time.perf_counter()
+        hits = attacks(
+            video,
+            len(poses),
+            progress=lambda t: ui.progress(t, duration, audio_started),
+        )
+        ui.progress(duration, duration, audio_started, force=True)
+    else:
+        hits = np.zeros(len(poses))
+        ui.log(msg["no_audio_skip"])
+    return poses, thumbnails, hits
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="rallycut",
@@ -232,6 +275,8 @@ def main():
     )
     parser.add_argument("video", type=Path, help="Input video file (.mp4, .mov, etc.)")
     parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
+    parser.add_argument("--project", type=Path, help="Store and reuse analysis in a local directory")
+    parser.add_argument("--refresh", action="store_true", help="Rebuild --project features, keeping labels")
     parser.add_argument("--model", type=Path, help="Path to local YOLOv8n-pose ONNX model")
     parser.add_argument(
         "--software-decode",
@@ -299,6 +344,8 @@ def main():
     msg = _TEXT[args.lang]
 
     video = args.video.resolve()
+    if args.refresh and not args.project:
+        parser.error("--refresh requires --project")
     if args.in_place and args.output:
         parser.error(msg["err_inplace_output"])
     if args.in_place:
@@ -308,6 +355,15 @@ def main():
     report = output.with_suffix(".json")
     if not video.is_file() or output.suffix.lower() != ".mp4":
         parser.error(msg["err_input_ext"])
+    if args.project:
+        if output.exists() and output.samefile(video) and not args.analyze_only:
+            parser.error("--project needs an unchanged input video. Choose a separate output.")
+        for name in ("project.json", "labels.json", "features.npz"):
+            target = args.project / name
+            if report.resolve() == target.resolve() or (
+                target.exists() and report.exists() and report.samefile(target)
+            ):
+                parser.error(f"Output conflicts with project data: {target}")
     if not all(0 <= x < 3600 for x in [args.before, args.after]):
         parser.error(msg["err_margin"])
     if report.exists() and report.samefile(video):
@@ -346,39 +402,21 @@ def main():
     )
     ui.log()
 
-    # Step 1: Model setup + Pose extraction
-    ui.step(1, total_steps, msg["step_pose"].format(fps=FPS))
-    thumbnails = []
-    pose_started = [time.perf_counter()]
-
-    def _on_session(provider):
-        ui.log(msg["backend"].format(label=_provider_label(provider)))
-        pose_started[0] = time.perf_counter()
-
-    poses = extract(
-        video,
-        args.model,
-        lambda t: ui.progress(t, duration, pose_started[0]),
-        thumbnails=thumbnails,
-        on_session=_on_session,
-        download_progress=ui.download,
-        decode_format=decode_format,
-    )
-    ui.progress(duration, duration, pose_started[0], force=True)
-
-    # Step 2: Audio onset extraction
-    ui.step(2, total_steps, msg["step_audio"])
-    if audio:
-        audio_started = time.perf_counter()
-        hits = attacks(
-            video,
-            len(poses),
-            progress=lambda t: ui.progress(t, duration, audio_started),
-        )
-        ui.progress(duration, duration, audio_started, force=True)
+    project = None
+    features = None
+    if args.project:
+        project = Project(args.project, video, meta, decode_format)
+        if not args.refresh:
+            if args.model:
+                weights(args.model)
+            features = project.load()
+    if features is None:
+        features = _analyze(video, args, ui, meta, decode_format)
+        if project:
+            project.save(*features)
     else:
-        hits = np.zeros(len(poses))
-        ui.log(msg["no_audio_skip"])
+        ui.log(msg["reuse"].format(folder=project.folder))
+    poses, thumbnails, hits = features
 
     # Step 3: Rally detection
     ui.step(3, total_steps, msg["step_detect"])
@@ -395,6 +433,8 @@ def main():
         clusters=clusters,
     )
     det_elapsed = time.perf_counter() - det_started
+    if project:
+        project.seed_labels(spans)
     if not spans:
         print(msg["no_rallies"], file=sys.stderr)
         return 2
