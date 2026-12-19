@@ -58,6 +58,12 @@ def _rmax(x, w):
     return np.lib.stride_tricks.as_strided(xp, shape=(n, w), strides=(s, s)).max(axis=1)
 
 
+def quiet_windows(impacts):
+    """Isolated handling noises should not disable silent play detection for a match."""
+    radius = 15 * FPS
+    return _rmax(impacts, 2 * radius + 1) <= 0.65
+
+
 def _past_mean(x, w):
     k = np.ones(w, dtype=np.float64) / w
     return np.convolve(np.pad(x, (w - 1, 0), mode="edge"), k, mode="valid")
@@ -208,7 +214,14 @@ def parse_court(frames, *, is_fixed_cam):
 
 
 def analyze_boundaries(
-    frames, impacts, is_fixed_cam=True, *, cut_frames=(), return_still=False, court=None
+    frames,
+    impacts,
+    is_fixed_cam=True,
+    *,
+    cut_frames=(),
+    return_still=False,
+    court=None,
+    quiet_mask=None,
 ):
     """Compute directional play probabilities (p_start, p_end) and rest masks."""
     n = len(frames)
@@ -324,7 +337,8 @@ def analyze_boundaries(
     # A distant player chasing a shuttle can move straight with both wrists
     # below shoulder level. Without impact cues, avoid trimming fast footwork
     # as a walk. Speeds are measured in player heights per second.
-    walk_speed_limit = 1.25 if not np.any(impacts > 0.65) else 1.65
+    if quiet_mask is None and is_fixed_cam:
+        quiet_mask = quiet_windows(impacts)
     for tid, pts in by_tid.items():
         m = len(pts)
         if m < 4:
@@ -366,7 +380,7 @@ def analyze_boundaries(
                     and med_arms < -0.14
                     and float(arms_a[lo : hi + 1].max()) < -0.05
                     and med_acc < 1.05
-                    and med_sp < walk_speed_limit
+                    and med_sp < (1.25 if quiet_mask is not None and quiet_mask[fi] else 1.65)
                 ):
                     tid_walk_strict.add((tid, fi))
             lo2, hi2 = max(0, i - 4), min(m - 1, i + 4)

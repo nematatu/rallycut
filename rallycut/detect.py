@@ -2,7 +2,14 @@
 
 import numpy as np
 
-from .boundary import _on_seat, analyze_boundaries, parse_court, static_seats, trim_spans
+from .boundary import (
+    _on_seat,
+    analyze_boundaries,
+    parse_court,
+    quiet_windows,
+    static_seats,
+    trim_spans,
+)
 from .pose import FPS
 from .scenes import camera_clusters, court_play, select_shots
 
@@ -191,8 +198,11 @@ def detect(
 
     p_start = p_end = all_frozen = all_walk = max_arms = pickup_bow = all_still = None
     if is_fixed_cam:
+        quiet_mask = quiet_windows(impacts)
         p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow, all_still = (
-            analyze_boundaries(frames, impacts, return_still=True, court=court)
+            analyze_boundaries(
+                frames, impacts, return_still=True, court=court, quiet_mask=quiet_mask
+            )
         )
 
     raw_groups = []
@@ -263,9 +273,9 @@ def detect(
             # sides of the peak.
             silent_swing = (
                 is_fixed_cam
-                and imp_rate == 0
                 and len(group) >= 7
                 and peak >= 0.40
+                and quiet_mask[left:right].all()
                 and raw[left:right].max() >= 0.80
                 and p_start[left:right].max() >= 0.90
                 and p_end[left:right].max() >= 0.90

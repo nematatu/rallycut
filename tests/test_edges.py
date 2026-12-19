@@ -33,23 +33,29 @@ class Edges(unittest.TestCase):
         self.assertEqual(self.adjust([(2, 11.6)]), [(1.4, 12)])
 
     def test_quiet_swing_needs_strong_directional_evidence(self):
-        raw = np.zeros(100)
+        raw = np.zeros(150)
         raw[29:40] = 0.34
         raw[34] = 0.85
-        arms = np.full(100, -0.3)
+        arms = np.full(150, -0.3)
         arms[34] = 0.2
-        probability = np.zeros(100)
-        zeros = np.zeros(100)
-        signals = (raw, arms, zeros.astype(bool), np.ones(100), zeros)
+        probability = np.zeros(150)
+        zeros = np.zeros(150)
+        signals = (raw, arms, zeros.astype(bool), np.ones(150), zeros)
         boundary = (probability, probability, zeros, zeros, arms, zeros, zeros)
         with (
             patch("rallycut.detect._court_signals", return_value=signals),
             patch("rallycut.detect.analyze_boundaries", return_value=boundary),
         ):
             probability[30:39] = 0.95
-            self.assertEqual(len(detect([[]] * 100, zeros, 20)), 1)
+            expected = detect([[]] * 150, zeros, 30)
+            self.assertEqual(len(expected), 1)
+            noise = zeros.copy()
+            noise[-1] = 1
+            self.assertEqual(detect([[]] * 150, noise, 30), expected)
+            noise[60] = 1
+            self.assertEqual(detect([[]] * 150, noise, 30), [])
             probability[30:39] = 0.75
-            self.assertEqual(detect([[]] * 100, zeros, 20), [])
+            self.assertEqual(detect([[]] * 150, zeros, 30), [])
 
     def test_quiet_exchange_needs_two_separated_impacts(self):
         self.motion[:20] = self.motion[28:] = 0
