@@ -7,6 +7,8 @@ baseline-calibrated audio attacks) to trim pre-serve standing and post-rally wal
 tails inward without dropping, splitting, or merging detected rallies.
 """
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from .pose import FPS
@@ -118,20 +120,22 @@ def _on_seat(x, y, seats):
     return False
 
 
-def analyze_boundaries(
-    frames, impacts, is_fixed_cam=True, *, cut_frames=(), return_still=False
-):
-    """Compute directional play probabilities (p_start, p_end) and rest masks."""
+@dataclass
+class Court:
+    players: list
+    median_height: float
+    edge_height: np.ndarray
+    pickup_bow: np.ndarray
+
+
+def parse_court(frames, *, is_fixed_cam):
+    """Filter players once for both movement scoring and boundary tracking."""
     n = len(frames)
-    if n == 0:
-        z = np.zeros(0, dtype=np.float64)
-        return (z, z, z, z, z, z, z) if return_still else (z, z, z, z, z, z)
-    cut_set = set(cut_frames)
     seats = static_seats(frames) if is_fixed_cam else []
 
     top_hs = []
     parsed = []
-    edge_act = np.zeros(n)
+    edge_height = np.zeros(n)
     pickup_bow = np.zeros(n)
 
     pre_hs = []
@@ -158,15 +162,15 @@ def analyze_boundaries(
                 close_baseline and 20 < x < 620 and h >= 0.65 * pre_med_h
             )
             if not in_x:
-                if (15 < x <= 85 or 555 <= x < 625) and h > 75:
-                    edge_act[fi] = 1.0
+                if 15 < x <= 85 or 555 <= x < 625:
+                    edge_height[fi] = max(edge_height[fi], h)
                 continue
             if seats and _on_seat(x, y, seats):
                 continue
             p = row[5:].reshape(17, 3)
-            if min(p[11:13, 2].mean(), p[15:, 2].mean()) < 0.42:
+            if min(p[11, 2] + p[12, 2], p[15, 2] + p[16, 2]) < 2 * 0.42:
                 continue
-            sh, hip, kn, ft = (p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15))
+            sh, hip, kn, ft = ((p[j, :2] + p[j + 1, :2]) * 0.5 for j in (5, 11, 13, 15))
             torso_px = hip[1] - sh[1]
             if ft[1] < hip[1] + 0.2 * h:
                 continue
@@ -198,6 +202,26 @@ def analyze_boundaries(
     med_h = float(np.median(top_hs)) if top_hs else 100.0
     h_cap = 1.55 * med_h if (is_fixed_cam and len(top_hs) >= 50) else 1e9
 
+    for i, cands in enumerate(parsed):
+        parsed[i] = [c for c in cands if c[0] <= h_cap][:4]
+    return Court(parsed, med_h, edge_height, pickup_bow)
+
+
+def analyze_boundaries(
+    frames, impacts, is_fixed_cam=True, *, cut_frames=(), return_still=False, court=None
+):
+    """Compute directional play probabilities (p_start, p_end) and rest masks."""
+    n = len(frames)
+    if n == 0:
+        z = np.zeros(0, dtype=np.float64)
+        return (z, z, z, z, z, z, z) if return_still else (z, z, z, z, z, z)
+    cut_set = set(cut_frames)
+    if court is None:
+        court = parse_court(frames, is_fixed_cam=is_fixed_cam)
+    med_h = court.median_height
+    edge_act = (court.edge_height > 75).astype(float)
+    pickup_bow = court.pickup_bow
+
     prev = []  # (tid, sz, hip, vel, p)
     next_id = 0
     by_tid = {}
@@ -206,10 +230,9 @@ def analyze_boundaries(
     near_act = np.zeros(n)
     far_act = np.zeros(n)
 
-    for fi, cands in enumerate(parsed):
+    for fi, valid in enumerate(court.players):
         if cut_set and fi in cut_set:
             prev = []
-        valid = [c for c in cands if c[0] <= h_cap][:4]
         pairs = []
         for ci, c in enumerate(valid):
             for pi, pr in enumerate(prev):

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from .boundary import _on_seat, analyze_boundaries, static_seats, trim_spans
+from .boundary import _on_seat, analyze_boundaries, parse_court, static_seats, trim_spans
 from .pose import FPS
 from .scenes import camera_clusters, court_play, select_shots
 
@@ -71,74 +71,16 @@ def signals(frames):
     return np.array(result), np.array(wrists)
 
 
-def _court_signals(frames, *, is_fixed_cam=True):
-    """Compute core play signals plus fixed-cam bystander cap, edge-chase, and far-singles cues."""
-    n = len(frames)
-    top_hs = []
-    parsed = []
-    edge_present = np.zeros(n, dtype=bool)
+def _court_signals(court):
+    """Score movement, including edge chases and distant singles players."""
+    n = len(court.players)
+    edge_present = court.edge_height > 80
     n_core = np.zeros(n, dtype=int)
     far_boost = np.zeros(n)
-
-    # First pass: collect valid candidates (including close-range baseline side margins).
-    pre_hs = []
-    for frame in frames:
-        best_h = 0.0
-        for row in frame:
-            x, y, _w, h, _conf = row[:5]
-            if 32 < h < 390 and 85 < x < 555 and 170 < y < 480 and h > best_h:
-                best_h = h
-        if best_h > 0:
-            pre_hs.append(best_h)
-    close_baseline = is_fixed_cam and len(pre_hs) >= 50 and float(np.median(pre_hs)) >= 225.0
-    pre_med_h = float(np.median(pre_hs)) if pre_hs else 100.0
-
-    seats = static_seats(frames) if is_fixed_cam else []
-    for fi, frame in enumerate(frames):
-        cands = []
-        for row in frame:
-            x, y, _w, h, _conf = row[:5]
-            if not (32 < h < 390 and 170 < y < 480):
-                continue
-            in_x = 85 < x < 555 or (
-                close_baseline and 20 < x < 620 and h >= 0.65 * pre_med_h
-            )
-            if not in_x:
-                if (15 < x <= 85 or 555 <= x < 625) and h > 80:
-                    edge_present[fi] = True
-                continue
-            if seats and _on_seat(x, y, seats):
-                continue
-            p = row[5:].reshape(17, 3)
-            if min(p[11:13, 2].mean(), p[15:, 2].mean()) < 0.42:
-                continue
-            shoulder, hip, knee, foot = (
-                p[j : j + 2, :2].mean(0) for j in (5, 11, 13, 15)
-            )
-            torso = hip[1] - shoulder[1]
-            if torso < 0.10 * h or foot[1] < hip[1] + 0.2 * h:
-                continue
-            if (
-                torso > 0.41 * h
-                and (knee[1] - hip[1]) < 0.08 * h
-                and (foot[1] - hip[1]) < 0.68 * torso
-            ):
-                continue
-            size = max(0.82 * h, 1.17 * (foot[1] - shoulder[1]))
-            cands.append((size, hip, p))
-        cands.sort(key=lambda a: -a[0])
-        if cands:
-            top_hs.append(cands[0][0])
-        parsed.append(cands)
-
-    med_h = float(np.median(top_hs)) if top_hs else 100.0
-    h_cap = 1.55 * med_h if (is_fixed_cam and len(top_hs) >= 50) else 1e9
-
     previous = []
     raw = []
     wrists = []
-    for fi, cands in enumerate(parsed):
-        players = [c for c in cands if c[0] <= h_cap][:4]
+    for fi, players in enumerate(court.players):
         n_core[fi] = len(players)
         features = []
         for h, pos, p in players:
@@ -193,9 +135,8 @@ def detect(
     if clusters is None:
         clusters = camera_clusters(thumbnails)
     is_fixed_cam = not clusters
-    raw, wrists, edge, n_core, far_boost = _court_signals(
-        frames, is_fixed_cam=is_fixed_cam
-    )
+    court = parse_court(frames, is_fixed_cam=is_fixed_cam)
+    raw, wrists, edge, n_core, far_boost = _court_signals(court)
     if np.ptp(raw) < 1e-5:  # static image, including a frozen active pose
         return []
 
@@ -251,7 +192,7 @@ def detect(
     p_start = p_end = all_frozen = all_walk = max_arms = pickup_bow = all_still = None
     if is_fixed_cam:
         p_start, p_end, all_frozen, all_walk, max_arms, pickup_bow, all_still = (
-            analyze_boundaries(frames, impacts, is_fixed_cam=True, return_still=True)
+            analyze_boundaries(frames, impacts, return_still=True, court=court)
         )
 
     raw_groups = []
@@ -576,7 +517,8 @@ def detect(
         if shots:
             cuts = {l for l, _ in shots} | {r for _, r in shots}
             boundary = analyze_boundaries(
-                frames, impacts, is_fixed_cam=False, cut_frames=cuts, return_still=True
+                frames, impacts, is_fixed_cam=False, cut_frames=cuts,
+                return_still=True, court=court,
             )
             return court_play(
                 thumbnails,
