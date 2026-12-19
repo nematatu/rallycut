@@ -76,12 +76,15 @@ rallycut match.mov -o edited.mp4              # 出力先を指定
 rallycut match.mp4 --in-place                 # 元ファイルを安全に上書き
 rallycut match.mp4 --analyze-only             # JSON だけ高速出力
 rallycut match.mov --encoder h264_videotoolbox # 対応する Mac でハードウェア圧縮
+rallycut match.mov --software-decode          # 入力動画を CPU でデコード
 rallycut match.mp4 --before 1.2 --after 0.8   # ラリー前後の余白秒数を調整
 rallycut match.mp4 --lang ja                  # CLI 表示を日本語に切替（既定: en）
 rallycut match.mp4 --quiet                    # 進捗バーを非表示
 ```
 
 既定のエンコーダーは `libx264` です。対応する Mac では `h264_videotoolbox` で書き出しが速くなる場合がありますが、ファイルサイズが大きくなることがあります。どちらもラリー検出と音声処理は同じです。
+
+Apple Silicon では、対応する HEVC 動画の読み込み時に FFmpeg がハードウェアデコードを自動選択します。対象は長辺が 10 ビットで 1920 ピクセル以上、8 ビットで 3840 ピクセル以上の動画です。姿勢解析と書き出しの両方に適用され、出力の圧縮設定は変わりません。読み込みが遅い場合や失敗する場合は `--software-decode` を指定してください。
 
 <details>
 <summary>💻 <code>pip</code> やソースからインストールする場合</summary>

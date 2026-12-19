@@ -11,7 +11,7 @@ import numpy as np
 from . import __version__
 from .audio import attacks
 from .detect import detect
-from .media import can_encode, probe_meta, render
+from .media import auto_decode_format, can_encode, probe_meta, render
 from .pose import FPS, extract
 from .scenes import camera_clusters
 
@@ -234,6 +234,11 @@ def main():
     parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
     parser.add_argument("--model", type=Path, help="Path to local YOLOv8n-pose ONNX model")
     parser.add_argument(
+        "--software-decode",
+        action="store_true",
+        help="Disable automatic HEVC hardware decoding on Apple Silicon",
+    )
+    parser.add_argument(
         "--encoder",
         choices=("libx264", "h264_videotoolbox"),
         default="libx264",
@@ -322,6 +327,7 @@ def main():
     if not args.analyze_only and args.encoder != "libx264":
         if not can_encode(video, args.encoder):
             parser.error(msg["err_encoder"])
+    decode_format = None if args.software_decode else auto_decode_format(meta)
     duration = meta["duration"]
     fps = meta["fps"]
     audio = meta["audio"]
@@ -356,6 +362,7 @@ def main():
         thumbnails=thumbnails,
         on_session=_on_session,
         download_progress=ui.download,
+        decode_format=decode_format,
     )
     ui.progress(duration, duration, pose_started[0], force=True)
 
@@ -428,6 +435,7 @@ def main():
             audio,
             progress=lambda cur, tot: ui.progress(cur, tot, ren_started),
             encoder=args.encoder,
+            decode_format=decode_format,
         )
         ui.progress(seconds, seconds, ren_started, force=True)
         ui.step(5, total_steps, msg["step_json"])

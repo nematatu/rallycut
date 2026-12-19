@@ -60,6 +60,7 @@ def extract(
     thumbnails=None,
     on_session=None,
     download_progress=None,
+    decode_format=None,
 ):
     opts = ort.SessionOptions()
     opts.log_severity_level = 3
@@ -77,8 +78,11 @@ def extract(
         active = session.get_providers()
         on_session(active[0] if active else "CPUExecutionProvider")
     key = session.get_inputs()[0].name
+    # Normalize NV12/P010 to the original planar layout before RGB scaling.
+    # Doing this after fps avoids converting the frames discarded by sampling.
+    restore = f"format={decode_format}," if decode_format else ""
     filt = (
-        f"fps={FPS}:start_time=0,scale=640:640:force_original_aspect_ratio=decrease:"
+        f"fps={FPS}:start_time=0,{restore}scale=640:640:force_original_aspect_ratio=decrease:"
         "flags=fast_bilinear,pad=640:640:(ow-iw)/2:(oh-ih)/2:color=0x727272"
     )
     cmd = [
@@ -88,6 +92,7 @@ def extract(
         "error",
         "-threads:v",
         "0",
+        *(["-hwaccel", "auto"] if decode_format else []),
         "-i",
         str(video),
         "-map",

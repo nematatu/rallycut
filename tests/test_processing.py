@@ -15,6 +15,40 @@ from rallycut.detect import detect
 
 
 class TestProcessing(unittest.TestCase):
+    def test_automatic_decode_is_limited_to_heavy_hevc_on_apple_silicon(self):
+        video = dict(codec="hevc", pix_fmt="yuv420p10le", width=1920, height=1080)
+        with (
+            patch.object(media.platform, "system", return_value="Darwin"),
+            patch.object(media.platform, "machine", return_value="arm64") as machine,
+        ):
+            self.assertEqual(media.auto_decode_format(video), "yuv420p10le")
+            self.assertIsNone(media.auto_decode_format(dict(video, codec="h264")))
+            self.assertIsNone(media.auto_decode_format(dict(video, pix_fmt="yuv444p")))
+            self.assertIsNone(media.auto_decode_format(dict(video, pix_fmt="yuv420p")))
+            large = dict(video, pix_fmt="yuvj420p", width=3840, height=2160)
+            self.assertEqual(media.auto_decode_format(large), "yuvj420p")
+            machine.return_value = "x86_64"
+            self.assertIsNone(media.auto_decode_format(large))
+
+    def test_decode_restores_input_layout_without_changing_encoder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "joined.mp4"
+            filters = []
+
+            def export(cmd, check):
+                filters.append(Path(cmd[cmd.index("-/filter_complex") + 1]).read_text())
+                Path(cmd[-1]).touch()
+
+            with (
+                patch.object(media, "_filter_complex_file_flag", return_value="-/filter_complex"),
+                patch.object(subprocess, "run", side_effect=export) as run,
+            ):
+                media.render("video.mov", dest, [(0, 1)], 30, False, decode_format="yuv420p10le")
+            cmd = run.call_args.args[0]
+            self.assertLess(cmd.index("-hwaccel"), cmd.index("-i"))
+            self.assertEqual(cmd[cmd.index("-c:v") + 1], "libx264")
+            self.assertIn("setpts=N,format=yuv420p10le,", filters[0])
+
     def test_pose_normalization_across_frames(self):
         frames = np.random.default_rng(1).integers(
             256, size=(2, 640, 640, 3), dtype=np.uint8
@@ -35,10 +69,32 @@ class TestProcessing(unittest.TestCase):
             proc = popen.return_value.__enter__.return_value
             proc.stdout = io.BytesIO(frames.tobytes())
             proc.wait.return_value = 0
-            pose.extract("test.mp4")
+            pose.extract("test.mp4", decode_format="yuv420p10le")
+            cmd = popen.call_args.args[0]
+            self.assertLess(cmd.index("-hwaccel"), cmd.index("-i"))
+            self.assertIn("start_time=0,format=yuv420p10le,scale=", cmd[cmd.index("-vf") + 1])
 
         expected = frames.transpose(0, 3, 1, 2).astype(np.float32) / 255
         np.testing.assert_array_equal(np.concatenate(inputs), expected)
+
+    def test_software_decode_disables_acceleration_at_both_steps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "match.mov"
+            video.touch()
+            meta = dict(duration=2, fps=30, width=1920, height=1080, audio=False, size_bytes=1)
+            with (
+                patch.object(sys, "argv", ["rallycut", str(video), "--software-decode", "-q"]),
+                patch.object(cli, "probe_meta", return_value=meta),
+                patch.object(cli, "auto_decode_format") as choose,
+                patch.object(cli, "extract", return_value=[[]] * 10) as extract,
+                patch.object(cli, "detect", return_value=[(0, 2)]),
+                patch.object(cli, "render") as render,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(cli.main(), 0)
+            choose.assert_not_called()
+            self.assertIsNone(extract.call_args.kwargs["decode_format"])
+            self.assertIsNone(render.call_args.kwargs["decode_format"])
 
     def test_reuse_fixed_camera_result(self):
         with patch("rallycut.detect.camera_clusters") as classify:
