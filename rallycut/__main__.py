@@ -11,7 +11,7 @@ import numpy as np
 from . import __version__
 from .audio import attacks
 from .detect import detect
-from .media import auto_decode_format, can_encode, probe_meta, render
+from .media import auto_decode_format, can_encode, probe_meta, render, use_seek_video
 from .pose import FPS, extract
 from .scenes import camera_clusters
 
@@ -435,6 +435,7 @@ def main():
             audio,
             progress=lambda cur, tot: ui.progress(cur, tot, ren_started),
             encoder=args.encoder,
+            seek_video=use_seek_video(meta, spans),
             decode_format=decode_format,
         )
         ui.progress(seconds, seconds, ren_started, force=True)

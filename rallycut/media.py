@@ -1,4 +1,4 @@
-"""Stream a single decode through frame-accurate video and audio selections."""
+"""Render frame-accurate video and audio selections with one encoder."""
 
 import json
 import os
@@ -65,6 +65,7 @@ def probe_meta(video):
     size_bytes = video.stat().st_size if video.is_file() else 0
     return {
         "duration": duration,
+        "seek_video": _can_seek_video(v, info["format"], fps),
         "fps": Fraction(fps),
         "codec": v.get("codec_name"),
         "pix_fmt": v.get("pix_fmt"),
@@ -164,8 +165,99 @@ def can_encode(video, encoder):
     return result.returncode == 0
 
 
+def _can_seek_video(stream, container, fps):
+    """Only pipe frames whose layout and color metadata we can reproduce."""
+    return (
+        "mov" in container.get("format_name", "").split(",")
+        and container.get("start_time") == stream.get("start_time") == "0.000000"
+        and stream.get("codec_name") == "hevc"
+        and stream.get("codec_tag_string") == "hvc1"
+        and (stream.get("width"), stream.get("height")) == (1920, 1080)
+        and fps in (60, Fraction(60000, 1001))
+        and stream.get("pix_fmt") == "yuv420p"
+        and stream.get("sample_aspect_ratio") in (None, "N/A")
+        and stream.get("color_range") == "tv"
+        and stream.get("chroma_location") == "left"
+        and all(
+            stream.get(k) == "bt709"
+            for k in ("color_space", "color_transfer", "color_primaries")
+        )
+        and all(s.get("rotation") in (0, 180, -180) for s in stream.get("side_data_list", []))
+    )
+
+
+def _worth_seeking(frames, fps):
+    # Budget one second per decoder start and keyframe pre-roll. The regular
+    # renderer already stops at the last rally, so don't count trailing rest.
+    # Leave a margin for moving 1080p raw frames through the pipe at 60 fps.
+    kept = sum(b - a for a, b in frames)
+    end = frames[-1][1]
+    return (
+        end - kept >= 10 * fps
+        and kept + len(frames) * fps <= 0.45 * end
+        and all(0 <= a < b for a, b in frames)
+    )
+
+
+def use_seek_video(meta, spans):
+    # A recording cut off during play can end a frame before its reported
+    # duration. Avoid retrying the entire export for an incomplete final GOP.
+    return meta.get("seek_video", False) and spans[-1][1] + 0.25 < meta["duration"]
+
+
+def _pipe_span(video, sink, fps, start, end, progress):
+    # Seek slightly early. Keep the original time grid even on VFR inputs:
+    # rebasing before fps can change which frame is selected at every tick.
+    vf = f"fps={fps},trim=start_pts={start}:end_pts={end},setpts=PTS-STARTPTS"
+    cmd = [
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-copyts",
+        "-ss", f"{max(0, float(start / fps) - 0.2):.6f}",
+        "-to", f"{float(end / fps) + 0.25:.6f}", "-i", str(video),
+        "-map", "0:V:0", "-vf", vf, "-fps_mode", "passthrough", "-threads:v", "1",
+        "-pix_fmt", "yuv420p", "-progress", "pipe:2", "-nostats",
+        "-f", "rawvideo", "pipe:1",
+    ]
+    count = 0
+    with subprocess.Popen(
+        cmd, stdout=sink, stderr=subprocess.PIPE, text=True, errors="replace"
+    ) as proc:
+        for line in proc.stderr:
+            if line.startswith("frame=") and line[6:].strip().isdigit():
+                count = int(line[6:])
+                if progress:
+                    progress(count)
+        return proc.wait() == 0 and count == end - start
+
+
+def _render_by_seek(video, frames, fps, audio_input, output_args, progress):
+    # Only one decoder at a time, independent of the number of rallies. Pipe
+    # directly to one encoder so x264 retains its state across every cut.
+    cmd = [
+        "ffmpeg", "-nostdin", "-v", "error",
+        "-f", "rawvideo", "-pix_fmt", "yuv420p", "-video_size", "1920x1080",
+        "-framerate", str(fps), "-colorspace", "bt709", "-color_trc", "bt709",
+        "-color_primaries", "bt709", "-color_range", "tv",
+        "-chroma_sample_location", "left", "-i", "pipe:0",
+        *audio_input, *output_args,
+    ]
+    done = 0
+    total = sum(b - a for a, b in frames) / float(fps)
+
+    def report(n):
+        progress((done + n) / float(fps), total)
+
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as enc:
+        for start, end in frames:
+            if not _pipe_span(video, enc.stdin, fps, start, end, report if progress else None):
+                return False
+            done += end - start
+        enc.stdin.close()
+        return enc.wait() == 0
+
+
 def render(
-    video, output, spans, fps, audio, progress=None, *, encoder="libx264", decode_format=None
+    video, output, spans, fps, audio, progress=None, *, encoder="libx264",
+    decode_format=None, seek_video=False,
 ):
     output = Path(output)
     # Use integer frame indices on both paths. Carry fractional milliseconds
@@ -185,6 +277,7 @@ def render(
         f"[0:V:0]fps={fps}:start_time=0,select='{expression(frames)}',"
         f"setpts=N,{restore}{_PAD_EVEN}[v]"
     )
+    af = ""
     if audio:
         base_audio = (
             f"[0:a:0]aresample=48000:async=1:first_pts=0,"
@@ -192,7 +285,7 @@ def render(
         )
         if len(millis) == 1:
             lo, hi = millis[0]
-            vf += (
+            af += (
                 f";{base_audio},atrim=start_sample={lo * 48}:end_sample={hi * 48},"
                 "asetpts=PTS-STARTPTS[a]"
             )
@@ -209,27 +302,16 @@ def render(
                 for i, (lo, hi) in enumerate(millis)
             ]
             segs = "".join(f"[aseg{i}]" for i in range(len(millis)))
-            vf += (
+            af += (
                 f";{base_audio},asplit={len(millis)}{splits};"
                 + ";".join(trims)
                 + f";{segs}concat=n={len(millis)}:v=0:a=1[a]"
             )
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         script = Path(folder) / "cuts.txt"
-        script.write_text(vf, encoding="utf8")
         temp = Path(folder) / "joined.mp4"
-        cmd = [
-            "ffmpeg",
-            "-nostdin",
-            "-v",
-            "error",
-            "-threads:v",
-            "0",
-            *(["-hwaccel", "auto"] if decode_format else []),
-            "-to",
-            str(spans[-1][1] + 0.1),
-            "-i",
-            str(video),
+        source = ["-to", str(spans[-1][1] + 0.1), "-i", str(video)]
+        output_args = [
             _filter_complex_file_flag(),
             str(script),
             "-map",
@@ -239,18 +321,43 @@ def render(
             *_encoder_args(encoder),
         ]
         if audio:
-            cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "160k"]
+            output_args += ["-map", "[a]", "-c:a", "aac", "-b:a", "160k"]
+        finish = ["-movflags", "+faststart", str(temp)]
+        if (
+            seek_video
+            and not decode_format
+            and encoder == "libx264"
+            and _worth_seeking(frames, fps)
+        ):
+            # Keep the original continuous audio timeline, including resampling.
+            script.write_text(
+                "[0:V:0]setpts=N[v]" + af.replace("[0:a:0]", "[1:a:0]"),
+                encoding="utf8",
+            )
+            if _render_by_seek(
+                video, frames, fps, ["-vn", *source] if audio else [],
+                output_args + finish, progress,
+            ):
+                os.replace(temp, output)
+                return
+            # Unsupported seeks, decode errors or a frame count mismatch.
+            temp.unlink(missing_ok=True)
+
+        script.write_text(vf + af, encoding="utf8")
+        cmd = [
+            "ffmpeg", "-nostdin", "-v", "error", "-threads:v", "0",
+            *(["-hwaccel", "auto"] if decode_format else []),
+            *source, *output_args,
+        ]
         if progress is None:
-            subprocess.run(cmd + ["-movflags", "+faststart", str(temp)], check=True)
+            subprocess.run(cmd + finish, check=True)
         else:
             full_cmd = cmd + [
                 "-progress",
                 "pipe:1",
                 "-stats_period",
                 "0.25",
-                "-movflags",
-                "+faststart",
-                str(temp),
+                *finish,
             ]
             with subprocess.Popen(full_cmd, stdout=subprocess.PIPE, text=True) as proc:
                 try:

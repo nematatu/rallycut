@@ -86,6 +86,8 @@ The default encoder is `libx264`. On supported Macs, `h264_videotoolbox` can sho
 
 On Apple Silicon, RallyCut requests automatic hardware decoding from FFmpeg for supported HEVC footage (10-bit from 1920 pixels on the long edge, 8-bit from 3840 pixels). This applies to pose analysis and export and leaves your encoder settings unchanged. Use `--software-decode` if decoding is slower or fails on your system.
 
+For compatible 1920×1080, 59.94/60 fps, 8-bit HEVC recordings with long breaks, RallyCut can skip decoding the breaks during export. It keeps the same analysis, audio timeline and libx264 settings. Dense footage stays on the sequential path, which also handles failed seeks or unexpected frame counts.
+
 <details>
 <summary>💻 Install with <code>pip</code> or clone from source</summary>
 
