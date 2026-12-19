@@ -54,6 +54,7 @@ class TestProcessing(unittest.TestCase):
             256, size=(2, 640, 640, 3), dtype=np.uint8
         )
         inputs = []
+        thumbnails = []
 
         def infer(outputs, feed):
             inputs.append(feed["image"].copy())
@@ -69,13 +70,23 @@ class TestProcessing(unittest.TestCase):
             proc = popen.return_value.__enter__.return_value
             proc.stdout = io.BytesIO(frames.tobytes())
             proc.wait.return_value = 0
-            pose.extract("test.mp4", decode_format="yuv420p10le")
+            pose.extract("test.mp4", decode_format="yuv420p10le", thumbnails=thumbnails)
             cmd = popen.call_args.args[0]
             self.assertLess(cmd.index("-hwaccel"), cmd.index("-i"))
             self.assertIn("start_time=0,format=yuv420p10le,scale=", cmd[cmd.index("-vf") + 1])
 
         expected = frames.transpose(0, 3, 1, 2).astype(np.float32) / 255
         np.testing.assert_array_equal(np.concatenate(inputs), expected)
+        tiles = frames[:, ::4, ::4].reshape(2, 20, 8, 20, 8, 3)
+        expected_thumbs = tiles.mean(axis=(2, 4), dtype=np.float32).astype(np.uint8)
+        np.testing.assert_array_equal(thumbnails, expected_thumbs)
+
+    def test_coreml_leaves_cpu_workers_for_decoding(self):
+        with patch.object(pose.os, "cpu_count", return_value=8):
+            coreml = pose._session_options(["CoreMLExecutionProvider", "CPUExecutionProvider"])
+            cpu = pose._session_options(["CPUExecutionProvider"])
+        self.assertEqual(coreml.intra_op_num_threads, 1)
+        self.assertEqual(cpu.intra_op_num_threads, 4)
 
     def test_software_decode_disables_acceleration_at_both_steps(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -52,6 +52,18 @@ def people(output):
     return np.array(keep, dtype=np.float32).reshape(-1, 56)
 
 
+def _session_options(available):
+    opts = ort.SessionOptions()
+    opts.log_severity_level = 3
+    # With CoreML doing the inference, extra ORT workers compete with FFmpeg
+    # for CPU time while it decodes the frames between samples.
+    if "CoreMLExecutionProvider" in available:
+        opts.intra_op_num_threads = 1
+    else:
+        opts.intra_op_num_threads = min(4, max(2, (os.cpu_count() or 2) // 2))
+    return opts
+
+
 def extract(
     video,
     model=None,
@@ -62,10 +74,8 @@ def extract(
     download_progress=None,
     decode_format=None,
 ):
-    opts = ort.SessionOptions()
-    opts.log_severity_level = 3
-    opts.intra_op_num_threads = min(4, max(2, (os.cpu_count() or 2) // 2))
     available = ort.get_available_providers()
+    opts = _session_options(available)
     providers = [
         p
         for p in ("CoreMLExecutionProvider", "CPUExecutionProvider")
@@ -115,8 +125,10 @@ def extract(
                     # Sample 1/16 of the pixels and pool to 20x20, including
                     # letterboxing. No second video decode is needed.
                     tiles = rgb[::4, ::4].reshape(20, 8, 20, 8, 3)
+                    # Group each channel's 64 samples for contiguous reduction.
+                    samples = tiles.transpose(0, 2, 4, 1, 3).reshape(20, 20, 3, 64)
                     thumbnails.append(
-                        tiles.mean(axis=(1, 3), dtype=np.float32).astype(np.uint8)
+                        samples.mean(axis=-1, dtype=np.float32).astype(np.uint8)
                     )
                 tensor[0] = rgb.transpose(2, 0, 1)
                 tensor /= 255
