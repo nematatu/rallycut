@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0](https://github.com/nematatu/rallycut/compare/v0.2.3...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **cli:** 姿勢・音声解析を再利用し、確認用のラリー情報を別に保存する ([18e1b40](https://github.com/nematatu/rallycut/commit/18e1b4082df13f08ac4392c75256e07117442161))
+* **cli:** 確認済みのラリーと検出結果を照合して見逃しと誤検出を集計する ([1ae9f9c](https://github.com/nematatu/rallycut/commit/1ae9f9c23704267b870d11360de287ba6244c872))
+
+
+### Performance Improvements
+
+* **media:** 休憩の長い1080p60の8ビットHEVC動画で不要な映像のデコードを省く ([7935b4e](https://github.com/nematatu/rallycut/commit/7935b4e89dc0678faae923e3f0396269dbd7e417))
+* **pose:** CoreML使用時のCPU競合を抑えて姿勢解析を高速化する ([0083291](https://github.com/nematatu/rallycut/commit/0083291ca4904388c1aa327ebcc484710f19b2d0))
+
 ## [0.2.3](https://github.com/nematatu/rallycut/compare/v0.2.2...v0.2.3) (2026-12-19)
 
 
