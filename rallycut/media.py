@@ -2,6 +2,7 @@
 
 import json
 import os
+import platform
 import re
 import subprocess
 import tempfile
@@ -25,7 +26,7 @@ def _filter_complex_file_flag():
     return "-/filter_complex"
 
 
-def _probe_raw(video):
+def probe_meta(video):
     video = Path(video)
     cmd = [
         "ffprobe",
@@ -62,24 +63,37 @@ def _probe_raw(video):
     width = int(v.get("width") or 0)
     height = int(v.get("height") or 0)
     size_bytes = video.stat().st_size if video.is_file() else 0
-    return duration, Fraction(fps), audio, width, height, size_bytes
-
-
-def probe(video):
-    duration, fps, audio, _w, _h, _size = _probe_raw(video)
-    return duration, fps, audio
-
-
-def probe_meta(video):
-    duration, fps, audio, width, height, size_bytes = _probe_raw(video)
     return {
         "duration": duration,
-        "fps": fps,
+        "fps": Fraction(fps),
+        "codec": v.get("codec_name"),
+        "pix_fmt": v.get("pix_fmt"),
         "audio": audio,
         "width": width,
         "height": height,
         "size_bytes": size_bytes,
     }
+
+
+def probe(video):
+    meta = probe_meta(video)
+    return meta["duration"], meta["fps"], meta["audio"]
+
+
+def auto_decode_format(meta):
+    """Use the Apple Silicon HEVC decoder only for known planar input formats."""
+    # For 8-bit HD footage, transferring frames can cost more than CPU decode.
+    long_edge = max(meta["width"], meta["height"])
+    min_edge = 1920 if meta["pix_fmt"] == "yuv420p10le" else 3840
+    if (
+        platform.system() == "Darwin"
+        and platform.machine() == "arm64"
+        and meta["codec"] == "hevc"
+        and meta["pix_fmt"] in ("yuv420p", "yuv420p10le", "yuvj420p")
+        and long_edge >= min_edge
+    ):
+        return meta["pix_fmt"]
+    return None
 
 
 def expression(ranges):
@@ -150,7 +164,9 @@ def can_encode(video, encoder):
     return result.returncode == 0
 
 
-def render(video, output, spans, fps, audio, progress=None, *, encoder="libx264"):
+def render(
+    video, output, spans, fps, audio, progress=None, *, encoder="libx264", decode_format=None
+):
     output = Path(output)
     # Use integer frame indices on both paths. Carry fractional milliseconds
     # across cuts so AAC rounding cannot accumulate over a long match.
@@ -164,9 +180,10 @@ def render(video, output, spans, fps, audio, progress=None, *, encoder="libx264"
         millis.append((lo, lo + length))
         total += b - a
     target_seconds = total / float(fps) if total > 0 else 0.0
+    restore = f"format={decode_format}," if decode_format else ""
     vf = (
         f"[0:V:0]fps={fps}:start_time=0,select='{expression(frames)}',"
-        f"setpts=N,{_PAD_EVEN}[v]"
+        f"setpts=N,{restore}{_PAD_EVEN}[v]"
     )
     if audio:
         base_audio = (
@@ -208,6 +225,7 @@ def render(video, output, spans, fps, audio, progress=None, *, encoder="libx264"
             "error",
             "-threads:v",
             "0",
+            *(["-hwaccel", "auto"] if decode_format else []),
             "-to",
             str(spans[-1][1] + 0.1),
             "-i",
