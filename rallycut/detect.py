@@ -258,12 +258,23 @@ def detect(
                     and float(p_end[lo_b:hi_b].max(initial=0.0)) >= 0.66
                     and float(all_walk[lo_b:hi_b].mean()) < 0.25
                 )
+            # A quiet microphone gives no boost to the smoothed score. Only
+            # relax that gate for a strong swing with clear movement on both
+            # sides of the peak.
+            silent_swing = (
+                is_fixed_cam
+                and imp_rate == 0
+                and len(group) >= 7
+                and peak >= 0.40
+                and raw[left:right].max() >= 0.80
+                and p_start[left:right].max() >= 0.90
+                and p_end[left:right].max() >= 0.90
+            )
             sustained_rally = (
                 is_fixed_cam
                 and p_start is not None
                 and all_walk is not None
-                and len(group) >= 9
-                and peak >= 0.48
+                and ((len(group) >= 9 and peak >= 0.48) or silent_swing)
                 and float(wrists[left:right].max(initial=-0.3)) >= 0.10
                 and float(p_start[left:right].max(initial=0.0)) >= 0.80
                 and float(p_end[left:right].max(initial=0.0)) >= 0.80
@@ -662,13 +673,29 @@ def _short_exchanges(
         if (
             np.mean(n_core[setup] >= 2) < 0.6
             or all_still[setup].mean() < 0.5
-            or all_still[reset].mean() >= 0.8
             or all_walk[play].mean() > 0.2
             or pickup_bow[play].any()
         ):
             continue
+        # A short exchange at the net can end before either player takes a step.
+        # Look for a raised racket, separated impacts, then a delayed pickup.
+        stationary = all_still[play].mean() > 0.8
+        net_exchange = (
+            stationary
+            and wrists[setup].max() > 0
+            and wrists[play].max() > -0.10
+            and p_start[play].max() >= 0.60
+            and p_end[play].max() >= 0.55
+            and pickup_bow[j + 2 : j + context].sum() >= 2
+            and not pickup_bow[setup].any()
+        )
+        if net_exchange:
+            extra.append((a, b))
+            continue
+        if all_still[reset].mean() >= 0.8:
+            continue
         # Require stronger footwork if the foreground stayed still throughout.
-        peak_min = 0.65 if all_still[play].mean() > 0.8 else 0.30
+        peak_min = 0.65 if stationary else 0.30
         if (
             smooth[play].max() < peak_min
             or wrists[play].max() < -0.10
