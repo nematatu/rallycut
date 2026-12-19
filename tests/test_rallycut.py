@@ -32,6 +32,26 @@ class TestRallyCut(unittest.TestCase):
     def test_frozen_pose(self):
         self.assertEqual(detect([self.player(80)] * 100, np.zeros(100), 20), [])
 
+    def test_shared_court_preserves_edge_thresholds_and_tracking(self):
+        from rallycut.boundary import analyze_boundaries, parse_court
+        from rallycut.detect import _court_signals
+
+        frames = []
+        for height in (75, 78, 80, 81):
+            edge = self.player(30)[0]
+            edge[0], edge[3] = 60, height
+            frames.append([self.player(50)[0], edge])
+        court = parse_court(frames, is_fixed_cam=True)
+        np.testing.assert_array_equal(court.edge_height > 75, [0, 1, 1, 1])
+        _, _, edge, count, _ = _court_signals(court)
+        np.testing.assert_array_equal(edge, [0, 0, 0, 1])
+        np.testing.assert_array_equal(count, [1, 1, 1, 1])
+        hits = np.zeros(len(frames))
+        np.testing.assert_array_equal(
+            analyze_boundaries(frames, hits, court=court),
+            analyze_boundaries(frames, hits),
+        )
+
     def test_dropouts_and_break(self):
         play = [self.player(80)] * 15
         rest = [self.player(10)] * 40
