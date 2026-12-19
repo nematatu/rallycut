@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3](https://github.com/nematatu/rallycut/compare/v0.2.2...v0.2.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **detect:** 打球音と選手の動きから固定カメラ映像の短いラリーの検出漏れを減らす ([f02a6c0](https://github.com/nematatu/rallycut/commit/f02a6c0ac62b68912493cb85abe6f1c058d63d22))
+* **detect:** 足の動きが小さい応酬や打球音の弱い試合でのラリー漏れを減らす ([8fdc4ed](https://github.com/nematatu/rallycut/commit/8fdc4ed4690bf3ad7b8d25a1f5aa29ad018dd8be))
+* **detect:** 長尺動画の一時的な雑音で静かなラリーが除外されるのを防ぐ ([b18d715](https://github.com/nematatu/rallycut/commit/b18d715d06f7e621e307fc8c2a15b02e4f7cfaff))
+* **detect:** 静かな映像で複数人の通過をラリーと誤認するのを防ぐ ([e5c3648](https://github.com/nematatu/rallycut/commit/e5c36483db68f6025b04aac0edb0cb296c12784b))
+* **media:** ラリー数が多い動画でFFmpegの書き出しが失敗する問題を修正 ([a3153be](https://github.com/nematatu/rallycut/commit/a3153be9443175cea51ab4da69392488b3c6c0c8))
+
+
+### Performance Improvements
+
+* **detect:** 選手の抽出結果をラリー判定と境界補正で共有する ([95e8dc7](https://github.com/nematatu/rallycut/commit/95e8dc747b72d2f44e1058993113e1d95183417e))
+* **media:** Apple Siliconで4KとフルHD以上の10ビットHEVCのデコードを高速化する ([6307530](https://github.com/nematatu/rallycut/commit/63075308bad86427a27a4721a1312ab6bdd68d81))
+* **media:** 姿勢解析と動画の書き出しを高速化 ([3d334b7](https://github.com/nematatu/rallycut/commit/3d334b7f1a520ce17fddfe896f31adbc7e267605))
+
 ## [0.2.2](https://github.com/nematatu/rallycut/compare/v0.2.1...v0.2.2) (2026-12-15)
 
 
