@@ -82,7 +82,7 @@ rallycut match.mp4 --lang ja                  # Switch CLI progress output to Ja
 rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)
 ```
 
-Add `--project match.rallycut` to save pose and audio features locally. Repeat with the same source and directory to try new cut margins without rerunning inference. Use `--refresh` to rebuild the features. The optional project also seeds a manual `labels.json` file once. Labels do not affect exports.
+Add `--project match.rallycut` to save pose and audio features locally. Repeat with the same source and directory to try new cut margins without rerunning inference. Use `--refresh` to rebuild the features. The optional project also seeds a manual `labels.json` file once. Labels do not affect exports. After checking the entire recording, correcting missed and extra rallies and marking each entry as reviewed, run `rallycut match.mov --project match.rallycut --evaluate` for JSON metrics and unmatched timestamps at IoU ≥ 0.50.
 
 The default encoder is `libx264`. On supported Macs, `h264_videotoolbox` can shorten export time but may produce larger files. Both use the same rally detection and audio processing.
 

@@ -11,6 +11,7 @@ import numpy as np
 from . import __version__
 from .audio import attacks
 from .detect import detect
+from .evaluation import evaluate, reviewed_spans
 from .media import auto_decode_format, can_encode, probe_meta, render, use_seek_video
 from .pose import FPS, extract, weights
 from .project import Project
@@ -276,6 +277,10 @@ def main():
     parser.add_argument("video", type=Path, help="Input video file (.mp4, .mov, etc.)")
     parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
     parser.add_argument("--project", type=Path, help="Store and reuse analysis in a local directory")
+    parser.add_argument(
+        "--evaluate", action="store_true",
+        help="Compare detection with reviewed --project labels and print JSON without rendering",
+    )
     parser.add_argument("--refresh", action="store_true", help="Rebuild --project features, keeping labels")
     parser.add_argument("--model", type=Path, help="Path to local YOLOv8n-pose ONNX model")
     parser.add_argument(
@@ -344,6 +349,12 @@ def main():
     msg = _TEXT[args.lang]
 
     video = args.video.resolve()
+    if args.evaluate:
+        if not args.project or not (args.project / "labels.json").is_file():
+            parser.error("--evaluate requires --project with reviewed labels.json")
+        if args.output or args.in_place:
+            parser.error("--evaluate prints JSON to stdout. Omit -o and --in-place.")
+        args.analyze_only = True
     if args.refresh and not args.project:
         parser.error("--refresh requires --project")
     if args.in_place and args.output:
@@ -368,7 +379,7 @@ def main():
         parser.error(msg["err_margin"])
     if report.exists() and report.samefile(video):
         parser.error(msg["err_json_overwrite_input"].format(report=report))
-    if args.no_overwrite and not args.force:
+    if args.no_overwrite and not args.force and not args.evaluate:
         for target in [report] if args.analyze_only else [output, report]:
             if target.exists():
                 parser.error(msg["err_no_overwrite"].format(target=target))
@@ -406,6 +417,8 @@ def main():
     features = None
     if args.project:
         project = Project(args.project, video, meta, decode_format)
+        if args.evaluate:
+            reference = reviewed_spans(project.labels, duration)
         if not args.refresh:
             if args.model:
                 weights(args.model)
@@ -433,6 +446,9 @@ def main():
         clusters=clusters,
     )
     det_elapsed = time.perf_counter() - det_started
+    if args.evaluate:
+        print(json.dumps(evaluate(reference, spans), indent=2))
+        return 0
     if project:
         project.seed_labels(spans)
     if not spans:
