@@ -321,6 +321,10 @@ def analyze_boundaries(
     tid_walk_strict = set()
     tid_still_win = set()
 
+    # A distant player chasing a shuttle can move straight with both wrists
+    # below shoulder level. Without impact cues, avoid trimming fast footwork
+    # as a walk. Speeds are measured in player heights per second.
+    walk_speed_limit = 1.25 if not np.any(impacts > 0.65) else 1.65
     for tid, pts in by_tid.items():
         m = len(pts)
         if m < 4:
@@ -362,7 +366,7 @@ def analyze_boundaries(
                     and med_arms < -0.14
                     and float(arms_a[lo : hi + 1].max()) < -0.05
                     and med_acc < 1.05
-                    and med_sp < 1.65
+                    and med_sp < walk_speed_limit
                 ):
                     tid_walk_strict.add((tid, fi))
             lo2, hi2 = max(0, i - 4), min(m - 1, i + 4)

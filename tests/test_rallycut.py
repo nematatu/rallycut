@@ -124,6 +124,24 @@ class TestRallyCut(unittest.TestCase):
         self.assertGreaterEqual(spans[0][1], 10.8)
         self.assertLess(spans[0][1], 13.5)
 
+    def test_fast_chase_without_impact_cues(self):
+        from rallycut.boundary import analyze_boundaries
+
+        def walk_mask(step, hits):
+            frames = []
+            for i in range(14):
+                row = self.player(10)[0]
+                x = 120 + i * step
+                row[0] = x
+                row[5:].reshape(17, 3)[:, 0] = x
+                frames.append([row])
+            return analyze_boundaries(frames, hits)[3]
+
+        silent = np.zeros(14)
+        self.assertTrue(walk_mask(16, silent)[4:10].all())
+        self.assertFalse(walk_mask(24, silent).any())
+        self.assertTrue(walk_mask(24, np.ones(14))[4:10].all())
+
     def test_empty_frames_not_marked_frozen(self):
         from rallycut.boundary import analyze_boundaries
 

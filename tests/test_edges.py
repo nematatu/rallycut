@@ -1,10 +1,11 @@
 """Local movement and audio evidence at the edges of rallies."""
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
-from rallycut.detect import _short_exchanges, refine, short_returns
+from rallycut.detect import _short_exchanges, detect, refine, short_returns
 
 
 class Edges(unittest.TestCase):
@@ -30,6 +31,25 @@ class Edges(unittest.TestCase):
     def test_end_of_recording(self):
         self.hits[[7, 58]] = 1
         self.assertEqual(self.adjust([(2, 11.6)]), [(1.4, 12)])
+
+    def test_quiet_swing_needs_strong_directional_evidence(self):
+        raw = np.zeros(100)
+        raw[29:40] = 0.34
+        raw[34] = 0.85
+        arms = np.full(100, -0.3)
+        arms[34] = 0.2
+        probability = np.zeros(100)
+        zeros = np.zeros(100)
+        signals = (raw, arms, zeros.astype(bool), np.ones(100), zeros)
+        boundary = (probability, probability, zeros, zeros, arms, zeros, zeros)
+        with (
+            patch("rallycut.detect._court_signals", return_value=signals),
+            patch("rallycut.detect.analyze_boundaries", return_value=boundary),
+        ):
+            probability[30:39] = 0.95
+            self.assertEqual(len(detect([[]] * 100, zeros, 20)), 1)
+            probability[30:39] = 0.75
+            self.assertEqual(detect([[]] * 100, zeros, 20), [])
 
     def test_quiet_exchange_needs_two_separated_impacts(self):
         self.motion[:20] = self.motion[28:] = 0
@@ -58,6 +78,7 @@ class ShortExchanges(unittest.TestCase):
         self.still[10:20] = 1
         self.walk = np.zeros(60)
         self.bow = np.zeros(60)
+        self.wrists = np.full(60, -0.04)
         self.players = np.full(60, 2)
         self.play = np.zeros(60)
         self.play[20:26] = 0.75
@@ -66,7 +87,7 @@ class ShortExchanges(unittest.TestCase):
         return _short_exchanges(
             spans,
             self.motion,
-            np.full(60, -0.04),
+            self.wrists,
             self.hits,
             self.players,
             self.play,
@@ -91,6 +112,18 @@ class ShortExchanges(unittest.TestCase):
         self.motion[22] = 0.7
         np.testing.assert_allclose(self.recover(), [(3.0, 5.9)])
         self.still[27:] = 1
+        self.assertEqual(self.recover(), [])
+
+    def test_stationary_exchange_requires_swing_then_pickup(self):
+        self.motion[:] = 0
+        self.still[:] = 1
+        self.bow[30:33] = 1
+        self.assertEqual(self.recover(), [])
+        self.wrists[15] = 0.1
+        np.testing.assert_allclose(self.recover(), [(3.0, 5.9)])
+        self.bow[15] = 1
+        self.assertEqual(self.recover(), [])
+        self.bow[:] = 0
         self.assertEqual(self.recover(), [])
 
     def test_ignore_walks_and_empty_court(self):
