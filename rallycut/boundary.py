@@ -374,13 +374,22 @@ def analyze_boundaries(
                 med_sp = float(np.median(sps_a[lo : hi + 1]))
                 if eff > 0.78 and ndisp > 0.30 and med_arms < -0.10 and med_acc < 1.15 and med_sp < 1.70:
                     walk_s[fi] = max(walk_s[fi], eff)
+                # When several people cross, apparent speed alone is unreliable
+                # because the tracker can switch between nearby people.
+                solo_chase = (
+                    quiet_mask is not None
+                    and quiet_mask[fi]
+                    and len(per_frame[fi]) == 1
+                    and med_sp >= 1.25
+                )
                 if (
                     eff > 0.80
                     and ndisp > 0.35
                     and med_arms < -0.14
                     and float(arms_a[lo : hi + 1].max()) < -0.05
                     and med_acc < 1.05
-                    and med_sp < (1.25 if quiet_mask is not None and quiet_mask[fi] else 1.65)
+                    and med_sp < 1.65
+                    and not solo_chase
                 ):
                     tid_walk_strict.add((tid, fi))
             lo2, hi2 = max(0, i - 4), min(m - 1, i + 4)

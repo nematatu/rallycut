@@ -41,12 +41,16 @@ class Edges(unittest.TestCase):
         probability = np.zeros(150)
         zeros = np.zeros(150)
         signals = (raw, arms, zeros.astype(bool), np.ones(150), zeros)
-        boundary = (probability, probability, zeros, zeros, arms, zeros, zeros)
+        still = np.zeros(150)
+        boundary = (probability, probability, zeros, zeros, arms, zeros, still)
         with (
             patch("rallycut.detect._court_signals", return_value=signals),
             patch("rallycut.detect.analyze_boundaries", return_value=boundary),
         ):
             probability[30:39] = 0.95
+            # An entrance from outside the court has no visible setup.
+            self.assertEqual(detect([[]] * 150, zeros, 30), [])
+            still[20:28] = 1
             expected = detect([[]] * 150, zeros, 30)
             self.assertEqual(len(expected), 1)
             noise = zeros.copy()
