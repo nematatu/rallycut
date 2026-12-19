@@ -268,14 +268,15 @@ def detect(
                     and float(p_end[lo_b:hi_b].max(initial=0.0)) >= 0.66
                     and float(all_walk[lo_b:hi_b].mean()) < 0.25
                 )
-            # A quiet microphone gives no boost to the smoothed score. Only
-            # relax that gate for a strong swing with clear movement on both
-            # sides of the peak.
+            # In quiet footage, require a visible serve setup before accepting
+            # a weak burst. A bystander entering an empty court can otherwise
+            # produce high directional scores without a rally.
             silent_swing = (
                 is_fixed_cam
                 and len(group) >= 7
                 and peak >= 0.40
                 and quiet_mask[left:right].all()
+                and all_still[max(0, left - 3 * FPS) : left].sum() >= FPS
                 and raw[left:right].max() >= 0.80
                 and p_start[left:right].max() >= 0.90
                 and p_end[left:right].max() >= 0.90

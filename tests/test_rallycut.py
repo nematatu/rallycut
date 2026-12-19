@@ -127,7 +127,7 @@ class TestRallyCut(unittest.TestCase):
     def test_fast_chase_without_impact_cues(self):
         from rallycut.boundary import analyze_boundaries
 
-        def walk_mask(step, hits):
+        def walk_mask(step, hits, *, pair=False):
             frames = []
             for i in range(14):
                 row = self.player(10)[0]
@@ -135,11 +135,17 @@ class TestRallyCut(unittest.TestCase):
                 row[0] = x
                 row[5:].reshape(17, 3)[:, 0] = x
                 frames.append([row])
+                if pair:
+                    other = row.copy()
+                    other[0] += 60
+                    other[5:].reshape(17, 3)[:, 0] += 60
+                    frames[-1].append(other)
             return analyze_boundaries(frames, hits)[3]
 
         silent = np.zeros(14)
         self.assertTrue(walk_mask(16, silent)[4:10].all())
         self.assertFalse(walk_mask(24, silent).any())
+        self.assertTrue(walk_mask(24, silent, pair=True)[4:10].all())
         self.assertTrue(walk_mask(24, np.ones(14))[4:10].all())
 
     def test_empty_frames_not_marked_frozen(self):
