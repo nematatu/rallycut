@@ -279,12 +279,20 @@ def main():
     parser.add_argument("--project", type=Path, help="Store and reuse analysis in a local directory")
     reports = parser.add_mutually_exclusive_group()
     reports.add_argument(
+        "--court", action="store_true",
+        help="Estimate the net and doubles court outline from keyframes and print JSON",
+    )
+    reports.add_argument(
+        "--serves", action="store_true",
+        help="Estimate the serving side for oblique fixed-camera singles rallies as JSON",
+    )
+    reports.add_argument(
         "--tracks", action="store_true",
         help="Print experimental fixed-camera player tracks as JSON without rendering",
     )
     parser.add_argument(
         "--track-zoom", nargs=2, type=float, metavar=("X", "Y"),
-        help="Re-run pose inference for tracks at 2x around a normalized center (0.25 to 0.75)",
+        help="Re-run pose inference for tracks or serves at 2x around a normalized center (0.25 to 0.75)",
     )
     reports.add_argument(
         "--evaluate", action="store_true",
@@ -360,12 +368,15 @@ def main():
     video = args.video.resolve()
     if args.evaluate and (not args.project or not (args.project / "labels.json").is_file()):
         parser.error("--evaluate requires --project with reviewed labels.json")
-    if args.track_zoom and not args.tracks:
-        parser.error("--track-zoom requires --tracks")
-    if args.tracks or args.evaluate:
+    if args.track_zoom and not (args.tracks or args.serves):
+        parser.error("--track-zoom requires --tracks or --serves")
+    json_mode = args.tracks or args.evaluate or args.court or args.serves
+    if json_mode:
         if args.output or args.in_place:
             parser.error("JSON goes to stdout. Omit -o and --in-place.")
         args.analyze_only = True
+    if args.court and args.refresh:
+        parser.error("--court does not use cached pose features")
     if args.refresh and not args.project:
         parser.error("--refresh requires --project")
     if args.in_place and args.output:
@@ -390,7 +401,7 @@ def main():
         parser.error(msg["err_margin"])
     if report.exists() and report.samefile(video):
         parser.error(msg["err_json_overwrite_input"].format(report=report))
-    if args.no_overwrite and not args.force and not (args.evaluate or args.tracks):
+    if args.no_overwrite and not args.force and not json_mode:
         for target in [report] if args.analyze_only else [output, report]:
             if target.exists():
                 parser.error(msg["err_no_overwrite"].format(target=target))
@@ -402,7 +413,15 @@ def main():
     run_started = time.perf_counter()
 
     meta = probe_meta(video)
-    if args.tracks:
+    court = None
+    if args.court or args.serves:
+        from .court import detect_court
+
+        court = detect_court(video, meta)
+        if args.court:
+            print(json.dumps({"version": 1, "court": court}))
+            return 0
+    if args.tracks or args.serves:
         from .tracking import player_tracks, zoom_crop
 
         try:
@@ -464,17 +483,25 @@ def main():
         clusters=clusters,
     )
     det_elapsed = time.perf_counter() - det_started
-    if args.tracks:
+    if args.tracks or args.serves:
         if clusters:
-            parser.error("--tracks requires a fixed camera")
-        if crop and spans:
+            parser.error("--tracks and --serves require a fixed camera")
+        if args.serves:
+            from .serve import serve_frames, serve_report
+
+        selected = serve_frames(spans, args.before) if args.serves and crop and court else None
+        if crop and spans and (args.tracks or selected):
             ui.log(msg["step_pose"].format(fps=FPS))
             started = time.perf_counter()
             poses = extract(
                 video, args.model, lambda t: ui.progress(t, duration, started),
-                decode_format=decode_format, crop=crop,
+                decode_format=decode_format, crop=crop, inference_frames=selected,
             )
-        print(json.dumps(player_tracks(poses, spans, meta, crop), separators=(",", ":")))
+        if args.serves:
+            result = serve_report(poses, spans, meta, court, args.before, crop)
+        else:
+            result = player_tracks(poses, spans, meta, crop)
+        print(json.dumps(result, separators=(",", ":")))
         return 0
     if args.evaluate:
         print(json.dumps(evaluate(reference, spans), indent=2))

@@ -1,0 +1,153 @@
+"""Locate the court divider in a fixed view from dark posts and bright net tape."""
+
+import subprocess
+from itertools import combinations
+
+import numpy as np
+
+from .tracking import _dimensions
+
+_WIDTH, _HEIGHT = 960, 540
+
+
+def _posts(image):
+    # Vote for narrow dark uprights at a range of camera roll angles.
+    sides = np.minimum(np.roll(image, 6, 1), np.roll(image, -6, 1))
+    dark = np.clip((sides - image - 12) / 70, 0, 1)
+    dark[:, :6] = dark[:, -6:] = 0
+    y = np.arange(100, 430)
+    x = np.arange(8, _WIDTH - 8)
+    slopes = np.arange(-12, 13) / 60
+    shifts = np.rint(slopes[:, None] * (y - _HEIGHT / 2)).astype(int)
+    votes = np.array([
+        dark[y[:, None], np.clip(x + shift[:, None], 0, _WIDTH - 1)].sum(axis=0)
+        for shift in shifts
+    ])
+    for _ in range(32):
+        i, j = np.unravel_index(votes.argmax(), votes.shape)
+        if votes[i, j] < 12:
+            break
+        votes[:, max(0, j - 14):j + 15] = 0
+        centers = x[j] + shifts[i]
+        cols = np.clip(centers[:, None] + np.arange(-2, 3), 0, _WIDTH - 1)
+        strength = dark[y[:, None], cols].max(axis=1)
+        support = np.flatnonzero(np.convolve(strength, np.ones(13), "same") >= 5)
+        if not len(support):
+            continue
+        run = max(np.split(support, np.where(np.diff(support) > 9)[0] + 1), key=len)
+        top, bottom = run[0], run[-1]
+        if bottom - top < 28 or not 115 <= y[top] <= 315 or y[bottom] < 225:
+            continue
+        # Reflections continue below a post on a polished floor. Look for
+        # the sustained change in brightness at the foot of the post.
+        shade = image[y[:, None], cols].min(axis=1)
+        level = np.percentile(shade[top:bottom], 25) + 38
+        light = np.convolve((shade > level).astype(int), np.ones(14), "valid")
+        ends = np.flatnonzero(light[top + 32:] >= 13)
+        if len(ends):
+            bottom = top + 32 + ends[0]
+        if 0 <= centers[top] < _WIDTH and 0 <= centers[bottom] < _WIDTH:
+            yield (int(centers[top]), int(y[top]), int(centers[bottom]), int(y[bottom]))
+
+
+def locate(image):
+    """Return normalized post endpoints, or None without supporting net tape."""
+    image = np.asarray(image, dtype=np.float32)
+    bright = image - np.maximum(np.roll(image, 7, 0), np.roll(image, -7, 0))
+    t = np.linspace(0, 1, 180)
+    left, right = np.meshgrid(np.arange(-5, 8, 2), np.arange(-5, 8, 2))
+    shifts = left[..., None] * (1 - t) + right[..., None] * t
+    best, result = 0, None
+    for a, b in combinations(sorted(_posts(image)), 2):
+        width = b[0] - a[0]
+        if not 190 <= width <= 780 or abs(a[1] - b[1]) > 0.3 * width:
+            continue
+        # Search around the post tips: partial occlusions move the apparent tip.
+        x = np.linspace(a[0], b[0], len(t)).astype(int)
+        y = np.rint(a[1] * (1 - t) + b[1] * t + shifts).astype(int)
+        stripe = np.clip(bright[y, x], 0, 45).mean(axis=2)
+        score = stripe.max() * width
+        if stripe.max() < 10 or score <= best:
+            continue
+        best = score
+        result = {
+            "net_top": [[p[0] / _WIDTH, p[1] / _HEIGHT] for p in (a, b)],
+            "net_base": [[p[2] / _WIDTH, p[3] / _HEIGHT] for p in (a, b)],
+        }
+    if result:
+        result["estimated_corners"] = _outline(image, result)
+    return result
+
+
+def detect_court(video, meta):
+    """Use a bounded sample of keyframes to suppress players crossing the net."""
+    data = subprocess.check_output([
+        "ffmpeg", "-nostdin", "-v", "error", "-skip_frame", "nokey", "-i", str(video),
+        "-map", "0:V:0", "-vf", f"scale={_WIDTH}:{_HEIGHT}:flags=fast_bilinear",
+        "-frames:v", "7", "-fps_mode", "passthrough", "-pix_fmt", "gray",
+        "-f", "rawvideo", "-",
+    ])
+    if not data:
+        return None
+    images = np.frombuffer(data, np.uint8).reshape(-1, _HEIGHT, _WIDTH)
+    result = locate(np.median(images, axis=0))
+    width, height = _dimensions(meta)
+    # Do not interpret a stretched image as a camera with square pixels.
+    if result and abs(width / height - _WIDTH / _HEIGHT) > 0.03:
+        result["estimated_corners"] = None
+    return result
+
+
+def _outline(image, net):
+    """Fit an approximate doubles rectangle, allowing for uncertain post feet.
+
+    Approximate the two post depths by inverse apparent height, using a
+    centered pinhole camera. Rank plausible projections by visible floor lines.
+    """
+    top, base = np.asarray([net["net_top"], net["net_base"]]) * [_WIDTH, _HEIGHT]
+    center = np.array([_WIDTH, _HEIGHT]) / 2
+    # A reflection or obstacle can shift the detected post foot. Test small
+    # vertical corrections and a range of focal lengths (pixels at 960 wide).
+    delta = np.arange(-16, 17, 4)
+    dl, dr, focal = (a.ravel() for a in np.meshgrid(delta, delta, np.arange(440, 1321, 80)))
+    offsets = np.stack([dl, dr], axis=1)
+    pixels = base - center + offsets[:, :, None] * [0, 1]
+    heights = base[:, 1] - top[:, 1] + offsets
+    depth = 1.55 / np.maximum(heights, 1)
+    z = np.broadcast_to(focal[:, None, None], pixels[:, :, :1].shape)
+    ground = np.concatenate([pixels, z], axis=2)
+    ground *= depth[:, :, None]
+    across = ground[:, 1] - ground[:, 0]
+    width = np.linalg.norm(across, axis=1)
+    down = np.array([np.mean((base[:, 0] - top[:, 0]) / (base[:, 1] - top[:, 1])), 1, 0])
+    along = np.cross(across, down)
+    along *= 6.7 / np.maximum(np.linalg.norm(along, axis=1)[:, None], 1e-9)
+    corners = np.concatenate([ground - along[:, None], ground[:, ::-1] + along[:, None]], axis=1)
+    valid = (abs(width - 6.1) < 0.45) & (corners[:, :, 2].min(axis=1) > 0.5)
+    if not valid.any():
+        return None
+    points = corners[valid]
+    xy = center + points[:, :, :2] * focal[valid, None, None] / points[:, :, 2:]
+    scores = -4 * abs(width[valid] - 6.1) - abs(offsets[valid]).sum(axis=1) / 6
+    # A painted line differs from the floor on both sides of its center.
+    t = np.linspace(0.05, 0.95, 96)[None, :, None]
+    support = np.zeros_like(scores)
+    for a, b in ((1, 2), (3, 0)):
+        scores[np.linalg.norm(xy[:, a] - xy[:, b], axis=1) < 80] = -np.inf
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        start = xy[:, a, None]
+        vector = xy[:, b, None] - start
+        sample = start + vector * t
+        length = np.linalg.norm(vector, axis=2, keepdims=True)
+        normal = vector[:, :, ::-1] * [-1, 1] * 5 / np.maximum(length, 1e-9)
+        inside = ((sample >= 6) & (sample < [_WIDTH - 6, _HEIGHT - 6])).all(axis=2)
+        x, y = np.rint(np.where(inside[..., None], sample, 8)).astype(int).transpose(2, 0, 1)
+        dx, dy = np.rint(normal).astype(int).transpose(2, 0, 1)
+        high = image[y, x] - image[y + dy, x + dx]
+        low = image[y, x] - image[y - dy, x - dx]
+        strength = np.where(high * low > 0, np.minimum(abs(high), abs(low)), 0)
+        support += (np.minimum(strength, 50) * inside).mean(axis=1)
+    best = np.argmax(scores + support)
+    if not np.isfinite(scores[best]) or support[best] < 8:
+        return None
+    return np.round(xy[best] / [_WIDTH, _HEIGHT], 5).tolist()

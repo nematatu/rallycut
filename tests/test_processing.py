@@ -81,6 +81,20 @@ class TestProcessing(unittest.TestCase):
         expected_thumbs = tiles.mean(axis=(2, 4), dtype=np.float32).astype(np.uint8)
         np.testing.assert_array_equal(thumbnails, expected_thumbs)
 
+    def test_sparse_inference_keeps_indices(self):
+        with (
+            patch.object(pose, "weights", return_value="model.onnx"),
+            patch.object(pose.ort, "InferenceSession") as session,
+            patch.object(subprocess, "Popen") as popen,
+            patch.object(pose, "people", return_value=["player"]),
+        ):
+            proc = popen.return_value.__enter__.return_value
+            proc.stdout = io.BytesIO(bytes(3 * 640 * 640 * 3))
+            proc.wait.return_value = 0
+            result = pose.extract("test.mp4", inference_frames={1})
+            self.assertEqual(result, [(), ["player"], ()])
+            session.return_value.run.assert_called_once()
+
     def test_coreml_leaves_cpu_workers_for_decoding(self):
         with patch.object(pose.os, "cpu_count", return_value=8):
             coreml = pose._session_options(["CoreMLExecutionProvider", "CPUExecutionProvider"])
