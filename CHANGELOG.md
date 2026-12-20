@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0](https://github.com/nematatu/rallycut/compare/v0.3.0...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* **tracking:** 固定カメラのラリーで選手位置と手前・奥を推定する ([#8](https://github.com/nematatu/rallycut/issues/8)) ([163ff67](https://github.com/nematatu/rallycut/commit/163ff6764328152bdec5a00ed02bf15e591f1ffc))
+
 ## [0.3.0](https://github.com/nematatu/rallycut/compare/v0.2.3...v0.3.0) (2026-12-19)
 
 
