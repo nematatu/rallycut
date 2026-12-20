@@ -148,13 +148,30 @@ rallycut "試合.mov" --project "試合.rallycut" --serves --track-zoom 0.65 0.5
 - `net_top` と `net_base` はそれぞれ支柱の上端と下端の推定位置を画面の左、右の順に並べたものです。各点は元映像の左上を (0, 0)、右下を (1, 1) とした座標です。
 - `estimated_corners` は[コートの規格寸法](https://www.cits.wa.gov.au/sport-and-recreation/sports-dimensions-guide/badminton)と床のラインから推定したダブルス外周の手前左、手前右、奥右、奥左です。画面外の座標は0〜1の範囲を超えます。16:9から外れる映像や根拠が弱い場合は `null` です。床の反射や隣のコートでずれるため、イン・アウト判定には使えません。
 
-`--serves` は同じ `court` に加え、`rallies` に元映像での開始・終了秒（`start`, `end`）、サーブした側（`server`）、判定理由（`reason`）を返します。斜めから撮ったシングルスで、手前（`near`）と奥（`far`）の選手の見かけの大きさに差がある場合が対象です。最初の一歩（`first_step`）、レシーブの踏み込み（`return_step`）、後退して腕を上げる動き（`overhead_return`）、サーブ後に下がる動き（`recovery_step`）から推定します。シャトルの追跡、サービス違反や得点の判定は行いません。
+`--serves` は同じ `court` に加え、`rallies` に元映像での開始・終了秒（`start`, `end`）、サーブした側（`server`）、判定理由（`reason`）を返します。斜めから撮ったシングルスで、手前（`near`）と奥（`far`）の選手の見かけの大きさに差がある場合が対象です。最初の一歩（`first_step`）、レシーブの踏み込み（`return_step`）、後退して腕を上げる動き（`overhead_return`）、サーブ後に下がる動き（`recovery_step`）から推定します。シャトルの追跡やサービス違反の判定は行いません。得点を集計する場合は `--score` を使います。
 
 選手を2人に絞れない（`player_count`）、ネットが見つからない（`no_net`）、動きが曖昧な場合などは `server` が `null` になります。構えを確認するため、`--before` は既定の1秒を推奨します。
 
 `--serves` はまず等倍で判定します。選手の人数や構えを確認できないラリーだけ、ネットと手前の人物の位置を基に範囲を決めて2倍に拡大します。自動拡大した場合の `auto_crop` は、回転反映後の元映像上の `[幅, 高さ, 左端, 上端]`（ピクセル）です。等倍で判定できた結果は保持します。
 
 拡大時はサーブ前後だけを読み出し、読み出しに失敗した場合は全編を順にデコードします。保存済みのプロジェクトを使う場合も追加の姿勢推論に時間がかかります。元の姿勢データとラリー区間は変わりません。`--no-auto-zoom` で等倍だけにするか、`--track-zoom X Y` で全ラリーの拡大中心を手動指定できます。
+
+### サーブ側から得点を数える（実験機能）
+
+斜めから固定撮影したシングルスの、連続した1ゲームまたはその一部が対象です。[BWF競技規則10.3](https://system.bwfbadminton.com/documents/folder_1_81/Regulations/Laws/Part%20II%20Section%201A%20-%20Laws%20of%20Badminton%20-%20June%202016%20Revised%202.pdf#page=7)に基づき、次にサーブする側へ直前の1点を加算します。例えば、手前→手前→奥の順にサーブした場合、1ラリー目は手前、2ラリー目は奥の得点です。3ラリー目の勝者は次のサーブが映るまで分かりません。
+
+```sh
+rallycut "試合.mov" --project "試合.rallycut" --score > score.json
+# 既存のサーブ推定を使い、開始時点で手前5点・奥3点、最終ラリーは奥の得点と指定
+rallycut serves.json --score --initial-score 5 3 --last-winner far > corrected-score.json
+```
+
+- 既定は0対0、コート交代なしです。途中のコート交代は `--change-ends-after 12` のように、交代直前のラリー番号（1から数える）を指定できます。交代直前の点は交代前の位置で付け、次のラリーの前に点数の並びを反転します。
+- 各ラリーの `server` はサーブ側、`winner` は推定得点側です。`winner_reason` は次のサーブ（`next_server`）、次のサーブが不明（`unknown_server`）、次のラリーなし（`no_next_rally`）、最終得点の手動指定（`manual`）のいずれかです。
+- `score_before` と `score_after` はそのラリーの前後の [手前, 奥] です。保留が生じた時点から合計は `null` になります。判定できた分はその後も加算し、開始点を含む `known_score` と保留数 `unresolved` を各ラリーと全体に出します。全体の `score` は全得点が揃った場合だけ表示されます。
+- `--score` はサーブ推定と同じ映像解析を1回行います。`--serves` で保存したJSONのコピーで各ラリーの `server`（`near`, `far`, `null`）を修正して再集計すれば、動画の読み込みや姿勢推論は不要です。出力は入力と異なるファイル名にしてください。
+
+レット、ラリーの見落とし・誤検出、サーブの誤判定、ゲームの境界は自動補正しません。複数ゲームはゲームごとに分けてください。保留数には検出できなかったラリーは含まれません。
 
 ### CLI オプション一覧
 
@@ -170,8 +187,12 @@ rallycut "試合.mov" --project "試合.rallycut" --serves --track-zoom 0.65 0.5
 | `--tracks` | 無効 | 固定カメラのラリーごとに人物の位置と手前・奥の推定結果をJSONで出力 |
 | `--court` | 無効 | ネットとコート外周をJSONで出力 |
 | `--serves` | 無効 | シングルスのサーブ側とコートをJSONで出力 |
-| `--no-auto-zoom` | 無効 | `--serves` の自動拡大を省略（手動拡大とは併用不可） |
-| `--track-zoom X Y` | 無効 | `--tracks` または `--serves` で指定位置の周辺を2倍に拡大して再解析 |
+| `--score` | 無効 | 動画またはサーブJSONから1ゲーム内の得点経過を推定 |
+| `--initial-score NEAR FAR` | 0 0 | 最初のラリー直前の手前・奥の点数 |
+| `--change-ends-after N` | 交代なし | Nラリー目の後にコート交代 |
+| `--last-winner near / far` | 不明 | 最終ラリーで得点した側 |
+| `--no-auto-zoom` | 無効 | `--serves` または `--score` の自動拡大を省略（手動拡大とは併用不可） |
+| `--track-zoom X Y` | 無効 | `--tracks`、`--serves`、`--score` で指定位置の周辺を2倍に拡大して再解析 |
 | `--evaluate` | 無効 | 確認済みの `--project` と照合し、評価結果を標準出力にJSONで出力 |
 | `--refresh` | 無効 | `--project` の姿勢・音声解析をやり直す |
 | `--encoder` | `libx264` | 映像の圧縮方式を選択。対応する Mac では `h264_videotoolbox` も指定できます。 |
