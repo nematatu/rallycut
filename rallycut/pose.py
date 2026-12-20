@@ -74,6 +74,7 @@ def extract(
     download_progress=None,
     decode_format=None,
     crop=None,
+    inference_frames=None,
 ):
     available = ort.get_available_providers()
     opts = _session_options(available)
@@ -132,9 +133,13 @@ def extract(
                     thumbnails.append(
                         samples.mean(axis=-1, dtype=np.float32).astype(np.uint8)
                     )
-                tensor[0] = rgb.transpose(2, 0, 1)
-                tensor /= 255
-                poses.append(people(session.run(None, {key: tensor})[0]))
+                if inference_frames is None or len(poses) in inference_frames:
+                    tensor[0] = rgb.transpose(2, 0, 1)
+                    tensor /= 255
+                    poses.append(people(session.run(None, {key: tensor})[0]))
+                else:
+                    # Keep the original frame indices for sparse serve analysis.
+                    poses.append(())
                 if progress and len(poses) % FPS == 0:
                     progress(len(poses) / FPS)
         finally:

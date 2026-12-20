@@ -14,6 +14,7 @@ class Observation:
     y: float
     height: float
     feet: tuple
+    overhead: bool
 
 
 def _players(frame, index):
@@ -28,7 +29,8 @@ def _players(frame, index):
         feet = p[15:, :2].mean(axis=0)
         if feet[1] - hip[1] < h * 0.2:
             continue
-        yield Observation(index, float(hip[0]), float(hip[1]), h, tuple(map(float, feet)))
+        overhead = any(w[2] > 0.45 and hip[1] - w[1] > 0.46 * h for w in p[9:11])
+        yield Observation(index, float(hip[0]), float(hip[1]), h, tuple(map(float, feet)), overhead)
 
 
 def _cost(track, obs):

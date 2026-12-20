@@ -1,0 +1,104 @@
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+
+from rallycut import __main__ as cli
+from rallycut.court import locate
+from rallycut.serve import serve_frames, serve_report
+
+META = dict(width=1920, height=1080)
+COURT = {"net_base": [[0.25, 0.62], [0.75, 0.62]]}
+
+
+def player(x, height, high=False):
+    row = np.zeros(56, dtype=np.float32)
+    row[:5] = x, 320, height / 3, height, 0.95
+    points = row[5:].reshape(17, 3)
+    points[11:13] = x, 320, 1
+    points[15:] = x, 320 + height * 0.4, 1
+    points[9] = x, 320 - height * (0.6 if high else 0.1), 1
+    return row
+
+
+def predict(move, *, flip=False, extra=False, high=False, court=COURT):
+    frames = []
+    for i in range(20):
+        step = move if i >= 12 else 0
+        x = 210 + step
+        y = 430 + step * 0.5
+        frame = [player(640 - x if flip else x, 160, high and i >= 12),
+                 player(640 - y if flip else y, 90)]
+        if extra:
+            frame.append(player(300, 100))
+        frames.append(frame)
+    return serve_report(frames, [(1, 4)], META, court, 1)["rallies"][0]
+
+
+class CourtTests(unittest.TestCase):
+    def test_posts_require_tape_and_no_floor_lines_means_unknown_outline(self):
+        image = np.full((540, 960), 150, dtype=np.uint8)
+        image[200:330, 215:219] = 30
+        image[200:330, 741:745] = 30
+        self.assertIsNone(locate(image))
+        image[201:204, 217:744] = 245
+        result = locate(image)
+        self.assertIsNone(result["estimated_corners"])
+        np.testing.assert_allclose(result["net_top"], [[217/960, 202/540], [743/960, 202/540]], atol=.01)
+        np.testing.assert_allclose(result["net_base"], [[217/960, 330/540], [743/960, 330/540]], atol=.01)
+
+    def test_projected_court_with_visible_markings(self):
+        image = np.full((540, 960), 145, dtype=np.uint8)
+        image[210:330, 242:246] = 30
+        image[210:330, 714:718] = 30
+        image[210:213, 244:716] = 255
+        # Front-on pinhole projection, 1080 px focal length, net at 13.95 m.
+        corners = np.array([[26, 385], [934, 385], [639, 311], [321, 311]])
+        for a, b in zip(corners, np.roll(corners, -1, axis=0)):
+            for x, y in np.linspace(a, b, 1000).astype(int):
+                image[y-2:y+3, x-2:x+3] = 235
+        estimate = locate(image)["estimated_corners"]
+        np.testing.assert_allclose(estimate, corners / [960, 540], atol=0.035)
+
+    def test_court_cli_skips_inference_and_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "test.mov"
+            source.touch()
+            stdout = io.StringIO()
+            with (
+                patch.object(sys, "argv", ["rallycut", str(source), "--court"]),
+                patch.object(cli, "probe_meta", return_value=META),
+                patch("rallycut.court.detect_court", return_value=COURT),
+                patch.object(cli, "_analyze") as analyze,
+                contextlib.redirect_stdout(stdout),
+            ):
+                self.assertEqual(cli.main(), 0)
+            self.assertEqual(json.loads(stdout.getvalue())["court"], COURT)
+            self.assertEqual(list(Path(tmp).iterdir()), [source])
+            analyze.assert_not_called()
+
+
+class ServeTests(unittest.TestCase):
+    def test_return_direction_is_relative_to_players(self):
+        for flip in (False, True):
+            self.assertEqual(predict(40, flip=flip)["server"], "far")
+            self.assertEqual(predict(-40, flip=flip)["server"], "near")
+
+    def test_overhead_after_retreat(self):
+        self.assertEqual(predict(-40, high=True)["server"], "far")
+
+    def test_sparse_windows_skip_truncated_and_idle_frames(self):
+        frames = serve_frames([(0, 4), (5, 9), (10, 11), (12, 17)], 1)
+        self.assertEqual(frames, set(range(25, 35)) | set(range(60, 70)))
+
+    def test_unknown_cases(self):
+        for result in (predict(0), predict(40, extra=True), predict(40, court=None)):
+            self.assertIsNone(result["server"])
+        rows = serve_report([], [(0, 2), (5, 5.4)], META, COURT, 1)["rallies"]
+        self.assertEqual([r["reason"] for r in rows], ["truncated", "truncated"])
