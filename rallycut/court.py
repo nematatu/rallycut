@@ -10,9 +10,10 @@ from .tracking import _dimensions
 _WIDTH, _HEIGHT = 960, 540
 
 
-def _posts(image):
+def _posts(image, *, one_sided=False):
     # Vote for narrow dark uprights at a range of camera roll angles.
-    sides = np.minimum(np.roll(image, 6, 1), np.roll(image, -6, 1))
+    combine = np.maximum if one_sided else np.minimum
+    sides = combine(np.roll(image, 6, 1), np.roll(image, -6, 1))
     dark = np.clip((sides - image - 12) / 70, 0, 1)
     dark[:, :6] = dark[:, -6:] = 0
     y = np.arange(100, 430)
@@ -57,8 +58,23 @@ def locate(image):
     t = np.linspace(0, 1, 180)
     left, right = np.meshgrid(np.arange(-5, 8, 2), np.arange(-5, 8, 2))
     shifts = left[..., None] * (1 - t) + right[..., None] * t
+    posts = sorted(_posts(image))
+    if not posts:
+        return None
+    result = _pair(bright, shifts, t, combinations(posts, 2), 10)
+    if result:
+        result["estimated_corners"] = _outline(image, result)
+        return result
+    # A dark background can hide one edge of a post. Require one clear
+    # upright and a stronger tape signal. Do not extrapolate floor corners.
+    candidates = _posts(image, one_sided=True)
+    pairs = (sorted((a, b)) for b in candidates for a in posts)
+    return _pair(bright, shifts, t, pairs, 22)
+
+
+def _pair(bright, shifts, t, pairs, threshold):
     best, result = 0, None
-    for a, b in combinations(sorted(_posts(image)), 2):
+    for a, b in pairs:
         width = b[0] - a[0]
         if not 190 <= width <= 780 or abs(a[1] - b[1]) > 0.3 * width:
             continue
@@ -67,15 +83,14 @@ def locate(image):
         y = np.rint(a[1] * (1 - t) + b[1] * t + shifts).astype(int)
         stripe = np.clip(bright[y, x], 0, 45).mean(axis=2)
         score = stripe.max() * width
-        if stripe.max() < 10 or score <= best:
+        if stripe.max() < threshold or score <= best:
             continue
         best = score
         result = {
+            "estimated_corners": None,
             "net_top": [[p[0] / _WIDTH, p[1] / _HEIGHT] for p in (a, b)],
             "net_base": [[p[2] / _WIDTH, p[3] / _HEIGHT] for p in (a, b)],
         }
-    if result:
-        result["estimated_corners"] = _outline(image, result)
     return result
 
 

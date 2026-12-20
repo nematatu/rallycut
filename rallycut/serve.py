@@ -99,9 +99,15 @@ def _predict(poses, start, end, before, posts):
     direction = 1 if fx > nx else -1
     near, far = nd * direction, fd * direction
     early_near, early_far = ni * direction, fi * direction
-    if min(early_near, early_far) > 0.05 and early_near + early_far > 0.18:
+    # On a fast return both players can already be moving back. A shared
+    # reversal corroborates a shorter first step.
+    if min(early_near, early_far) > 0.05 and (
+        early_near + early_far > 0.18 or max(near, far) < -0.1
+    ):
         return "far", "first_step"
-    if max(early_near, early_far) < -0.05 and early_near + early_far < -0.18:
+    if max(early_near, early_far) < -0.05 and (
+        early_near + early_far < -0.18 or min(near, far) > 0.1
+    ):
         return "near", "first_step"
     # A flick serve can send the receiver backwards for an overhead return.
     if near_high and not far_high and near < -0.18:
