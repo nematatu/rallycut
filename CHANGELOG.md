@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0](https://github.com/nematatu/rallycut/compare/v0.7.0...v0.8.0) (2026-12-20)
+
+
+### Features
+
+* **score:** 途中の点数補正と誤検出ラリーの除外に対応する ([#16](https://github.com/nematatu/rallycut/issues/16)) ([3398ba9](https://github.com/nematatu/rallycut/commit/3398ba9ee8192b7a7041e652925fd730359f76a9))
+
 ## [0.7.0](https://github.com/nematatu/rallycut/compare/v0.6.0...v0.7.0) (2026-12-20)
 
 
