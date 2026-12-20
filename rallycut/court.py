@@ -81,8 +81,24 @@ def locate(image):
 
 def detect_court(video, meta):
     """Use a bounded sample of keyframes to suppress players crossing the net."""
+    result = _sample(video, 0)
+    if result is None and meta.get("duration", 0) > 10:
+        # Players can obscure a post throughout the opening keyframes.
+        try:
+            result = _sample(video, 10)
+        except subprocess.CalledProcessError:
+            return None
+    width, height = _dimensions(meta)
+    # Do not interpret a stretched image as a camera with square pixels.
+    if result and abs(width / height - _WIDTH / _HEIGHT) > 0.03:
+        result["estimated_corners"] = None
+    return result
+
+
+def _sample(video, offset):
+    seek = ["-ss", str(offset)] if offset else []
     data = subprocess.check_output([
-        "ffmpeg", "-nostdin", "-v", "error", "-skip_frame", "nokey", "-i", str(video),
+        "ffmpeg", "-nostdin", "-v", "error", *seek, "-skip_frame", "nokey", "-i", str(video),
         "-map", "0:V:0", "-vf", f"scale={_WIDTH}:{_HEIGHT}:flags=fast_bilinear",
         "-frames:v", "7", "-fps_mode", "passthrough", "-pix_fmt", "gray",
         "-f", "rawvideo", "-",
@@ -90,12 +106,7 @@ def detect_court(video, meta):
     if not data:
         return None
     images = np.frombuffer(data, np.uint8).reshape(-1, _HEIGHT, _WIDTH)
-    result = locate(np.median(images, axis=0))
-    width, height = _dimensions(meta)
-    # Do not interpret a stretched image as a camera with square pixels.
-    if result and abs(width / height - _WIDTH / _HEIGHT) > 0.03:
-        result["estimated_corners"] = None
-    return result
+    return locate(np.median(images, axis=0))
 
 
 def _outline(image, net):

@@ -79,7 +79,7 @@ rallycut match.mov --encoder h264_videotoolbox # 対応する Mac でハード�
 rallycut match.mov --software-decode          # 入力動画を CPU でデコード
 rallycut match.mov --tracks > tracks.json    # 固定カメラで選手位置と手前・奥を推定（実験機能）
 rallycut match.mov --court > court.json      # 支柱とダブルスコートの外周を推定
-rallycut match.mov --serves --track-zoom 0.5 0.5 > serves.json  # 斜めから撮ったシングルスのサーブ側を推定（実験機能）
+rallycut match.mov --serves > serves.json    # 斜めから撮ったシングルスのサーブ側を自動拡大で推定（実験機能）
 rallycut match.mp4 --before 1.2 --after 0.8   # ラリー前後の余白秒数を調整
 rallycut match.mp4 --lang ja                  # CLI 表示を日本語に切替（既定: en）
 rallycut match.mp4 --quiet                    # 進捗バーを非表示

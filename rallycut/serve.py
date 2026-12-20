@@ -4,7 +4,7 @@ from math import ceil, hypot
 from statistics import median
 
 from .pose import FPS
-from .tracking import _dimensions, _link, _players
+from .tracking import _dimensions, _link, _players, zoom_crop
 
 
 def _movement(track, anchor):
@@ -18,7 +18,10 @@ def _movement(track, anchor):
     if max(hypot(p.x - x, p.y - y) for p in setup) > 0.15 * size:
         return None
     dx = (median(p.x for p in response) - x) / size
-    return x, size, dx, any(p.overhead for p in response)
+    # A fast exchange can already reverse direction by the response window.
+    first = [p.x for p in track if -0.2 <= p.frame / FPS - anchor <= 0.4]
+    initial = (median(first) - x) / size if len(first) >= 2 else 0.0
+    return x, size, dx, any(p.overhead for p in response), initial
 
 
 def _window(start, end, before):
@@ -32,6 +35,36 @@ def _window(start, end, before):
 
 def serve_frames(spans, before):
     return {i for start, end in spans for i in _window(start, end, before)}
+
+
+def auto_crop(poses, spans, meta, court, before):
+    """Center between the net and the closest visible player during setup."""
+    width, height = _dimensions(meta)
+    if not court or min(width, height) < 4:
+        return None
+    left, right = court["net_base"]
+    mid = (left[0] + right[0]) / 2
+    bottom = (left[1] + right[1]) / 2
+    top = sum(y for _, y in court["net_top"]) / 2
+    scale = 640 / max(width, height)
+    positions = []
+    for start, end in spans:
+        for i in _window(start, end, before):
+            if i >= len(poses) or i / FPS > start + before:
+                break
+            visible = []
+            for row in poses[i]:
+                x = 0.5 + (float(row[0]) - 320) / (width * scale)
+                y = 0.5 + (float(row[1]) - 320) / (height * scale)
+                if abs(x - mid) < right[0] - left[0] and top - 0.1 < y < bottom + 0.1:
+                    visible.append((float(row[3]), x, y))
+            if visible:
+                positions.append(max(visible))
+    cx, cy = mid, (top + bottom) / 2
+    if positions:
+        cx = (mid + median(p[1] for p in positions)) / 2
+        cy = median(p[2] for p in positions)
+    return zoom_crop(meta, [min(0.75, max(0.25, c)) for c in (cx, cy)])
 
 
 def _predict(poses, start, end, before, posts):
@@ -49,7 +82,9 @@ def _predict(poses, start, end, before, posts):
         return None, "unstable_setup"
     # Perspective makes the near player larger. Reject similar scales and
     # frontal views where moving toward the net has little horizontal motion.
-    (fx, fh, fd, far_high), (nx, nh, nd, near_high) = sorted(moves, key=lambda m: m[1])
+    far_move, near_move = sorted(moves, key=lambda m: m[1])
+    fx, fh, fd, far_high, fi = far_move
+    nx, nh, nd, near_high, ni = near_move
     if nh < 1.3 * fh or abs(fx - nx) < 0.65 * nh:
         return None, "ambiguous_view"
     left, right = posts
@@ -63,6 +98,11 @@ def _predict(poses, start, end, before, posts):
     # backwards. Both move in the same image direction in an oblique view.
     direction = 1 if fx > nx else -1
     near, far = nd * direction, fd * direction
+    early_near, early_far = ni * direction, fi * direction
+    if min(early_near, early_far) > 0.05 and early_near + early_far > 0.18:
+        return "far", "first_step"
+    if max(early_near, early_far) < -0.05 and early_near + early_far < -0.18:
+        return "near", "first_step"
     # A flick serve can send the receiver backwards for an overhead return.
     if near_high and not far_high and near < -0.18:
         return "far", "overhead_return"
@@ -72,6 +112,12 @@ def _predict(poses, start, end, before, posts):
         return "far", "return_step"
     if far < -0.08 and near < 0.04 and near + far < -0.22:
         return "near", "return_step"
+    # When one player barely moves, require the retreat to be visible in
+    # both windows and the opponent to have started in the same direction.
+    if near < -0.18 and early_near < -0.05 and early_far < 0 and abs(far) < 0.1 and not near_high:
+        return "near", "recovery_step"
+    if far > 0.18 and early_far > 0.05 and early_near > 0 and abs(near) < 0.1 and not far_high:
+        return "far", "recovery_step"
     return None, "unclear_motion"
 
 
@@ -89,3 +135,28 @@ def serve_report(poses, spans, meta, court, before, crop=None):
             server, reason = None, "no_net"
         rallies.append(dict(start=start, end=end, server=server, reason=reason))
     return dict(version=1, court=court, rallies=rallies)
+
+
+def analyze_serves(poses, spans, meta, court, before, crop, no_auto_zoom, extract_zoom):
+    """Keep full-frame decisions and retry only unresolved setups in auto mode."""
+    if not court or not spans or no_auto_zoom:
+        return serve_report(poses, spans, meta, court, before)
+    if crop:
+        selected = serve_frames(spans, before)
+        zoomed = extract_zoom(crop, selected) if selected else []
+        return serve_report(zoomed, spans, meta, court, before, crop)
+
+    result = serve_report(poses, spans, meta, court, before)
+    pending = [r for r in result["rallies"] if r["reason"] in ("player_count", "unstable_setup")]
+    if not pending:
+        return result
+    retry = [(r["start"], r["end"]) for r in pending]
+    region = auto_crop(poses, retry, meta, court, before)
+    if not region:
+        return result
+    zoomed = extract_zoom(region, serve_frames(retry, before))
+    refined = serve_report(zoomed, retry, meta, court, before, region)
+    for original, updated in zip(pending, refined["rallies"]):
+        original.update(updated)
+    result["auto_crop"] = region
+    return result

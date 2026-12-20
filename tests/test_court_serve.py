@@ -5,13 +5,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 
 from rallycut import __main__ as cli
-from rallycut.court import locate
-from rallycut.serve import serve_frames, serve_report
+from rallycut.court import detect_court, locate
+from rallycut.serve import analyze_serves, auto_crop, serve_frames, serve_report
 
 META = dict(width=1920, height=1080)
 COURT = {"net_base": [[0.25, 0.62], [0.75, 0.62]]}
@@ -66,6 +66,14 @@ class CourtTests(unittest.TestCase):
         estimate = locate(image)["estimated_corners"]
         np.testing.assert_allclose(estimate, corners / [960, 540], atol=0.035)
 
+    def test_retry_when_opening_posts_are_obscured(self):
+        with patch("rallycut.court._sample", side_effect=[None, COURT]) as sample:
+            self.assertEqual(detect_court("video", dict(META, duration=60)), COURT)
+            self.assertEqual([call.args[1] for call in sample.call_args_list], [0, 10])
+        with patch("rallycut.court._sample", return_value=None) as sample:
+            self.assertIsNone(detect_court("video", dict(META, duration=5)))
+            sample.assert_called_once()
+
     def test_court_cli_skips_inference_and_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "test.mov"
@@ -96,6 +104,36 @@ class ServeTests(unittest.TestCase):
     def test_sparse_windows_skip_truncated_and_idle_frames(self):
         frames = serve_frames([(0, 4), (5, 9), (10, 11), (12, 17)], 1)
         self.assertEqual(frames, set(range(25, 35)) | set(range(60, 70)))
+
+    def test_auto_zoom_preserves_decisions_and_only_retries_missing_players(self):
+        court = dict(COURT, net_top=[[0.25, 0.4], [0.75, 0.4]])
+        poses = [[player(210 + 40 * (i >= 12), 160), player(430 + 20 * (i >= 12), 90)]
+                 for i in range(20)] + [[] for _ in range(30)]
+        spans = [(1, 4), (6, 9)]
+        extract = Mock(return_value=[])
+        result = analyze_serves(poses, spans, META, court, 1, None, False, extract)
+        extract.assert_called_once_with(result["auto_crop"], set(range(30, 40)))
+        self.assertEqual([r["server"] for r in result["rallies"]], ["far", None])
+        extract.reset_mock()
+        for net, disabled in ((None, False), (court, True)):
+            analyze_serves(poses, spans, META, net, 1, None, disabled, extract)
+        analyze_serves(poses, spans[:1], META, court, 1, None, False, extract)
+        extract.assert_not_called()
+
+    def test_crop_follows_near_player_and_clamps_to_rotated_frame(self):
+        court = dict(net_top=[[0.6, 0.4], [1, 0.4]], net_base=[[0.6, 0.6], [1, 0.6]])
+        meta = dict(width=1080, height=1920, rotation=90)
+        self.assertEqual(auto_crop([], [], meta, court, 1), (960, 540, 960, 270))
+        frames = [[player(320, 150), player(480, 90)]] * 20
+        self.assertEqual(auto_crop(frames, [(1, 4)], meta, court, 1), (960, 540, 768, 270))
+
+    def test_first_step_precedes_a_later_overhead(self):
+        frames = []
+        for i in range(20):
+            dx = 0 if i < 9 else 20 if i < 12 else -24
+            frames.append([player(210 + dx, 160), player(430 + 20 * (i >= 9), 90, i >= 12)])
+        row = serve_report(frames, [(1, 4)], META, COURT, 1)["rallies"][0]
+        self.assertEqual((row["server"], row["reason"]), ("far", "first_step"))
 
     def test_unknown_cases(self):
         for result in (predict(0), predict(40, extra=True), predict(40, court=None)):
