@@ -1,5 +1,6 @@
 import contextlib
 import io
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -81,11 +82,48 @@ class TestProcessing(unittest.TestCase):
         expected_thumbs = tiles.mean(axis=(2, 4), dtype=np.float32).astype(np.uint8)
         np.testing.assert_array_equal(thumbnails, expected_thumbs)
 
-    def test_sparse_inference_keeps_indices(self):
+    @unittest.skipUnless(shutil.which("ffmpeg"), "requires FFmpeg")
+    def test_seek_matches_full_sampling_at_fractional_fps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sample.mp4"
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                "testsrc2=size=160x90:rate=60000/1001:duration=4",
+                "-c:v", "libx264", "-g", "60", str(path),
+            ], check=True)
+            cmd = [
+                "ffmpeg", "-v", "error", "-i", str(path), "-vf",
+                f"fps={pose.FPS}:start_time=0,scale=640:640",
+                "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+            ]
+            full = np.frombuffer(subprocess.check_output(cmd), np.uint8).reshape(-1, 640, 640, 3)
+            selected = {3, 4, 5, 13, 14}
+            sampled = dict(pose._sparse_frames(cmd, selected))
+            self.assertEqual(set(sampled), selected)
+            for index in selected:
+                np.testing.assert_array_equal(sampled[index], full[index])
+
+    def test_sparse_sample_windows_are_bounded_and_indexed(self):
+        def read(cmd, stdout):
+            start = round(float(cmd[cmd.index("-ss") + 1]) * pose.FPS)
+            self.assertLess(cmd.index("-ss"), cmd.index("-i"))
+            count = int(cmd[cmd.index("-frames:v") + 1])
+            self.assertLessEqual(count, 3 * pose.FPS)
+            raw = b"".join(bytes([i]) * (640 * 640 * 3) for i in range(start, start + count))
+            return subprocess.CompletedProcess(cmd, 0, raw)
+
+        selected = set(range(4, 22)) | {24, 46}
+        with patch.object(subprocess, "run", side_effect=read) as run:
+            frames = pose._sparse_frames(["ffmpeg", "-i", "input", "-"], selected)
+            self.assertEqual([(i, rgb[0, 0, 0]) for i, rgb in frames], [(i, i) for i in sorted(selected)])
+            self.assertEqual(run.call_count, 3)
+
+    def test_short_seek_falls_back_to_full_decode_and_keeps_indices(self):
         with (
             patch.object(pose, "weights", return_value="model.onnx"),
             patch.object(pose.ort, "InferenceSession") as session,
             patch.object(subprocess, "Popen") as popen,
+            patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, b"")),
             patch.object(pose, "people", return_value=["player"]),
         ):
             proc = popen.return_value.__enter__.return_value
