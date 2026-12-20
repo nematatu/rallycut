@@ -79,7 +79,7 @@ rallycut match.mov --encoder h264_videotoolbox # Optional macOS hardware encodin
 rallycut match.mov --software-decode          # Force CPU decoding
 rallycut match.mov --tracks > tracks.json    # Experimental fixed-camera player positions and side estimates
 rallycut match.mov --court > court.json      # Estimate net posts and the doubles outline from keyframes
-rallycut match.mov --serves --track-zoom 0.5 0.5 > serves.json  # Experimental serving side, oblique singles only
+rallycut match.mov --serves > serves.json    # Experimental serving side with automatic zoom, oblique singles only
 rallycut match.mp4 --before 1.2 --after 0.8   # Adjust pre/post rally padding (seconds)
 rallycut match.mp4 --lang ja                  # Switch CLI progress output to Japanese
 rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)

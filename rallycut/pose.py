@@ -64,6 +64,37 @@ def _session_options(available):
     return opts
 
 
+def _windows(indices):
+    """Merge close ranges to avoid seeking again within a short gap."""
+    start = last = None
+    for index in sorted(indices):
+        if last is None or index - last > FPS:
+            if last is not None:
+                yield start, last + 1
+            start = index
+        last = index
+    if last is not None:
+        yield start, last + 1
+
+
+def _sparse_frames(cmd, indices):
+    """Seek on the 5 Hz time grid. Stop on a short or failed seek."""
+    pos = cmd.index("-i")
+    for start, stop in _windows(indices):
+        # Bound temporary RGB storage even when many windows overlap.
+        for first in range(start, stop, 3 * FPS):
+            count = min(stop - first, 3 * FPS)
+            seek = cmd[:pos] + ["-ss", str(first / FPS)] + cmd[pos:-1]
+            seek += ["-frames:v", str(count), "-"]
+            result = subprocess.run(seek, stdout=subprocess.PIPE)
+            if result.returncode or len(result.stdout) != count * 640 * 640 * 3:
+                return
+            batch = np.frombuffer(result.stdout, np.uint8).reshape(count, 640, 640, 3)
+            for i, rgb in enumerate(batch, first):
+                if i in indices:
+                    yield i, rgb
+
+
 def extract(
     video,
     model=None,
@@ -120,6 +151,27 @@ def extract(
     ]
     poses = []
     tensor = np.empty((1, 3, 640, 640), dtype=np.float32)
+
+    def infer(rgb):
+        tensor[0] = rgb.transpose(2, 0, 1)
+        np.divide(tensor, 255, out=tensor)
+        return people(session.run(None, {key: tensor})[0])
+
+    if inference_frames and thumbnails is None:
+        sparse = [()] * (max(inference_frames) + 1)
+        seen = 0
+        for index, rgb in _sparse_frames(cmd, inference_frames):
+            sparse[index] = infer(rgb)
+            seen += 1
+            if progress and seen % FPS == 0:
+                progress((index + 1) / FPS)
+        if seen == len(inference_frames):
+            if progress:
+                progress(len(sparse) / FPS)
+            return sparse
+        # Some inputs cannot be sought accurately or end before the last
+        # requested sample. Discard partial results and decode sequentially.
+
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
         try:
             while data := proc.stdout.read(640 * 640 * 3):
@@ -134,9 +186,7 @@ def extract(
                         samples.mean(axis=-1, dtype=np.float32).astype(np.uint8)
                     )
                 if inference_frames is None or len(poses) in inference_frames:
-                    tensor[0] = rgb.transpose(2, 0, 1)
-                    tensor /= 255
-                    poses.append(people(session.run(None, {key: tensor})[0]))
+                    poses.append(infer(rgb))
                 else:
                     # Keep the original frame indices for sparse serve analysis.
                     poses.append(())

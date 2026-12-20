@@ -290,7 +290,12 @@ def main():
         "--tracks", action="store_true",
         help="Print experimental fixed-camera player tracks as JSON without rendering",
     )
-    parser.add_argument(
+    zoom = parser.add_mutually_exclusive_group()
+    zoom.add_argument(
+        "--no-auto-zoom", action="store_true",
+        help="Use only full-frame poses for --serves",
+    )
+    zoom.add_argument(
         "--track-zoom", nargs=2, type=float, metavar=("X", "Y"),
         help="Re-run pose inference for tracks or serves at 2x around a normalized center (0.25 to 0.75)",
     )
@@ -368,6 +373,8 @@ def main():
     video = args.video.resolve()
     if args.evaluate and (not args.project or not (args.project / "labels.json").is_file()):
         parser.error("--evaluate requires --project with reviewed labels.json")
+    if args.no_auto_zoom and not args.serves:
+        parser.error("--no-auto-zoom requires --serves")
     if args.track_zoom and not (args.tracks or args.serves):
         parser.error("--track-zoom requires --tracks or --serves")
     json_mode = args.tracks or args.evaluate or args.court or args.serves
@@ -486,20 +493,24 @@ def main():
     if args.tracks or args.serves:
         if clusters:
             parser.error("--tracks and --serves require a fixed camera")
-        if args.serves:
-            from .serve import serve_frames, serve_report
 
-        selected = serve_frames(spans, args.before) if args.serves and crop and court else None
-        if crop and spans and (args.tracks or selected):
+        def zoom_poses(region, selected):
             ui.log(msg["step_pose"].format(fps=FPS))
             started = time.perf_counter()
-            poses = extract(
+            return extract(
                 video, args.model, lambda t: ui.progress(t, duration, started),
-                decode_format=decode_format, crop=crop, inference_frames=selected,
+                decode_format=decode_format, crop=region, inference_frames=selected,
             )
+
         if args.serves:
-            result = serve_report(poses, spans, meta, court, args.before, crop)
+            from .serve import analyze_serves
+
+            result = analyze_serves(
+                poses, spans, meta, court, args.before, crop, args.no_auto_zoom, zoom_poses,
+            )
         else:
+            if crop and spans:
+                poses = zoom_poses(crop, None)
             result = player_tracks(poses, spans, meta, crop)
         print(json.dumps(result, separators=(",", ":")))
         return 0
