@@ -80,10 +80,13 @@ rallycut match.mov --software-decode          # Force CPU decoding
 rallycut match.mov --tracks > tracks.json    # Experimental fixed-camera player positions and side estimates
 rallycut match.mov --court > court.json      # Estimate net posts and the doubles outline from keyframes
 rallycut match.mov --serves > serves.json    # Experimental serving side with automatic zoom, oblique singles only
+rallycut match.mov --score > score.json      # Estimate points for one singles game (last rally unknown)
 rallycut match.mp4 --before 1.2 --after 0.8   # Adjust pre/post rally padding (seconds)
 rallycut match.mp4 --lang ja                  # Switch CLI progress output to Japanese
 rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)
 ```
+
+For one uninterrupted singles game, `--score` assigns each point to the next server. It assumes a 0–0 start and no change of ends. For a partial recording use `--initial-score 5 3` (near, far). Use `--change-ends-after 12` if players switch ends after rally 12. The last winner requires `--last-winner near` or `--last-winner far`. Missing serves leave points unresolved. Check `known_score` and `unresolved` together. The full `score` stays null while points are missing. Missed rallies, lets and game boundaries can invalidate the count. To correct a server and recount without video inference, edit a copy of the `--serves` JSON and run `rallycut serves.json --score`.
 
 Add `--project match.rallycut` to save pose and audio features locally. Repeat with the same source and directory to try new cut margins without rerunning inference. Use `--refresh` to rebuild the features. The optional project also seeds a manual `labels.json` file once. Labels do not affect exports. After checking the entire recording, correcting missed and extra rallies and marking each entry as reviewed, run `rallycut match.mov --project match.rallycut --evaluate` for JSON metrics and unmatched timestamps at IoU ≥ 0.50.
 

@@ -66,6 +66,16 @@ class CourtTests(unittest.TestCase):
         estimate = locate(image)["estimated_corners"]
         np.testing.assert_allclose(estimate, corners / [960, 540], atol=0.035)
 
+    def test_one_post_against_dark_wall_requires_strong_tape(self):
+        image = np.full((540, 960), 150, dtype=np.uint8)
+        image[200:330, 215:219] = 30
+        image[200:330, 741:] = 30
+        self.assertIsNone(locate(image))
+        image[201:204, 217:744] = 245
+        result = locate(image)
+        self.assertIsNone(result["estimated_corners"])
+        np.testing.assert_allclose(result["net_top"], [[217/960, 202/540], [743/960, 202/540]], atol=.015)
+
     def test_retry_when_opening_posts_are_obscured(self):
         with patch("rallycut.court._sample", side_effect=[None, COURT]) as sample:
             self.assertEqual(detect_court("video", dict(META, duration=60)), COURT)
@@ -134,6 +144,15 @@ class ServeTests(unittest.TestCase):
             frames.append([player(210 + dx, 160), player(430 + 20 * (i >= 9), 90, i >= 12)])
         row = serve_report(frames, [(1, 4)], META, COURT, 1)["rallies"][0]
         self.assertEqual((row["server"], row["reason"]), ("far", "first_step"))
+
+    def test_short_step_followed_by_both_players_reversing_direction(self):
+        for sign, expected in [(1, "far"), (-1, "near")]:
+            frames = []
+            for i in range(20):
+                dx = 0 if i < 9 else 11 if i < 12 else -32
+                frames.append([player(210 + sign * dx, 160), player(430 + sign * dx * 0.5, 90)])
+            row = serve_report(frames, [(1, 4)], META, COURT, 1)["rallies"][0]
+            self.assertEqual(row["server"], expected)
 
     def test_unknown_cases(self):
         for result in (predict(0), predict(40, extra=True), predict(40, court=None)):

@@ -274,7 +274,7 @@ def main():
         prog="rallycut",
         description="Automatically detect badminton rallies, cut dead rest time, and join into one MP4.",
     )
-    parser.add_argument("video", type=Path, help="Input video file (.mp4, .mov, etc.)")
+    parser.add_argument("video", type=Path, help="Input video file, or a --serves JSON file for --score")
     parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
     parser.add_argument("--project", type=Path, help="Store and reuse analysis in a local directory")
     reports = parser.add_mutually_exclusive_group()
@@ -287,13 +287,29 @@ def main():
         help="Estimate the serving side for oblique fixed-camera singles rallies as JSON",
     )
     reports.add_argument(
+        "--score", action="store_true",
+        help="Estimate rally points for one singles game from video or --serves JSON",
+    )
+    parser.add_argument(
+        "--initial-score", nargs=2, type=int, metavar=("NEAR", "FAR"),
+        help="Score before the first rally for --score (default 0 0)",
+    )
+    parser.add_argument(
+        "--change-ends-after", type=int, metavar="N",
+        help="Players switch ends after rally N (one-based) in --score",
+    )
+    parser.add_argument(
+        "--last-winner", choices=("near", "far"),
+        help="Supply the last rally winner for --score (default unknown)",
+    )
+    reports.add_argument(
         "--tracks", action="store_true",
         help="Print experimental fixed-camera player tracks as JSON without rendering",
     )
     zoom = parser.add_mutually_exclusive_group()
     zoom.add_argument(
         "--no-auto-zoom", action="store_true",
-        help="Use only full-frame poses for --serves",
+        help="Use only full-frame poses for --serves or --score",
     )
     zoom.add_argument(
         "--track-zoom", nargs=2, type=float, metavar=("X", "Y"),
@@ -373,15 +389,36 @@ def main():
     video = args.video.resolve()
     if args.evaluate and (not args.project or not (args.project / "labels.json").is_file()):
         parser.error("--evaluate requires --project with reviewed labels.json")
-    if args.no_auto_zoom and not args.serves:
-        parser.error("--no-auto-zoom requires --serves")
-    if args.track_zoom and not (args.tracks or args.serves):
-        parser.error("--track-zoom requires --tracks or --serves")
-    json_mode = args.tracks or args.evaluate or args.court or args.serves
+    use_serves = args.serves or args.score
+    if args.score:
+        from .score import score_report
+
+        initial = args.initial_score or [0, 0]
+        if min(initial) < 0:
+            parser.error("--initial-score needs non-negative scores")
+        if args.change_ends_after is not None and args.change_ends_after < 1:
+            parser.error("--change-ends-after must be positive")
+
+        def count_points(data):
+            return score_report(data, initial, args.last_winner, args.change_ends_after)
+
+    elif args.initial_score or args.last_winner or args.change_ends_after is not None:
+        parser.error("Scoring options require --score")
+    if args.no_auto_zoom and not use_serves:
+        parser.error("--no-auto-zoom requires --serves or --score")
+    if args.track_zoom and not (args.tracks or use_serves):
+        parser.error("--track-zoom requires --tracks, --serves or --score")
+    json_mode = args.tracks or args.evaluate or args.court or use_serves
     if json_mode:
         if args.output or args.in_place:
             parser.error("JSON goes to stdout. Omit -o and --in-place.")
         args.analyze_only = True
+    if args.score and video.suffix.lower() == ".json":
+        if args.project or args.refresh or args.track_zoom or args.no_auto_zoom:
+            parser.error("Video analysis options do not apply to saved serves")
+        data = json.loads(video.read_text(encoding="utf8"))
+        print(json.dumps(count_points(data), separators=(",", ":"), allow_nan=False))
+        return 0
     if args.court and args.refresh:
         parser.error("--court does not use cached pose features")
     if args.refresh and not args.project:
@@ -421,14 +458,14 @@ def main():
 
     meta = probe_meta(video)
     court = None
-    if args.court or args.serves:
+    if args.court or use_serves:
         from .court import detect_court
 
         court = detect_court(video, meta)
         if args.court:
             print(json.dumps({"version": 1, "court": court}))
             return 0
-    if args.tracks or args.serves:
+    if args.tracks or use_serves:
         from .tracking import player_tracks, zoom_crop
 
         try:
@@ -490,9 +527,9 @@ def main():
         clusters=clusters,
     )
     det_elapsed = time.perf_counter() - det_started
-    if args.tracks or args.serves:
+    if args.tracks or use_serves:
         if clusters:
-            parser.error("--tracks and --serves require a fixed camera")
+            parser.error("--tracks, --serves and --score require a fixed camera")
 
         def zoom_poses(region, selected):
             ui.log(msg["step_pose"].format(fps=FPS))
@@ -502,12 +539,14 @@ def main():
                 decode_format=decode_format, crop=region, inference_frames=selected,
             )
 
-        if args.serves:
+        if use_serves:
             from .serve import analyze_serves
 
             result = analyze_serves(
                 poses, spans, meta, court, args.before, crop, args.no_auto_zoom, zoom_poses,
             )
+            if args.score:
+                result = count_points(result)
         else:
             if crop and spans:
                 poses = zoom_poses(crop, None)
