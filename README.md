@@ -77,6 +77,7 @@ rallycut match.mp4 --in-place                 # Safely overwrite input .mp4 via 
 rallycut match.mp4 --analyze-only             # Export JSON timestamps only (skip encoding)
 rallycut match.mov --encoder h264_videotoolbox # Optional macOS hardware encoding
 rallycut match.mov --software-decode          # Force CPU decoding
+rallycut match.mov --tracks > tracks.json    # Experimental fixed-camera player positions and side estimates
 rallycut match.mp4 --before 1.2 --after 0.8   # Adjust pre/post rally padding (seconds)
 rallycut match.mp4 --lang ja                  # Switch CLI progress output to Japanese
 rallycut match.mp4 --quiet                    # Suppress progress bars (for scripts)

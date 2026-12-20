@@ -70,6 +70,7 @@ def probe_meta(video):
         "codec": v.get("codec_name"),
         "pix_fmt": v.get("pix_fmt"),
         "audio": audio,
+        "rotation": next((s["rotation"] for s in v.get("side_data_list", []) if "rotation" in s), 0),
         "width": width,
         "height": height,
         "size_bytes": size_bytes,

@@ -77,6 +77,7 @@ rallycut match.mp4 --in-place                 # 元ファイルを安全に上�
 rallycut match.mp4 --analyze-only             # JSON だけ高速出力
 rallycut match.mov --encoder h264_videotoolbox # 対応する Mac でハードウェア圧縮
 rallycut match.mov --software-decode          # 入力動画を CPU でデコード
+rallycut match.mov --tracks > tracks.json    # 固定カメラで選手位置と手前・奥を推定（実験機能）
 rallycut match.mp4 --before 1.2 --after 0.8   # ラリー前後の余白秒数を調整
 rallycut match.mp4 --lang ja                  # CLI 表示を日本語に切替（既定: en）
 rallycut match.mp4 --quiet                    # 進捗バーを非表示
