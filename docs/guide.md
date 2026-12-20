@@ -173,6 +173,20 @@ rallycut serves.json --score --initial-score 5 3 --last-winner far > corrected-s
 
 レット、ラリーの見落とし・誤検出、サーブの誤判定、ゲームの境界は自動補正しません。複数ゲームはゲームごとに分けてください。保留数には検出できなかったラリーは含まれません。
 
+#### 途中の点数がずれたとき
+
+```sh
+# 元動画からサーブの推定結果を保存
+rallycut "試合.mov" --serves > serves.json
+# 5件目の直後が手前4点・奥1点で、6件目がプレー外だった場合
+rallycut serves.json --score --score-at 5 4 1 --skip-rally 6 > fixed.json
+```
+
+- `--score-at N NEAR FAR` は、N件目の直後の点数を指定します。それまでの保留を累計から解消し、次のラリーをこの点数から数えます。コート交代と同じ番号なら交代前の位置で指定します。最後のラリーに指定するときは `--last-winner` を併用できません。
+- `checkpoint.estimated` は補正前の判定済み合計、`checkpoint.unresolved` は補正前の保留数、`checkpoint.delta` は指定値から判定済み合計を引いた差です。保留分も差に含まれます。過去のラリーの勝者は書き換えません。補正箇所で直前の点数と推定得点が指定値に合わない場合は `winner_reason` が `checkpoint`、`winner` が `null` になります。
+- `--skip-rally N` は誤検出を集計から除き、直前のラリーに次の有効なサーブ側を使います。出力の `skipped_rallies` に除外番号、各 `detection_index` に元の番号が残ります。カット動画は変わりません。
+- どちらも繰り返し指定できます。番号はすべて除外前の検出順で1から数えます。再修正するときは元の映像か補正前のJSONに全指定をまとめて適用してください。映像の再解析を避けるには `--serves` のJSONを使います。
+
 ### CLI オプション一覧
 
 | オプション | 既定値 | 説明 |
@@ -188,6 +202,8 @@ rallycut serves.json --score --initial-score 5 3 --last-winner far > corrected-s
 | `--court` | 無効 | ネットとコート外周をJSONで出力 |
 | `--serves` | 無効 | シングルスのサーブ側とコートをJSONで出力 |
 | `--score` | 無効 | 動画またはサーブJSONから1ゲーム内の得点経過を推定 |
+| `--score-at N NEAR FAR` | なし | N件目の直後に点数を補正 |
+| `--skip-rally N` | なし | 誤検出を得点集計から除外 |
 | `--initial-score NEAR FAR` | 0 0 | 最初のラリー直前の手前・奥の点数 |
 | `--change-ends-after N` | 交代なし | Nラリー目の後にコート交代 |
 | `--last-winner near / far` | 不明 | 最終ラリーで得点した側 |

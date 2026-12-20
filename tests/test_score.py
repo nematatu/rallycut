@@ -60,6 +60,57 @@ class ScoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             score_report(report("far"), change_after=1)
 
+    def test_checkpoint_preserves_history_and_resumes_after_unknown(self):
+        data = report("far", "near", None, "far", "near")
+        result = score_report(data, checkpoints=[(2, 1, 1), (4, 2, 2)])
+        first, gap, third, fourth, last = result["rallies"]
+        self.assertEqual(first["score_after"], [1, 0])
+        self.assertEqual(gap["checkpoint"], dict(estimated=[1, 0], unresolved=1, delta=[0, 1]))
+        self.assertEqual(third["score_before"], [1, 1])
+        self.assertEqual(third["score_after"], [1, 2])
+        self.assertEqual(fourth["checkpoint"]["delta"], [0, 0])
+        self.assertEqual(last["score_before"], [2, 2])
+        self.assertEqual(result["unresolved"], 1)
+        self.assertNotIn("checkpoint", data["rallies"][1])
+
+    def test_correction_before_change_of_ends(self):
+        result = score_report(report("near", "near", "near"), (5, 3), "far", 1,
+                              checkpoints=[(1, 6, 3)])
+        first, second, _ = result["rallies"]
+        self.assertEqual(first["checkpoint"]["delta"], [1, -1])
+        self.assertIsNone(first["winner"])
+        self.assertEqual(second["score_before"], [3, 6])
+        self.assertEqual(result["score"], [4, 7])
+
+    def test_skip_false_detections_then_apply_original_indices(self):
+        result = score_report(report("near", "far", "far", "near", "far"),
+                              skip=[2, 3], checkpoints=[(4, 1, 1)])
+        first, fourth, last = result["rallies"]
+        self.assertEqual([x["detection_index"] for x in result["rallies"]], [1, 4, 5])
+        self.assertEqual(first["winner"], "near")
+        self.assertEqual(fourth["score_after"], [1, 1])
+        self.assertEqual(last["winner_reason"], "no_next_rally")
+        self.assertEqual(result["skipped_rallies"], [2, 3])
+
+    def test_apply_edits_to_original_report_only(self):
+        source = report("near", "far", "far")
+        for data in [score_report(source, skip=[1]), score_report(source, checkpoints=[(1, 0, 1)])]:
+            with self.assertRaises(ValueError):
+                score_report(data, skip=[2])
+        self.assertNotIn("detection_index", source["rallies"][1])
+
+    def test_reject_conflicting_corrections(self):
+        for options in [
+            dict(skip=[0]), dict(skip=[4]), dict(skip=[2], change_after=2),
+            dict(skip=[2], checkpoints=[(2, 1, 1)]),
+            dict(checkpoints=[(1, 0, -1)]), dict(checkpoints=[(0, 0, 1)]),
+            dict(checkpoints=[(2, 1, 1), (2, 2, 0)]),
+            dict(checkpoints=[(1, 1, 0), (2, 0, 2)]),
+            dict(checkpoints=[(3, 2, 1)], last_winner="near"),
+        ]:
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                score_report(report("near", "near", "far"), **options)
+
     def test_bad_report_fails_before_counting(self):
         for invalid in ({}, report("left"), report(1), [], {"version": 1, "rallies": []}):
             with self.assertRaises(ValueError):
@@ -88,6 +139,21 @@ class ScoreTests(unittest.TestCase):
             extract.assert_not_called()
             self.assertEqual(json.loads(stdout.getvalue())["score"], [4, 2])
             self.assertEqual(path.read_text(), original)
+
+    def test_cli_correct_after_false_detection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "serves.json"
+            path.write_text(json.dumps(report("near", "far", None, "near")))
+            stdout = io.StringIO()
+            with (
+                patch.object(sys, "argv", ["rallycut", str(path), "--score",
+                                          "--skip-rally", "2", "--score-at", "1", "1", "0"]),
+                contextlib.redirect_stdout(stdout),
+            ):
+                self.assertEqual(cli.main(), 0)
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(result["skipped_rallies"], [2])
+            self.assertEqual(result["rallies"][1]["score_after"], [2, 0])
 
     def test_cli_rejects_conflicting_options(self):
         for flags in (["--last-winner", "near"], ["--score", "--initial-score", "-1", "0"],
