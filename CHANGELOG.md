@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0](https://github.com/nematatu/rallycut/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* **score:** 次のサーブ側からシングルスの得点経過を自動集計する ([#14](https://github.com/nematatu/rallycut/issues/14)) ([819bc0d](https://github.com/nematatu/rallycut/commit/819bc0d83245c9b90f97cf8f7a2e31a5f688e400))
+
 ## [0.6.0](https://github.com/nematatu/rallycut/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
