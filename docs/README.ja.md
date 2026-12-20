@@ -81,6 +81,7 @@ rallycut match.mov --tracks > tracks.json    # 固定カメラで選手位置と
 rallycut match.mov --court > court.json      # 支柱とダブルスコートの外周を推定
 rallycut match.mov --serves > serves.json    # 斜めから撮ったシングルスのサーブ側を自動拡大で推定（実験機能）
 rallycut match.mov --score > score.json      # シングルス1ゲームの得点を推定（最終ラリーは保留）
+rallycut serves.json --score --score-at 5 4 1 --skip-rally 6 > fixed.json  # 途中点を補正し誤検出を除外
 rallycut match.mp4 --before 1.2 --after 0.8   # ラリー前後の余白秒数を調整
 rallycut match.mp4 --lang ja                  # CLI 表示を日本語に切替（既定: en）
 rallycut match.mp4 --quiet                    # 進捗バーを非表示

@@ -299,6 +299,14 @@ def main():
         help="Players switch ends after rally N (one-based) in --score",
     )
     parser.add_argument(
+        "--score-at", nargs=3, type=int, action="append", default=[], metavar=("N", "NEAR", "FAR"),
+        help="Correct the score after detected rally N, before changing ends (repeatable)",
+    )
+    parser.add_argument(
+        "--skip-rally", type=int, action="append", default=[], metavar="N",
+        help="Exclude false detection N from scoring (one-based, repeatable)",
+    )
+    parser.add_argument(
         "--last-winner", choices=("near", "far"),
         help="Supply the last rally winner for --score (default unknown)",
     )
@@ -400,9 +408,13 @@ def main():
             parser.error("--change-ends-after must be positive")
 
         def count_points(data):
-            return score_report(data, initial, args.last_winner, args.change_ends_after)
+            return score_report(
+                data, initial, args.last_winner, args.change_ends_after,
+                checkpoints=args.score_at, skip=args.skip_rally,
+            )
 
-    elif args.initial_score or args.last_winner or args.change_ends_after is not None:
+    elif (args.initial_score or args.last_winner or args.change_ends_after is not None
+          or args.score_at or args.skip_rally):
         parser.error("Scoring options require --score")
     if args.no_auto_zoom and not use_serves:
         parser.error("--no-auto-zoom requires --serves or --score")
