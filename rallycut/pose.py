@@ -73,6 +73,7 @@ def extract(
     on_session=None,
     download_progress=None,
     decode_format=None,
+    crop=None,
 ):
     available = ort.get_available_providers()
     opts = _session_options(available)
@@ -91,8 +92,9 @@ def extract(
     # Normalize NV12/P010 to the original planar layout before RGB scaling.
     # Doing this after fps avoids converting the frames discarded by sampling.
     restore = f"format={decode_format}," if decode_format else ""
+    region = "crop=" + ":".join(map(str, crop)) + "," if crop else ""
     filt = (
-        f"fps={FPS}:start_time=0,{restore}scale=640:640:force_original_aspect_ratio=decrease:"
+        f"fps={FPS}:start_time=0,{restore}{region}scale=640:640:force_original_aspect_ratio=decrease:"
         "flags=fast_bilinear,pad=640:640:(ow-iw)/2:(oh-ih)/2:color=0x727272"
     )
     cmd = [

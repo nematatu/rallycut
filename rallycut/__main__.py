@@ -277,7 +277,16 @@ def main():
     parser.add_argument("video", type=Path, help="Input video file (.mp4, .mov, etc.)")
     parser.add_argument("-o", "--output", type=Path, help="Output MP4 path")
     parser.add_argument("--project", type=Path, help="Store and reuse analysis in a local directory")
+    reports = parser.add_mutually_exclusive_group()
+    reports.add_argument(
+        "--tracks", action="store_true",
+        help="Print experimental fixed-camera player tracks as JSON without rendering",
+    )
     parser.add_argument(
+        "--track-zoom", nargs=2, type=float, metavar=("X", "Y"),
+        help="Re-run pose inference for tracks at 2x around a normalized center (0.25 to 0.75)",
+    )
+    reports.add_argument(
         "--evaluate", action="store_true",
         help="Compare detection with reviewed --project labels and print JSON without rendering",
     )
@@ -349,11 +358,13 @@ def main():
     msg = _TEXT[args.lang]
 
     video = args.video.resolve()
-    if args.evaluate:
-        if not args.project or not (args.project / "labels.json").is_file():
-            parser.error("--evaluate requires --project with reviewed labels.json")
+    if args.evaluate and (not args.project or not (args.project / "labels.json").is_file()):
+        parser.error("--evaluate requires --project with reviewed labels.json")
+    if args.track_zoom and not args.tracks:
+        parser.error("--track-zoom requires --tracks")
+    if args.tracks or args.evaluate:
         if args.output or args.in_place:
-            parser.error("--evaluate prints JSON to stdout. Omit -o and --in-place.")
+            parser.error("JSON goes to stdout. Omit -o and --in-place.")
         args.analyze_only = True
     if args.refresh and not args.project:
         parser.error("--refresh requires --project")
@@ -379,7 +390,7 @@ def main():
         parser.error(msg["err_margin"])
     if report.exists() and report.samefile(video):
         parser.error(msg["err_json_overwrite_input"].format(report=report))
-    if args.no_overwrite and not args.force and not args.evaluate:
+    if args.no_overwrite and not args.force and not (args.evaluate or args.tracks):
         for target in [report] if args.analyze_only else [output, report]:
             if target.exists():
                 parser.error(msg["err_no_overwrite"].format(target=target))
@@ -391,6 +402,13 @@ def main():
     run_started = time.perf_counter()
 
     meta = probe_meta(video)
+    if args.tracks:
+        from .tracking import player_tracks, zoom_crop
+
+        try:
+            crop = zoom_crop(meta, args.track_zoom) if args.track_zoom else None
+        except ValueError as exc:
+            parser.error(str(exc))
     if not args.analyze_only and args.encoder != "libx264":
         if not can_encode(video, args.encoder):
             parser.error(msg["err_encoder"])
@@ -446,6 +464,18 @@ def main():
         clusters=clusters,
     )
     det_elapsed = time.perf_counter() - det_started
+    if args.tracks:
+        if clusters:
+            parser.error("--tracks requires a fixed camera")
+        if crop and spans:
+            ui.log(msg["step_pose"].format(fps=FPS))
+            started = time.perf_counter()
+            poses = extract(
+                video, args.model, lambda t: ui.progress(t, duration, started),
+                decode_format=decode_format, crop=crop,
+            )
+        print(json.dumps(player_tracks(poses, spans, meta, crop), separators=(",", ":")))
+        return 0
     if args.evaluate:
         print(json.dumps(evaluate(reference, spans), indent=2))
         return 0
