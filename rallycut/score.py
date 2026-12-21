@@ -22,6 +22,34 @@ def _validate(report):
         previous_end = end
 
 
+def _recover_servers(rows, active, boundaries):
+    """Require both motion and service-court alternation in a fixed singles view."""
+    result = rows.copy()
+    for i, j, k in zip(active, active[1:], active[2:]):
+        left, mid, right = (rows[n - 1] for n in (i, j, k))
+        hint = mid.get("motion_hint")
+        if (mid["server"] or mid.get("reason") != "unclear_motion"
+                or hint not in ("near", "far") or i in boundaries or j in boundaries
+                or not left["server"] or not right["server"]
+                or mid["start"] - left["end"] > 30 or right["start"] - mid["end"] > 30):
+            continue
+        spacing = [row.get("spacing") for row in (left, mid, right)]
+        if not all(type(x) in (int, float) and 0 < x < 2 for x in spacing):
+            continue
+        a, b, c = spacing
+        # A continuing server must change diagonal. Require one clearly
+        # distinct setup as evidence that the camera separates both diagonals.
+        if left["server"] == hint == right["server"]:
+            consistent = abs(a - c) <= 0.08 and min(abs(a - b), abs(b - c)) >= 0.20
+        elif left["server"] != hint == right["server"]:
+            consistent = abs(a - b) <= 0.08 and min(abs(a - c), abs(b - c)) >= 0.20
+        else:
+            continue
+        if consistent:
+            result[j - 1] = dict(mid, server=hint, reason="service_parity")
+    return result
+
+
 def score_report(report, initial=(0, 0), last_winner=None, change_after=None, *,
                  checkpoints=(), skip=()):
     """Scores refer to the near and far players *during* each rally."""
@@ -37,6 +65,12 @@ def score_report(report, initial=(0, 0), last_winner=None, change_after=None, *,
     excluded = set(skip)
     if any(not 1 <= n <= len(rows) for n in excluded):
         raise ValueError("--skip-rally must identify a detected rally")
+    checkpoints = list(checkpoints)
+    protected = {n for n, _, _ in checkpoints} | {change_after}
+    automatic = {i for i, row in enumerate(rows, 1)
+                 if row.get("reason") == "court_entry" and row["server"] is None
+                 and i not in protected and i not in excluded}
+    excluded.update(automatic)
     active = [i for i in range(1, len(rows) + 1) if i not in excluded]
     last = active[-1] if active else 0
     if change_after is not None and change_after not in active[:-1]:
@@ -50,6 +84,7 @@ def score_report(report, initial=(0, 0), last_winner=None, change_after=None, *,
         if n == last and last_winner:
             raise ValueError("Use either --last-winner or a final --score-at")
         anchors[n] = [near, far]
+    rows = _recover_servers(rows, active, protected)
     baseline = list(initial)
     points = list(initial)
     unknown = 0
@@ -108,4 +143,6 @@ def score_report(report, initial=(0, 0), last_winner=None, change_after=None, *,
     )
     if excluded:
         result["skipped_rallies"] = sorted(excluded)
+    if automatic:
+        result["auto_skipped_rallies"] = sorted(automatic)
     return result

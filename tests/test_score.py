@@ -19,6 +19,40 @@ def report(*servers):
 
 
 class ScoreTests(unittest.TestCase):
+    def test_alternating_diagonal_with_walk_and_weak_motion(self):
+        original = report("near", None, None, "near")
+        left, walk, mid, right = original["rallies"]
+        walk.update(reason="court_entry")
+        left.update(spacing=.36)
+        mid.update(reason="unclear_motion", spacing=.64, motion_hint="near")
+        right.update(spacing=.38)
+        result = score_report(original, initial=(5, 3))
+        self.assertEqual(result["auto_skipped_rallies"], [2])
+        self.assertEqual(result["skipped_rallies"], [2])
+        self.assertEqual(result["rallies"][1]["detection_index"], 3)
+        self.assertEqual(result["rallies"][1]["reason"], "service_parity")
+        self.assertEqual(result["known_score"], [7, 3])
+        self.assertIsNone(mid["server"])
+        for kwargs in (dict(checkpoints=[(2, 1, 0)]), dict(change_after=2)):
+            self.assertEqual(len(score_report(original, **kwargs)["rallies"]), 4)
+        walk["server"] = "far"
+        self.assertEqual(score_report(original)["rallies"][0]["winner"], "far")
+
+    def test_transfer_in_same_diagonal_requires_agreement(self):
+        original = report("far", None, "near")
+        left, mid, right = original["rallies"]
+        left.update(spacing=.70)
+        mid.update(reason="unclear_motion", spacing=.66, motion_hint="near")
+        right.update(spacing=.35)
+        self.assertEqual(score_report(original)["rallies"][0]["winner"], "near")
+        for kwargs in (dict(change_after=1), dict(checkpoints=[(2, 1, 1)])):
+            self.assertIsNone(score_report(original, **kwargs)["rallies"][1]["server"])
+        for changes in (dict(spacing=None), dict(spacing=.5), dict(spacing="x"),
+                        dict(motion_hint="far"), dict(reason="player_count")):
+            with self.subTest(changes=changes):
+                original["rallies"][1] = dict(mid, **changes)
+                self.assertIsNone(score_report(original)["rallies"][0]["winner"])
+
     def test_retained_and_transferred_serve(self):
         original = report("near", "near", "far", "far")
         result = score_report(original)

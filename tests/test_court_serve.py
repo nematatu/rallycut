@@ -53,6 +53,14 @@ class CourtTests(unittest.TestCase):
         np.testing.assert_allclose(result["net_top"], [[217/960, 202/540], [743/960, 202/540]], atol=.01)
         np.testing.assert_allclose(result["net_base"], [[217/960, 330/540], [743/960, 330/540]], atol=.01)
 
+    def test_wall_line_does_not_extend_net(self):
+        image = np.full((540, 960), 150, dtype=np.uint8)
+        for x in (80, 300, 740):
+            image[200:330, x:x+4] = 30
+        image[201:204, 302:744] = 245
+        image[201:204, 100:125] = 245
+        self.assertAlmostEqual(locate(image)["net_top"][0][0], 302/960, delta=.01)
+
     def test_projected_court_with_visible_markings(self):
         image = np.full((540, 960), 145, dtype=np.uint8)
         image[210:330, 242:246] = 30
@@ -107,6 +115,13 @@ class ServeTests(unittest.TestCase):
         for flip in (False, True):
             self.assertEqual(predict(40, flip=flip)["server"], "far")
             self.assertEqual(predict(-40, flip=flip)["server"], "near")
+
+    def test_entry_only_on_original_edges_during_short_detection(self):
+        poses = [[player(8 + (i - 5) * 14, 160), player(430, 90)] for i in range(20)]
+        for end, crop, expected in ((3.5, None, True), (5, None, False),
+                                    (3.5, (960, 540, 240, 100), False)):
+            row = serve_report(poses, [(1, end)], META, COURT, 1, crop)["rallies"][0]
+            self.assertEqual(row["reason"] == "court_entry", expected)
 
     def test_overhead_after_retreat(self):
         self.assertEqual(predict(-40, high=True)["server"], "far")
