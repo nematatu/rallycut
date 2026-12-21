@@ -67,7 +67,19 @@ def auto_crop(poses, spans, meta, court, before):
     return zoom_crop(meta, [min(0.75, max(0.25, c)) for c in (cx, cy)])
 
 
-def _predict(poses, start, end, before, posts):
+def _entering(track):
+    """A player walking in from the image edge has no stationary setup."""
+    if len(track) < 8:
+        return False
+    x = [p.x for p in track]
+    if x[0] > 320:
+        x = [640 - v for v in x]
+    size = median(p.height for p in track)
+    return (x[0] < 0.08 * size and x[-1] - x[0] > 0.6 * size
+            and all(b > a for a, b in zip(x, x[1:])))
+
+
+def _predict(poses, start, end, before, posts, evidence, full_frame):
     anchor = start + before
     window = _window(start, end, before)
     if not window:
@@ -77,6 +89,8 @@ def _predict(poses, start, end, before, posts):
     candidates = [t for t in tracks if len(t) >= FPS]
     if len(candidates) != 2:
         return None, "player_count"
+    if full_frame and end - start < 3 and any(_entering(t) for t in candidates):
+        return None, "court_entry"
     moves = [_movement(t, anchor) for t in candidates]
     if any(move is None for move in moves):
         return None, "unstable_setup"
@@ -85,20 +99,25 @@ def _predict(poses, start, end, before, posts):
     far_move, near_move = sorted(moves, key=lambda m: m[1])
     fx, fh, fd, far_high, fi = far_move
     nx, nh, nd, near_high, ni = near_move
-    if nh < 1.3 * fh or abs(fx - nx) < 0.65 * nh:
+    if nh < 1.3 * fh or abs(fx - nx) < 0.60 * nh:
         return None, "ambiguous_view"
     left, right = posts
     center = (left + right) / 2
     # The players can serve diagonally. Their setup should straddle the
     # central region of the net, not necessarily its exact midpoint.
     span = right - left
-    if abs((nx + fx) / 2 - center) > span / 2 or abs(fx - nx) < 0.30 * span:
+    if abs((nx + fx) / 2 - center) > span / 2 or abs(fx - nx) < 0.25 * span:
         return None, "ambiguous_position"
     # In a short serve the receiver steps in, while the server recovers
     # backwards. Both move in the same image direction in an oblique view.
     direction = 1 if fx > nx else -1
     near, far = nd * direction, fd * direction
     early_near, early_far = ni * direction, fi * direction
+    evidence["spacing"] = round(abs(fx - nx) / span, 4)
+    if max(near, far) < 0.04 and near + far < -0.1:
+        evidence["motion_hint"] = "near"
+    elif min(near, far) > -0.04 and near + far > 0.1:
+        evidence["motion_hint"] = "far"
     # On a fast return both players can already be moving back. A shared
     # reversal corroborates a shorter first step.
     if min(early_near, early_far) > 0.05 and (
@@ -135,11 +154,12 @@ def serve_report(poses, spans, meta, court, before, crop=None):
         posts = [320 + (x * full_width - left - width / 2) * scale for x, _ in court["net_base"]]
     rallies = []
     for start, end in spans:
+        evidence = {}
         if court:
-            server, reason = _predict(poses, start, end, before, posts)
+            server, reason = _predict(poses, start, end, before, posts, evidence, crop is None)
         else:
             server, reason = None, "no_net"
-        rallies.append(dict(start=start, end=end, server=server, reason=reason))
+        rallies.append(dict(start=start, end=end, server=server, reason=reason, **evidence))
     return dict(version=1, court=court, rallies=rallies)
 
 

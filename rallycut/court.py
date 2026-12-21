@@ -81,9 +81,17 @@ def _pair(bright, shifts, t, pairs, threshold):
         # Search around the post tips: partial occlusions move the apparent tip.
         x = np.linspace(a[0], b[0], len(t)).astype(int)
         y = np.rint(a[1] * (1 - t) + b[1] * t + shifts).astype(int)
-        stripe = np.clip(bright[y, x], 0, 45).mean(axis=2)
+        samples = np.clip(bright[y, x], 0, 45)
+        stripe = samples.mean(axis=2)
         score = stripe.max() * width
         if stripe.max() < threshold or score <= best:
+            continue
+        # A wall edge beyond the actual post can win on length alone.
+        # Prefer tape supported near both ends, even when partly obscured.
+        line = samples.reshape(-1, len(x))[stripe.argmax()]
+        edge = min(line[:30].mean(), line[-30:].mean())
+        score *= max(0.25, min(1.0, edge / max(5, stripe.max() * 0.5)))
+        if score <= best:
             continue
         best = score
         result = {
