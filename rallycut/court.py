@@ -132,6 +132,97 @@ def _sample(video, offset):
     return locate(np.median(images, axis=0))
 
 
+def _oblique_outline(image, top, base):
+    """Fit the visible near corner and court markings in a low, oblique view."""
+    heights = base[:, 1] - top[:, 1]
+    if min(heights) <= 0 or max(heights) < 1.15 * min(heights):
+        return None
+    # Work with the closer post on the right. The near sideline runs down-left.
+    flip = heights[0] > heights[1]
+    if flip:
+        image = image[:, ::-1]
+        base = base[::-1].copy()
+        base[:, 0] = _WIDTH - 1 - base[:, 0]
+    (lx, ly), (rx, ry) = base
+    if ry <= ly or rx < 180:
+        return None
+
+    # A stripe can be lighter or darker than the floor on both sides.
+    mid = image[5:-5]
+    a, b = image[:-10] - mid, image[10:] - mid
+    contrast = np.maximum(np.minimum(a, b), np.minimum(-a, -b))
+    stripe = np.pad(np.clip(contrast - 8, 0, 36), ((5, 5), (0, 0)))
+
+    def support(x, y):
+        valid = (x >= 0) & (x < _WIDTH - 1) & (y > 0) & (y < _HEIGHT - 1)
+        ix = np.rint(x * valid).astype(int)
+        iy = np.rint(y * valid).astype(int)
+        return stripe[iy, ix].sum(axis=1) / np.maximum(40, valid.sum(axis=1))
+
+    # Allow a small error in the post foot due to its reflection.
+    slopes, dy = np.meshgrid(np.arange(.10, 1.30, .005), np.arange(-6, 7))
+    t = np.linspace(16, 360, 96)
+    side = support(rx - t, ry + dy.reshape(-1, 1) + slopes.reshape(-1, 1) * t)
+    i = side.argmax()
+    if side[i] < 14:
+        return None
+    slope, ry = slopes.flat[i], ry + dy.flat[i]
+
+    # Search along the sideline for a cross-line that ends at the corner.
+    distances = np.arange(40, min(rx, (_HEIGHT - ry) / slope), 2)
+    if not len(distances):
+        return None
+    x, y = rx - distances[:, None], ry + distances[:, None] * slope
+    t = np.linspace(10, 540, 80)
+    best = 14.0
+    corner = None
+    for m in np.arange(.02, .40, .005):
+        evidence = support(x - t, y - m * t) - support(x + t[:20], y + m * t[:20])
+        j = evidence.argmax()
+        if evidence[j] > best:
+            best = evidence[j]
+            corner = x[j, 0], y[j, 0], m
+    if corner is None:
+        return None
+    cx, cy, m = corner
+
+    # Homogeneous coordinates have unknown depth scales. Fix the closer post
+    # at depth 1. The baseline slope constrains the opposite post's depth.
+    denom = ly - cy - m * (lx - cx)
+    if abs(denom) < 1:
+        return None
+    ratio = (ry - cy - m * (rx - cx)) / denom
+    if not 1.1 < ratio < 2.5 or abs(ratio - max(heights) / min(heights)) > .2:
+        return None
+    depth, opposite = np.meshgrid(np.arange(.23, .85, .005), ratio + np.arange(-8, 9) * .01)
+    right = np.array([rx, ry, 1])
+    across = right - opposite.reshape(-1, 1) * [lx, ly, 1]
+    along = depth.reshape(-1, 1) * [cx, cy, 1] - right
+
+    def project(width, length):
+        point = right - across * (width / 6.1) + along * (length / 6.7)
+        return point[:, :2] / point[:, 2:]
+
+    def segment(u, v):
+        t = np.linspace(.01, .99, 72)
+        return support(*(u.T[:, :, None] * (1 - t) + v.T[:, :, None] * t))
+
+    # Both markings must agree with the end line. Other sports often
+    # share the same floor, so a single strong stripe is insufficient.
+    end = segment(project(6.1, 6.7), project(0, 6.7))
+    service = segment(project(6.1, 5.94), project(0, 5.94))
+    singles = segment(project(.46, 0), project(.46, 6.7))
+    j = (end + service + singles).argmax()
+    if min(end[j], service[j], singles[j]) < 10:
+        return None
+    corners = ((6.1, 6.7), (0, 6.7), (0, -6.7), (6.1, -6.7))
+    xy = np.array([project(w, length)[j] for w, length in corners])
+    if flip:
+        xy = xy[[1, 0, 3, 2]]
+        xy[:, 0] = _WIDTH - 1 - xy[:, 0]
+    return np.round(xy / [_WIDTH, _HEIGHT], 5).tolist()
+
+
 def _outline(image, net):
     """Fit an approximate doubles rectangle, allowing for uncertain post feet.
 
@@ -139,6 +230,9 @@ def _outline(image, net):
     centered pinhole camera. Rank plausible projections by visible floor lines.
     """
     top, base = np.asarray([net["net_top"], net["net_base"]]) * [_WIDTH, _HEIGHT]
+    refined = _oblique_outline(image, top, base)
+    if refined is not None:
+        return refined
     center = np.array([_WIDTH, _HEIGHT]) / 2
     # A reflection or obstacle can shift the detected post foot. Test small
     # vertical corrections and a range of focal lengths (pixels at 960 wide).
