@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from rallycut import __main__ as cli
-from rallycut.court import detect_court, locate
+from rallycut.court import _oblique_outline, detect_court, locate
 from rallycut.serve import analyze_serves, auto_crop, serve_frames, serve_report
 
 META = dict(width=1920, height=1080)
@@ -60,6 +60,45 @@ class CourtTests(unittest.TestCase):
         image[201:204, 302:744] = 245
         image[201:204, 100:125] = 245
         self.assertAlmostEqual(locate(image)["net_top"][0][0], 302/960, delta=.01)
+
+    def test_oblique_floor_fit_requires_both_interior_lines(self):
+        # Known projective grid, including a near corner outside the frame.
+        def project(width, length):
+            point = (np.array([800, 355, 1.0])
+                     - width / 6.1 * np.array([410, -74, -.30])
+                     + length / 6.7 * np.array([-640, -199, -.68]))
+            return point[:2] / point[2]
+
+        image = np.full((540, 960), 160, dtype=np.float32)
+
+        def stripe(a, b):
+            for x, y in np.rint(np.linspace(a, b, 1600)).astype(int):
+                if 2 <= x < 958 and 2 <= y < 538:
+                    image[y-2:y+3, x-2:x+3] = 35
+
+        base = np.array([project(6.1, 0), project(0, 0)])
+        top = base - [[0, 120], [0, 156]]
+        corner = project(0, 6.7)
+        stripe(base[1], corner)
+        stripe(project(6.1, 6.7), corner)
+        self.assertIsNone(_oblique_outline(image, top, base))
+        stripe(project(6.1, 5.94), project(0, 5.94))
+        self.assertIsNone(_oblique_outline(image, top, base))
+        stripe(project(.46, 0), project(.46, 6.7))
+        expected = np.array([project(w, l) for w, l in
+                             ((6.1, 6.7), (0, 6.7), (0, -6.7), (6.1, -6.7))])
+        for mirrored in (False, True):
+            if mirrored:
+                image = image[:, ::-1]
+                top, base = top[::-1].copy(), base[::-1].copy()
+                expected = expected[[1, 0, 3, 2]]
+                for points in (top, base, expected):
+                    points[:, 0] = 959 - points[:, 0]
+            outline = _oblique_outline(image, top, base)
+            self.assertIsNotNone(outline)
+            actual = np.array(outline) * [960, 540]
+            visible = (expected[:, 0] >= 0) & (expected[:, 0] < 960)
+            np.testing.assert_allclose(actual[visible], expected[visible], atol=9)
 
     def test_projected_court_with_visible_markings(self):
         image = np.full((540, 960), 145, dtype=np.uint8)
