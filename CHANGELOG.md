@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0](https://github.com/nematatu/rallycut/compare/v0.9.1...v0.10.0) (2026-12-23)
+
+
+### Features
+
+* シングルスのサーブ判定保留を骨格の学習モデルで補うオプションを追加 ([8f67924](https://github.com/nematatu/rallycut/commit/8f67924e2891db3759a296d08b77f2b5a852827a))
+
+
+### Bug Fixes
+
+* 別コートの人物が映るシングルスでサーブ側の判定漏れを減らす ([008b1e4](https://github.com/nematatu/rallycut/commit/008b1e4b8be8437ee6f9ee7bc465c87258cdb9c1))
+* 白い支柱と隣接コートのネット判定を改善し支柱探索を高速化 ([d284486](https://github.com/nematatu/rallycut/commit/d28448665cfa8c53f156a182a960c299b207a809))
+
 ## [0.9.1](https://github.com/nematatu/rallycut/compare/v0.9.0...v0.9.1) (2026-12-21)
 
 
