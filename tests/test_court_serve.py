@@ -53,6 +53,28 @@ class CourtTests(unittest.TestCase):
         np.testing.assert_allclose(result["net_top"], [[217/960, 202/540], [743/960, 202/540]], atol=.01)
         np.testing.assert_allclose(result["net_base"], [[217/960, 330/540], [743/960, 330/540]], atol=.01)
 
+    def test_white_posts_need_tape_and_floor_stands(self):
+        image = np.full((540, 960), 150, dtype=np.uint8)
+        for x in (200, 760):
+            image[158:312, x-2:x+3] = 220
+            image[155:164, x-2:x+3] = 30
+        image[310:314, 185:216] = 40
+        image[310:314, 745:776] = 240
+        self.assertIsNone(locate(image))
+        image[162:240, 205:756] = 80
+        image[160:165, 205:756] = 220
+        result = locate(image)
+        self.assertIsNone(result["estimated_corners"])
+        np.testing.assert_allclose(np.array(result["net_base"]) * [960, 540],
+                                   [[200, 312], [760, 312]], atol=4)
+        image[310:314, 745:776] = 150
+        self.assertIsNone(locate(image))
+
+    def test_long_recording_with_camera_setup(self):
+        with patch("rallycut.court._sample", side_effect=[None, None, COURT]) as sample:
+            self.assertEqual(detect_court("video", dict(META, duration=600)), COURT)
+            self.assertEqual([call.args[1] for call in sample.call_args_list], [0, 10, 150])
+
     def test_wall_line_does_not_extend_net(self):
         image = np.full((540, 960), 150, dtype=np.uint8)
         for x in (80, 300, 740):

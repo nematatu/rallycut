@@ -10,18 +10,25 @@ from .tracking import _dimensions
 _WIDTH, _HEIGHT = 960, 540
 
 
-def _posts(image, *, one_sided=False):
+def _posts(image, *, one_sided=False, mixed=False):
     # Vote for narrow dark uprights at a range of camera roll angles.
     combine = np.maximum if one_sided else np.minimum
-    sides = combine(np.roll(image, 6, 1), np.roll(image, -6, 1))
+    left, right = np.roll(image, 6, 1), np.roll(image, -6, 1)
+    sides = combine(left, right)
     dark = np.clip((sides - image - 12) / 70, 0, 1)
+    if mixed:
+        dark = np.maximum(dark, np.clip((image - np.maximum(left, right) - 5) / 30, 0, 1))
     dark[:, :6] = dark[:, -6:] = 0
     y = np.arange(100, 430)
     x = np.arange(8, _WIDTH - 8)
     slopes = np.arange(-12, 13) / 60
     shifts = np.rint(slopes[:, None] * (y - _HEIGHT / 2)).astype(int)
+    # Gather contiguous rows instead of indexing every pixel separately.
+    pad = int(abs(shifts).max())
+    padded = np.pad(dark, ((0, 0), (pad, pad)))
+    windows = np.lib.stride_tricks.sliding_window_view(padded, len(x), axis=1)
     votes = np.array([
-        dark[y[:, None], np.clip(x + shift[:, None], 0, _WIDTH - 1)].sum(axis=0)
+        windows[y, pad + x[0] + shift].sum(axis=0)
         for shift in shifts
     ])
     for _ in range(32):
@@ -32,21 +39,22 @@ def _posts(image, *, one_sided=False):
         centers = x[j] + shifts[i]
         cols = np.clip(centers[:, None] + np.arange(-2, 3), 0, _WIDTH - 1)
         strength = dark[y[:, None], cols].max(axis=1)
-        support = np.flatnonzero(np.convolve(strength, np.ones(13), "same") >= 5)
+        support = np.flatnonzero(np.convolve(strength, np.ones(13), "same") >= (3 if mixed else 5))
         if not len(support):
             continue
-        run = max(np.split(support, np.where(np.diff(support) > 9)[0] + 1), key=len)
+        run = max(np.split(support, np.where(np.diff(support) > (22 if mixed else 9))[0] + 1), key=len)
         top, bottom = run[0], run[-1]
         if bottom - top < 28 or not 115 <= y[top] <= 315 or y[bottom] < 225:
             continue
         # Reflections continue below a post on a polished floor. Look for
         # the sustained change in brightness at the foot of the post.
-        shade = image[y[:, None], cols].min(axis=1)
-        level = np.percentile(shade[top:bottom], 25) + 38
-        light = np.convolve((shade > level).astype(int), np.ones(14), "valid")
-        ends = np.flatnonzero(light[top + 32:] >= 13)
-        if len(ends):
-            bottom = top + 32 + ends[0]
+        if not mixed:
+            shade = image[y[:, None], cols].min(axis=1)
+            level = np.percentile(shade[top:bottom], 25) + 38
+            light = np.convolve((shade > level).astype(int), np.ones(14), "valid")
+            ends = np.flatnonzero(light[top + 32:] >= 13)
+            if len(ends):
+                bottom = top + 32 + ends[0]
         if 0 <= centers[top] < _WIDTH and 0 <= centers[bottom] < _WIDTH:
             yield (int(centers[top]), int(y[top]), int(centers[bottom]), int(y[bottom]))
 
@@ -60,7 +68,7 @@ def locate(image):
     shifts = left[..., None] * (1 - t) + right[..., None] * t
     posts = sorted(_posts(image))
     if not posts:
-        return None
+        return _portable_net(image)
     result = _pair(bright, shifts, t, combinations(posts, 2), 10)
     if result:
         result["estimated_corners"] = _outline(image, result)
@@ -69,7 +77,85 @@ def locate(image):
     # upright and a stronger tape signal. Do not extrapolate floor corners.
     candidates = _posts(image, one_sided=True)
     pairs = (sorted((a, b)) for b in candidates for a in posts)
-    return _pair(bright, shifts, t, pairs, 22)
+    return _pair(bright, shifts, t, pairs, 22) or _portable_net(image)
+
+
+def _portable_posts(image):
+    """Find mixed light/dark uprights with a visible cap and floor stand."""
+    for x, y, u, v in _posts(image, mixed=True):
+        # This fallback assumes a nearly level camera and a close net.
+        if v - y < 90 or abs(u - x) > .12 * (v - y) or not 10 <= u < _WIDTH - 10:
+            continue
+        rows = np.arange(v - 40, v + 21)[:, None]
+        cols = u + np.arange(-9, 10)
+        dark = np.minimum(image[rows - 6, cols], image[rows + 6, cols]) - image[rows, cols]
+        foot = np.clip(dark, 0, 80).mean(axis=1)
+        if foot.max() > 36:
+            v = int(rows[foot.argmax(), 0])
+        cap = image[y-10:y+20, max(x-4, 0):x+5]
+        anchored = foot.max() > 36 and cap[:5].mean() - cap.min() > 80
+        yield x, y, u, v, anchored
+
+
+def _portable_net(image):
+    """Recover the net only when a post, tape and opposite stand agree."""
+    posts = sorted(_portable_posts(image))
+    if not any(post[4] for post in posts):
+        return None
+    best, result = 0, None
+    t = np.linspace(.04, .96, 100)
+    dy = np.arange(-20, 81, 3)
+    dl, dr = (a.ravel() for a in np.meshgrid(dy, dy))
+    for a, b in combinations(posts, 2):
+        width = b[0] - a[0]
+        if not 350 <= width <= 780 or abs(a[3] - b[3]) > .08 * width:
+            continue
+        # An obscured tip can be displaced. Keep at least one end near
+        # a visible cap and require plausible post heights at both ends.
+        left, right = dl + a[1], dr + b[1]
+        anchored = (a[4] & (abs(dl) < 22)) | (b[4] & (abs(dr) < 22))
+        valid = (anchored & (abs(left - right) < width * .18)
+                 & (left < a[3] - .16 * width) & (right < b[3] - .16 * width))
+        if not valid.any():
+            continue
+        left, right = left[valid], right[valid]
+        x = np.rint(a[0] + t * width).astype(int)
+        y = np.rint(left[:, None] * (1 - t) + right[:, None] * t).astype(int)
+        # White tape against a bright wall may contrast only with the mesh
+        # below it. Require that transition across all five sections.
+        edge = np.clip(image[y-3, x] - image[y+4, x], 0, 60)
+        stripe = np.clip(image[y-3, x] - image[y-10, x], 0, 50).mean(axis=1)
+        score = edge.mean(axis=1) + .4 * stripe
+        score[(edge.reshape(-1, 5, 20).mean(axis=2).min(axis=1) < 30) | (stripe < 8)] = 0
+        j = score.argmax()
+        if score[j] < 45 or score[j] * width <= best:
+            continue
+
+        # Distinguish the opposite horizontal foot from its reflection.
+        first = a[4] and abs(left[j] - a[1]) < 22
+        anchor, other = (a, b) if first else (b, a)
+        radius = int(width * .04)
+        offset = np.arange(-radius, radius + 1)
+        rows = anchor[3] + offset[:, None]
+        cols = other[2] + np.arange(-10, 11)
+        bar = image[rows, cols] - np.maximum(image[rows-6, cols], image[rows+4, cols])
+        strength = np.clip(bar, 0, 70).mean(axis=1)
+        if strength.max() < 12:
+            continue
+        k = (strength - abs(offset) * .5).argmax()
+        if strength[k] < 10:
+            continue
+        foot = int(rows[k, 0])
+        bases = (a[3], foot) if first else (foot, b[3])
+        best = score[j] * width
+        result = {
+            "net_top": [[a[0] / _WIDTH, int(left[j] - 3) / _HEIGHT],
+                        [b[0] / _WIDTH, int(right[j] - 3) / _HEIGHT]],
+            "net_base": [[a[2] / _WIDTH, bases[0] / _HEIGHT],
+                         [b[2] / _WIDTH, bases[1] / _HEIGHT]],
+            "estimated_corners": None,
+        }
+    return result
 
 
 def _pair(bright, shifts, t, pairs, threshold):
@@ -83,6 +169,12 @@ def _pair(bright, shifts, t, pairs, threshold):
         y = np.rint(a[1] * (1 - t) + b[1] * t + shifts).astype(int)
         samples = np.clip(bright[y, x], 0, 45)
         stripe = samples.mean(axis=2)
+        # The net is about four post heights wide when viewed head-on.
+        # Limit the bonus for an extra span across an adjacent court.
+        span = (a[3] - a[1] + b[3] - b[1]) * 6.1 / (2 * 1.55)
+        # Short posts can be foreshortened in overhead views.
+        if min(a[3] - a[1], b[3] - b[1]) >= 90:
+            width = min(width, span)
         score = stripe.max() * width
         if stripe.max() < threshold or score <= best:
             continue
@@ -105,10 +197,14 @@ def _pair(bright, shifts, t, pairs, threshold):
 def detect_court(video, meta):
     """Use a bounded sample of keyframes to suppress players crossing the net."""
     result = _sample(video, 0)
-    if result is None and meta.get("duration", 0) > 10:
+    duration = meta.get("duration", 0)
+    retries = (10, duration / 4) if duration > 60 else (10,)
+    for offset in retries:
+        if result is not None or duration <= offset:
+            break
         # Players can obscure a post throughout the opening keyframes.
         try:
-            result = _sample(video, 10)
+            result = _sample(video, offset)
         except subprocess.CalledProcessError:
             return None
     width, height = _dimensions(meta)
