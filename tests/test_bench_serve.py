@@ -43,3 +43,50 @@ class ServeBenchmarkTests(unittest.TestCase):
         self.assertGreater(x @ w, 0)
         with self.assertRaises(ValueError):
             fit([(x, "F")])
+
+
+class PairRecoveryTests(unittest.TestCase):
+    def test_unique_pair_requires_two_reference_windows(self):
+        from rallycut.tracking import Observation
+        from tools.bench_serve import reference_sizes, select_pair
+
+        def track(h):
+            return [Observation(i, 0, 0, h, (0, 0), False) for i in range(5)]
+
+        near, far, other = track(200), track(110), track(60)
+        clean = ([near, far], None)
+        crowded = ([other, near, far], None)
+        self.assertIsNone(reference_sizes([clean, crowded]))
+        sizes = reference_sizes([clean, crowded, ([track(120), track(210)], None)])
+        self.assertEqual(sizes, (115, 205))
+        self.assertEqual(select_pair(crowded[0], sizes), (far, near))
+        for extra in (track(115), track(205), track(300), track(150)):
+            self.assertIsNone(select_pair([near, far, extra], sizes))
+        self.assertIsNone(select_pair([near, other, track(50)], sizes))
+
+    def test_recovery_is_optional_and_requires_strong_evidence(self):
+        from tools.bench_serve import predict
+
+        poses = [[] for _ in range(60)]
+        spans = [(1, 4), (5, 8), (9, 12)]
+        for a, _ in spans:
+            for i in range(a*5, a*5+10):
+                for x, h in [(100, 200), (400, 110), (500, 60)]:
+                    if h == 60 and a != 9:
+                        continue
+                    row = np.zeros(56)
+                    row[3:5] = h, 1
+                    joints = row[5:].reshape(17, 3)
+                    dx = 50 if h == 200 and i >= a*5+6 else 0
+                    joints[11:13] = x+dx, 300, 1
+                    joints[15:] = x+dx, 300+h/2, 1
+                    poses[i].append(row)
+        data = dict(poses=poses, spans=spans)
+        def servers(strength, retry):
+            weights = np.array([strength, 0, 0, 0, 0, 0])
+            result = predict(data, weights, "ml", False, False, retry)
+            return [r["server"] for r in result["rallies"]]
+
+        self.assertEqual(servers(10, False), ["near", "near", None])
+        self.assertEqual(servers(1, True), ["near", "near", None])
+        self.assertEqual(servers(10, True), ["near"] * 3)

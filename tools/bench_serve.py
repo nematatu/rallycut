@@ -41,7 +41,7 @@ def motion(track, anchor, direction, arms):
     ], dtype=float)
 
 
-def features(poses, start, end, wrists=False):
+def track_window(poses, start, end, wrists):
     window = _window(start, end, 1)
     arms = {} if wrists else None
 
@@ -57,7 +57,15 @@ def features(poses, start, end, wrists=False):
                 yield player
 
     tracks = _link((i, list(observations(i))) for i in window if i < len(poses))
-    tracks = [track for track in tracks if len(track) >= FPS]
+    return [track for track in tracks if len(track) >= FPS], arms
+
+
+def features(poses, start, end, wrists=False):
+    tracks, arms = track_window(poses, start, end, wrists)
+    return pair_vector(tracks, start, arms)
+
+
+def pair_vector(tracks, start, arms):
     if len(tracks) != 2:
         return None
     far, near = sorted(tracks, key=lambda t: median(p.height for p in t))
@@ -69,6 +77,56 @@ def features(poses, start, end, wrists=False):
     if a is None or b is None:
         return None
     return a - b
+
+
+def reference_sizes(windows):
+    """Use only well-separated two-player windows in the same camera view."""
+    sizes = []
+    for tracks, _ in windows:
+        if len(tracks) == 2:
+            far, near = sorted(median(p.height for p in t) for t in tracks)
+            if near >= 1.3 * far:
+                sizes.append((far, near))
+    if len(sizes) >= 2:
+        return tuple(map(median, zip(*sizes)))
+
+
+def select_pair(tracks, sizes):
+    if not sizes or len(tracks) <= 2:
+        return None
+    heights = [median(p.height for p in t) for t in tracks]
+    matches = [[i for i, h in enumerate(heights) if abs(h / ref - 1) <= .2]
+               for ref in sizes]
+    if any(len(m) != 1 for m in matches):
+        return None
+    (far,), (near,) = matches
+    # Only ignore smaller background tracks, never an unmatched foreground player.
+    if far == near or any(h >= heights[far] for i, h in enumerate(heights)
+                          if i not in (far, near)):
+        return None
+    return tracks[far], tracks[near]
+
+
+def recover(data, missing, cache):
+    """Retry unresolved predictions without changing training or earlier decisions."""
+    for key, windows in cache.items():
+        crowded = [span for span in missing if len(windows[span][0]) > 2]
+        if not crowded:
+            continue
+        # Some rallies were resolved before zooming. Use their cached poses
+        # for scale only, without computing wrist features a second time.
+        for span in data["spans"]:
+            span = tuple(span)
+            if span not in windows:
+                windows[span] = track_window(data[key], *span, False)
+        sizes = reference_sizes(windows.values())
+        for span in crowded:
+            tracks, arms = windows[span]
+            pair = select_pair(tracks, sizes)
+            if pair:
+                x = pair_vector(pair, span[0], arms)
+                if x is not None:
+                    yield missing.pop(span), x
 
 
 def sigmoid(x):
@@ -109,14 +167,19 @@ def load(path):
     return data
 
 
-def vector(data, span, zoom, wrists):
-    x = features(data["poses"], *span, wrists)
-    if x is None and zoom and "zoomed" in data:
-        return features(data["zoomed"], *span, wrists)
-    return x
+def vector(data, span, zoom, wrists, cache=None):
+    for key in (("poses", "zoomed") if zoom else ("poses",)):
+        if key not in data:
+            continue
+        tracks, arms = track_window(data[key], *span, wrists)
+        if cache is not None:
+            cache.setdefault(key, {})[tuple(span)] = tracks, arms
+        x = pair_vector(tracks, span[0], arms)
+        if x is not None:
+            return x
 
 
-def predict(data, weights, mode, zoom, wrists):
+def predict(data, weights, mode, zoom, wrists, recover_pairs=False):
     spans, poses = data["spans"], data["poses"]
     def zoom_cache(crop, frames):
         if not data["zoom"] or tuple(data["zoom"]["crop"]) != tuple(crop):
@@ -135,18 +198,27 @@ def predict(data, weights, mode, zoom, wrists):
         recovered = score_report(report)["rallies"] if mode == "hybrid" else []
         fixed = {r.get("detection_index", i): r["server"]
                  for i, r in enumerate(recovered, 1) if r["server"]}
+        cache = {} if recover_pairs else None
+        missing = {}
         for i, row in enumerate(report["rallies"], 1):
             if i in fixed:
                 row["server"] = fixed[i]
                 continue
             if row["reason"] == "court_entry":
                 continue
-            x = vector(data, (row["start"], row["end"]), zoom, wrists)
+            span = row["start"], row["end"]
+            x = vector(data, span, zoom, wrists, cache)
             if x is None:
+                missing[span] = row
                 continue
             p = sigmoid(x @ weights)
             if mode == "ml" or max(p, 1-p) >= .8:
                 row.update(server="near" if p >= .5 else "far", reason="model")
+        if recover_pairs:
+            for row, x in recover(data, missing, cache):
+                p = sigmoid(x @ weights)
+                if max(p, 1-p) >= .8:
+                    row.update(server="near" if p >= .5 else "far", reason="recovered_pair")
     return score_report(report)
 
 
@@ -168,7 +240,7 @@ def metrics(report, labels):
                 checkpoints=len(scores), final=scores[-1] if scores and len(scores) == len(active) - 1 else None)
 
 
-def benchmark(train, test, zoom=False, wrists=False):
+def benchmark(train, test, zoom=False, wrists=False, recover_pairs=False):
     ids = [d["id"] for d in train + test]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate recording")
@@ -184,7 +256,7 @@ def benchmark(train, test, zoom=False, wrists=False):
             times = []
             for _ in range(11):
                 start = perf_counter()
-                report = predict(d, weights, mode, zoom, wrists)
+                report = predict(d, weights, mode, zoom, wrists, recover_pairs)
                 times.append((perf_counter() - start) * 1000)
             modes[mode] = dict(metrics(report, d["labels"]), ms=median(times[1:]))
         result[d["id"]] = dict(labels=d["labels"], training=count, modes=modes)
@@ -197,7 +269,9 @@ if __name__ == "__main__":
     parser.add_argument("--test", nargs="+", required=True, type=Path)
     parser.add_argument("--zoom", action="store_true", help="Reuse the baseline zoom cache")
     parser.add_argument("--wrists", action="store_true", help="Require hand measurements")
+    parser.add_argument("--recover-pairs", action="store_true",
+                        help="Retry crowded singles windows using same-view player heights")
     args = parser.parse_args()
     results = benchmark(list(map(load, args.train)), list(map(load, args.test)),
-                        args.zoom, args.wrists)
+                        args.zoom, args.wrists, args.recover_pairs)
     print(json.dumps(results, indent=2))
