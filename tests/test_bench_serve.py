@@ -90,3 +90,28 @@ class PairRecoveryTests(unittest.TestCase):
         self.assertEqual(servers(10, False), ["near", "near", None])
         self.assertEqual(servers(1, True), ["near", "near", None])
         self.assertEqual(servers(10, True), ["near"] * 3)
+
+
+class SetupSearchTests(unittest.TestCase):
+    def test_early_setup_does_not_cross_previous_rally_or_change_cut(self):
+        from tools.bench_serve import predict, search_setup
+
+        poses = [[] for _ in range(45)]
+        for i in range(10, 20):
+            for x, height in [(100, 160), (400, 90)]:
+                row = np.zeros(56)
+                row[3:5] = height, 1
+                joints = row[5:].reshape(17, 3)
+                dx = 50 if i >= 17 and height == 160 else 0
+                joints[11:13] = x+dx, 300, 1
+                joints[15:] = x+dx, 300+height/2, 1
+                poses[i].append(row)
+        self.assertIsNone(search_setup(poses, 4, 8, 3.9, False))
+        self.assertIsNone(search_setup(poses, 0, 8, 0, False))
+        data = dict(poses=poses, spans=[(4, 8)])
+        weights = np.array([10, 0, 0, 0, 0, 0])
+        baseline = predict(data, weights, "ml", False, False)
+        self.assertIsNone(baseline["rallies"][0]["server"])
+        report = predict(data, weights, "ml", False, False, retime=True)
+        row = report["rallies"][0]
+        self.assertEqual((row["server"], row["start"], row["end"]), ("near", 4, 8))

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from math import hypot
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -10,7 +11,7 @@ import numpy as np
 
 from rallycut.pose import FPS
 from rallycut.score import score_report
-from rallycut.serve import _window, analyze_serves, reference_sizes, select_pair
+from rallycut.serve import _movement, _window, analyze_serves, reference_sizes, select_pair
 from rallycut.tracking import _link, _players
 
 
@@ -41,9 +42,9 @@ def motion(track, anchor, direction, arms):
     ], dtype=float)
 
 
-def track_window(poses, start, end, wrists):
+def track_window(poses, start, end, wrists, cache=None):
     window = _window(start, end, 1)
-    arms = {} if wrists else None
+    frames, arms = cache if cache is not None else ({}, {} if wrists else None)
 
     def observations(i):
         for row in poses[i]:
@@ -56,7 +57,10 @@ def track_window(poses, start, end, wrists):
                                             max(abs(hands[:, 0] - player.x)) / player.height)
                 yield player
 
-    tracks = _link((i, list(observations(i))) for i in window if i < len(poses))
+    for i in window:
+        if i < len(poses) and i not in frames:
+            frames[i] = list(observations(i))
+    tracks = _link((i, frames[i]) for i in window if i in frames)
     return [track for track in tracks if len(track) >= FPS], arms
 
 
@@ -99,6 +103,42 @@ def recover(data, missing, cache):
                 x = pair_vector(pair, span[0], arms)
                 if x is not None:
                     yield missing.pop(span), x
+
+
+def setup_motion(track, anchor):
+    before = [p for p in track if p.frame / FPS < anchor - .3]
+    after = [p for p in track if p.frame / FPS > anchor + .25]
+    h = median(p.height for p in track)
+    x, y = median(p.x for p in before), median(p.y for p in before)
+
+    def distance(p):
+        return hypot(p.x - x, p.y - y) / h
+
+    return max(map(distance, before)), median(map(distance, after))
+
+
+def search_setup(poses, start, end, previous_end, wrists):
+    """Find the first still-to-moving transition, without crossing a rally boundary."""
+    if not _window(start, end, 1):
+        return None
+    cache = {}, {} if wrists else None
+    for offset in range(-2 * FPS, 2 * FPS + 1):
+        candidate = start + offset / FPS
+        if candidate < previous_end or candidate <= 0:
+            continue
+        window = _window(candidate, end, 1)
+        if sum(i < len(poses) and len(poses[i]) >= 2 for i in window) < FPS:
+            continue
+        tracks, arms = track_window(poses, candidate, end, wrists, cache)
+        anchor = candidate + 1
+        if len(tracks) != 2 or not all(_movement(t, anchor) for t in tracks):
+            continue
+        x = pair_vector(tracks, candidate, arms)
+        if x is None:
+            continue
+        setup, response = zip(*(setup_motion(t, anchor) for t in tracks))
+        if max(setup) < .08 and max(response) > .2:
+            return anchor, x
 
 
 def sigmoid(x):
@@ -151,7 +191,7 @@ def vector(data, span, zoom, wrists, cache=None):
             return x
 
 
-def predict(data, weights, mode, zoom, wrists, recover_pairs=False):
+def predict(data, weights, mode, zoom, wrists, recover_pairs=False, retime=False):
     spans, poses = data["spans"], data["poses"]
     def zoom_cache(crop, frames):
         if not data["zoom"] or tuple(data["zoom"]["crop"]) != tuple(crop):
@@ -191,6 +231,18 @@ def predict(data, weights, mode, zoom, wrists, recover_pairs=False):
                 p = sigmoid(x @ weights)
                 if max(p, 1-p) >= .8:
                     row.update(server="near" if p >= .5 else "far", reason="recovered_pair")
+        if retime:
+            for i, row in enumerate(report["rallies"]):
+                if (row["start"], row["end"]) not in missing:
+                    continue
+                previous = spans[i-1][1] if i else 0
+                result = search_setup(poses, row["start"], row["end"], previous, wrists)
+                if result is not None:
+                    anchor, x = result
+                    p = sigmoid(x @ weights)
+                    if max(p, 1-p) >= .8:
+                        row.update(server="near" if p >= .5 else "far",
+                                   reason="setup_motion", anchor=anchor)
     return score_report(report)
 
 
@@ -212,7 +264,7 @@ def metrics(report, labels):
                 checkpoints=len(scores), final=scores[-1] if scores and len(scores) == len(active) - 1 else None)
 
 
-def benchmark(train, test, zoom=False, wrists=False, recover_pairs=False):
+def benchmark(train, test, zoom=False, wrists=False, recover_pairs=False, retime=False):
     ids = [d["id"] for d in train + test]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate recording")
@@ -228,7 +280,7 @@ def benchmark(train, test, zoom=False, wrists=False, recover_pairs=False):
             times = []
             for _ in range(11):
                 start = perf_counter()
-                report = predict(d, weights, mode, zoom, wrists, recover_pairs)
+                report = predict(d, weights, mode, zoom, wrists, recover_pairs, retime)
                 times.append((perf_counter() - start) * 1000)
             modes[mode] = dict(metrics(report, d["labels"]), ms=median(times[1:]))
         result[d["id"]] = dict(labels=d["labels"], training=count, modes=modes)
@@ -243,7 +295,9 @@ if __name__ == "__main__":
     parser.add_argument("--wrists", action="store_true", help="Require hand measurements")
     parser.add_argument("--recover-pairs", action="store_true",
                         help="Retry crowded singles windows using same-view player heights")
+    parser.add_argument("--retime", action="store_true",
+                        help="Search full-frame poses for a nearby setup on abstentions")
     args = parser.parse_args()
     results = benchmark(list(map(load, args.train)), list(map(load, args.test)),
-                        args.zoom, args.wrists, args.recover_pairs)
+                        args.zoom, args.wrists, args.recover_pairs, args.retime)
     print(json.dumps(results, indent=2))
