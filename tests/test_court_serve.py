@@ -204,6 +204,38 @@ class ServeTests(unittest.TestCase):
             self.assertEqual(report["rallies"][-1]["server"], expected)
             extract.assert_called_once_with(report["auto_crop"], set(range(45, 55)))
 
+    def test_model_is_opt_in_and_reuses_the_correct_setup(self):
+        for side in ("near", "far"):
+            poses = []
+            for i in range(25):
+                frame = [player(210, 160), player(430, 90)]
+                # Vary wrist height only during setup. Hips remain stationary.
+                if i < 9:
+                    row = frame[int(side == "near")]
+                    row[5:].reshape(17, 3)[9, 1] -= .4 * row[3]
+                poses.append(frame)
+            args = poses, [(1, 4)], META, COURT, 1
+            self.assertIsNone(serve_report(*args)["rallies"][0]["server"])
+            for a, before in [(1, 1), (.5, 1.5)]:
+                result = serve_report(poses, [(a, 4)], META, COURT, before, serve_ml=True)
+                row = result["rallies"][0]
+                self.assertEqual((row["server"], row["reason"]), (side, "pose_model"))
+            from rallycut.serve_model import supplement
+            opposite = "near" if side == "far" else "far"
+            self.assertIsNone(supplement(poses, 1, 4, 1, opposite))
+            for frame in poses:
+                frame[0][5:].reshape(17, 3)[9, 2] = 0
+            self.assertIsNone(supplement(poses, 1, 4, 1, None))
+
+    def test_model_does_not_replace_clear_decisions_or_missing_court(self):
+        poses = [[player(210 + 40 * (i >= 12), 160), player(430 + 20 * (i >= 12), 90)]
+                 for i in range(20)]
+        with patch("rallycut.serve_model.supplement") as model:
+            for court in (COURT, None):
+                args = poses, [(1, 4)], META, court, 1
+                self.assertEqual(serve_report(*args), serve_report(*args, serve_ml=True))
+            model.assert_not_called()
+
     def test_return_direction_is_relative_to_players(self):
         for flip in (False, True):
             self.assertEqual(predict(40, flip=flip)["server"], "far")

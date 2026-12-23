@@ -38,6 +38,14 @@ class ScoreTests(unittest.TestCase):
         walk["server"] = "far"
         self.assertEqual(score_report(original)["rallies"][0]["winner"], "far")
 
+    def test_model_guess_cannot_propagate_to_neighbor(self):
+        original = report("near", None, "near")
+        left, mid, right = original["rallies"]
+        left.update(spacing=.36, reason="pose_model")
+        mid.update(reason="unclear_motion", spacing=.64, motion_hint="near")
+        right.update(spacing=.38)
+        self.assertIsNone(score_report(original)["rallies"][1]["server"])
+
     def test_transfer_in_same_diagonal_requires_agreement(self):
         original = report("far", None, "near")
         left, mid, right = original["rallies"]
@@ -190,7 +198,8 @@ class ScoreTests(unittest.TestCase):
             self.assertEqual(result["rallies"][1]["score_after"], [2, 0])
 
     def test_cli_rejects_conflicting_options(self):
-        for flags in (["--last-winner", "near"], ["--score", "--initial-score", "-1", "0"],
+        for flags in (["--serve-ml"], ["--score", "--serve-ml"],
+                      ["--last-winner", "near"], ["--score", "--initial-score", "-1", "0"],
                       ["--score", "--serves"], ["--score", "--in-place"],
                       ["--score", "--track-zoom", "0.5", "0.5"]):
             with (

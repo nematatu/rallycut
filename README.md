@@ -80,6 +80,7 @@ rallycut match.mov --software-decode          # Force CPU decoding
 rallycut match.mov --tracks > tracks.json    # Experimental fixed-camera player positions and side estimates
 rallycut match.mov --court > court.json      # Estimate net posts and the doubles outline from keyframes
 rallycut match.mov --serves > serves.json    # Experimental serving side with automatic zoom, oblique singles only
+rallycut match.mov --score --serve-ml       # Use existing pose data to help resolve uncertain singles serves (experimental)
 rallycut match.mov --score > score.json      # Estimate points for one singles game (last rally unknown)
 rallycut match.mp4 --before 1.2 --after 0.8   # Adjust pre/post rally padding (seconds)
 rallycut match.mp4 --lang ja                  # Switch CLI progress output to Japanese

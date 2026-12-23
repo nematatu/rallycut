@@ -27,6 +27,9 @@ def _recover_servers(rows, active, boundaries):
     result = rows.copy()
     for i, j, k in zip(active, active[1:], active[2:]):
         left, mid, right = (rows[n - 1] for n in (i, j, k))
+        # Do not let a model guess generate another point through parity.
+        if left.get("reason") == "pose_model" or right.get("reason") == "pose_model":
+            continue
         hint = mid.get("motion_hint")
         if (mid["server"] or mid.get("reason") != "unclear_motion"
                 or hint not in ("near", "far") or i in boundaries or j in boundaries

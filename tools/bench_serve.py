@@ -12,75 +12,7 @@ import numpy as np
 from rallycut.pose import FPS
 from rallycut.score import score_report
 from rallycut.serve import _movement, _window, analyze_serves, reference_sizes, select_pair
-from rallycut.tracking import _link, _players
-
-
-def motion(track, anchor, direction, arms):
-    """Normalize motion by height, with positive x pointing at the opponent."""
-    before = [p for p in track if p.frame / FPS < anchor - .3]
-    after = [p for p in track if p.frame / FPS > anchor + .25]
-    if len(before) < 2 or len(after) < 2:
-        return None
-    height = median(p.height for p in track)
-    x = median(p.x for p in before)
-    y = median(p.y for p in before)
-    arm_features = []
-    if arms is not None:
-        for period in (before, [p for p in track if abs(p.frame / FPS - anchor) <= .3], after):
-            observed = [arms[id(p)] for p in period if id(p) in arms]
-            if not observed:
-                return None
-            arm_features.extend(np.median(observed, axis=0))
-    return np.array([
-        *arm_features,
-        direction * (after[0].x - x) / height,
-        direction * (median(p.x for p in after) - x) / height,
-        (median(p.y for p in after) - y) / height,
-        max(p.overhead for p in after),
-        max(abs(p.x - x) for p in before) / height,
-        direction * (median(p.feet[0] for p in after) - median(p.feet[0] for p in before)) / height,
-    ], dtype=float)
-
-
-def track_window(poses, start, end, wrists, cache=None):
-    window = _window(start, end, 1)
-    frames, arms = cache if cache is not None else ({}, {} if wrists else None)
-
-    def observations(i):
-        for row in poses[i]:
-            for player in _players([row], i):
-                if wrists:
-                    hands = row[5:].reshape(17, 3)[9:11]
-                    hands = hands[hands[:, 2] >= .35]
-                    if len(hands):
-                        arms[id(player)] = ((player.y - min(hands[:, 1])) / player.height,
-                                            max(abs(hands[:, 0] - player.x)) / player.height)
-                yield player
-
-    for i in window:
-        if i < len(poses) and i not in frames:
-            frames[i] = list(observations(i))
-    tracks = _link((i, frames[i]) for i in window if i in frames)
-    return [track for track in tracks if len(track) >= FPS], arms
-
-
-def features(poses, start, end, wrists=False):
-    tracks, arms = track_window(poses, start, end, wrists)
-    return pair_vector(tracks, start, arms)
-
-
-def pair_vector(tracks, start, arms):
-    if len(tracks) != 2:
-        return None
-    far, near = sorted(tracks, key=lambda t: median(p.height for p in t))
-    if median(p.height for p in near) < 1.15 * median(p.height for p in far):
-        return None
-    direction = 1 if far[0].x > near[0].x else -1
-    a = motion(near, start + 1, direction, arms)
-    b = motion(far, start + 1, -direction, arms)
-    if a is None or b is None:
-        return None
-    return a - b
+from rallycut.serve_model import features, pair_vector, track_window
 
 
 def recover(data, missing, cache):
@@ -100,7 +32,7 @@ def recover(data, missing, cache):
             tracks, arms = windows[span]
             pair = select_pair(tracks, sizes)
             if pair:
-                x = pair_vector(pair, span[0], arms)
+                x = pair_vector(pair, span[0] + 1, arms)
                 if x is not None:
                     yield missing.pop(span), x
 
@@ -133,7 +65,7 @@ def search_setup(poses, start, end, previous_end, wrists):
         anchor = candidate + 1
         if len(tracks) != 2 or not all(_movement(t, anchor) for t in tracks):
             continue
-        x = pair_vector(tracks, candidate, arms)
+        x = pair_vector(tracks, anchor, arms)
         if x is None:
             continue
         setup, response = zip(*(setup_motion(t, anchor) for t in tracks))
@@ -186,7 +118,7 @@ def vector(data, span, zoom, wrists, cache=None):
         tracks, arms = track_window(data[key], *span, wrists)
         if cache is not None:
             cache.setdefault(key, {})[tuple(span)] = tracks, arms
-        x = pair_vector(tracks, span[0], arms)
+        x = pair_vector(tracks, span[0] + 1, arms)
         if x is not None:
             return x
 

@@ -179,7 +179,7 @@ def _predict(candidates, start, end, before, posts, evidence, full_frame):
     return None, "unclear_motion"
 
 
-def serve_report(poses, spans, meta, court, before, crop=None):
+def serve_report(poses, spans, meta, court, before, crop=None, *, serve_ml=False):
     full_width, full_height = _dimensions(meta)
     width, height, left, _ = crop or (full_width, full_height, 0, 0)
     scale = 640 / max(width, height)
@@ -207,22 +207,28 @@ def serve_report(poses, spans, meta, court, before, crop=None):
             if evidence.get("background_filtered") and server is None:
                 # A tentative pair must not create a skipped rally or a parity hint.
                 reason, evidence = "player_count", {}
+            if serve_ml and reason == "unclear_motion":
+                from .serve_model import supplement
+
+                server = supplement(poses, start, end, before, evidence.get("motion_hint"))
+                if server:
+                    reason = "pose_model"
         else:
             server, reason = None, "no_net"
         rallies.append(dict(start=start, end=end, server=server, reason=reason, **evidence))
     return dict(version=1, court=court, rallies=rallies)
 
 
-def analyze_serves(poses, spans, meta, court, before, crop, no_auto_zoom, extract_zoom):
+def analyze_serves(poses, spans, meta, court, before, crop, no_auto_zoom, extract_zoom, *, serve_ml=False):
     """Keep full-frame decisions and retry only unresolved setups in auto mode."""
     if not court or not spans or no_auto_zoom:
-        return serve_report(poses, spans, meta, court, before)
+        return serve_report(poses, spans, meta, court, before, serve_ml=serve_ml)
     if crop:
         selected = serve_frames(spans, before)
         zoomed = extract_zoom(crop, selected) if selected else []
-        return serve_report(zoomed, spans, meta, court, before, crop)
+        return serve_report(zoomed, spans, meta, court, before, crop, serve_ml=serve_ml)
 
-    result = serve_report(poses, spans, meta, court, before)
+    result = serve_report(poses, spans, meta, court, before, serve_ml=serve_ml)
     # Keep the original retry set and crop. A clean zoom decision takes
     # priority over a pair inferred from the full-frame size distribution.
     pending = [r for r in result["rallies"]
@@ -234,7 +240,7 @@ def analyze_serves(poses, spans, meta, court, before, crop, no_auto_zoom, extrac
     if not region:
         return result
     zoomed = extract_zoom(region, serve_frames(retry, before))
-    refined = serve_report(zoomed, retry, meta, court, before, region)
+    refined = serve_report(zoomed, retry, meta, court, before, region, serve_ml=serve_ml)
     for original, updated in zip(pending, refined["rallies"]):
         if original.get("background_filtered"):
             if original["server"] and not updated["server"]:

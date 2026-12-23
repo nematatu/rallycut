@@ -291,6 +291,10 @@ def main():
         help="Estimate rally points for one singles game from video or --serves JSON",
     )
     parser.add_argument(
+        "--serve-ml", action="store_true",
+        help="Try the experimental pose classifier for uncertain singles serves (video only)",
+    )
+    parser.add_argument(
         "--initial-score", nargs=2, type=int, metavar=("NEAR", "FAR"),
         help="Score before the first rally for --score (default 0 0)",
     )
@@ -416,6 +420,8 @@ def main():
     elif (args.initial_score or args.last_winner or args.change_ends_after is not None
           or args.score_at or args.skip_rally):
         parser.error("Scoring options require --score")
+    if args.serve_ml and not use_serves:
+        parser.error("--serve-ml requires --serves or --score")
     if args.no_auto_zoom and not use_serves:
         parser.error("--no-auto-zoom requires --serves or --score")
     if args.track_zoom and not (args.tracks or use_serves):
@@ -426,7 +432,7 @@ def main():
             parser.error("JSON goes to stdout. Omit -o and --in-place.")
         args.analyze_only = True
     if args.score and video.suffix.lower() == ".json":
-        if args.project or args.refresh or args.track_zoom or args.no_auto_zoom:
+        if args.project or args.refresh or args.track_zoom or args.no_auto_zoom or args.serve_ml:
             parser.error("Video analysis options do not apply to saved serves")
         data = json.loads(video.read_text(encoding="utf8"))
         print(json.dumps(count_points(data), separators=(",", ":"), allow_nan=False))
@@ -556,6 +562,7 @@ def main():
 
             result = analyze_serves(
                 poses, spans, meta, court, args.before, crop, args.no_auto_zoom, zoom_poses,
+                serve_ml=args.serve_ml,
             )
             if args.score:
                 result = count_points(result)
