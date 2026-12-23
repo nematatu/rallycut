@@ -79,14 +79,47 @@ def _entering(track):
             and all(b > a for a, b in zip(x, x[1:])))
 
 
-def _predict(poses, start, end, before, posts, evidence, full_frame):
-    anchor = start + before
+def reference_sizes(windows):
+    """Use only well-separated two-player windows in the same camera view."""
+    sizes = []
+    for tracks in windows:
+        if len(tracks) == 2:
+            far, near = sorted(median(p.height for p in t) for t in tracks)
+            if near >= 1.3 * far:
+                sizes.append((far, near))
+    if len(sizes) >= 2:
+        return tuple(map(median, zip(*sizes)))
+
+
+def select_pair(tracks, sizes):
+    if not sizes or len(tracks) <= 2:
+        return None
+    heights = [median(p.height for p in t) for t in tracks]
+    matches = [[i for i, h in enumerate(heights) if abs(h / ref - 1) <= .2]
+               for ref in sizes]
+    if any(len(m) != 1 for m in matches):
+        return None
+    (far,), (near,) = matches
+    # Only ignore smaller background tracks, never an unmatched foreground player.
+    if far == near or any(h >= heights[far] for i, h in enumerate(heights)
+                          if i not in (far, near)):
+        return None
+    return tracks[far], tracks[near]
+
+
+def _candidates(poses, start, end, before):
     window = _window(start, end, before)
     if not window:
-        return None, "truncated"
+        return None
     frames = range(window.start, min(len(poses), window.stop))
     tracks = _link((i, list(_players(poses[i], i))) for i in frames)
-    candidates = [t for t in tracks if len(t) >= FPS]
+    return [t for t in tracks if len(t) >= FPS]
+
+
+def _predict(candidates, start, end, before, posts, evidence, full_frame):
+    anchor = start + before
+    if candidates is None:
+        return None, "truncated"
     if len(candidates) != 2:
         return None, "player_count"
     if full_frame and end - start < 3 and any(_entering(t) for t in candidates):
@@ -152,11 +185,28 @@ def serve_report(poses, spans, meta, court, before, crop=None):
     scale = 640 / max(width, height)
     if court:
         posts = [320 + (x * full_width - left - width / 2) * scale for x, _ in court["net_base"]]
+        spans = list(spans)
+        windows = [_candidates(poses, a, b, before) for a, b in spans]
+        sizes = reference_sizes(t for t in windows if t) if any(
+            t and len(t) > 2 for t in windows
+        ) else None
     rallies = []
-    for start, end in spans:
+    for index, (start, end) in enumerate(spans):
         evidence = {}
         if court:
-            server, reason = _predict(poses, start, end, before, posts, evidence, crop is None)
+            candidates = windows[index]
+            pair = select_pair(candidates, sizes) if candidates and sizes else None
+            if pair:
+                # A bystander between the two players may be the actual opponent.
+                left, right = sorted(median(p.x for p in t) for t in pair)
+                if all(t is pair[0] or t is pair[1] or not left <= median(p.x for p in t) <= right
+                       for t in candidates):
+                    candidates = pair
+                    evidence["background_filtered"] = True
+            server, reason = _predict(candidates, start, end, before, posts, evidence, crop is None)
+            if evidence.get("background_filtered") and server is None:
+                # A tentative pair must not create a skipped rally or a parity hint.
+                reason, evidence = "player_count", {}
         else:
             server, reason = None, "no_net"
         rallies.append(dict(start=start, end=end, server=server, reason=reason, **evidence))
@@ -173,7 +223,10 @@ def analyze_serves(poses, spans, meta, court, before, crop, no_auto_zoom, extrac
         return serve_report(zoomed, spans, meta, court, before, crop)
 
     result = serve_report(poses, spans, meta, court, before)
-    pending = [r for r in result["rallies"] if r["reason"] in ("player_count", "unstable_setup")]
+    # Keep the original retry set and crop. A clean zoom decision takes
+    # priority over a pair inferred from the full-frame size distribution.
+    pending = [r for r in result["rallies"]
+               if r["reason"] in ("player_count", "unstable_setup") or r.get("background_filtered")]
     if not pending:
         return result
     retry = [(r["start"], r["end"]) for r in pending]
@@ -183,6 +236,10 @@ def analyze_serves(poses, spans, meta, court, before, crop, no_auto_zoom, extrac
     zoomed = extract_zoom(region, serve_frames(retry, before))
     refined = serve_report(zoomed, retry, meta, court, before, region)
     for original, updated in zip(pending, refined["rallies"]):
+        if original.get("background_filtered"):
+            if original["server"] and not updated["server"]:
+                continue
+            original.clear()
         original.update(updated)
     result["auto_crop"] = region
     return result

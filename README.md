@@ -88,6 +88,8 @@ rallycut match.mp4 --quiet                    # Suppress progress bars (for scri
 
 For one uninterrupted singles game, `--score` assigns each point to the next server. It assumes a 0–0 start and no change of ends. For a partial recording use `--initial-score 5 3` (near, far). Use `--change-ends-after 12` if players switch ends after rally 12. The last winner requires `--last-winner near` or `--last-winner far`. Missing serves leave points unresolved. Check `known_score` and `unresolved` together. The full `score` stays null while points are missing. Missed rallies, lets and game boundaries can invalidate the count. To correct a server and recount without video inference, edit a copy of the `--serves` JSON and run `rallycut serves.json --score`.
 
+For fixed oblique singles videos, `--serves` and `--score` can ignore smaller people outside the two players when at least two other rallies establish their typical image heights. Check `background_filtered` in the serve JSON to review those decisions.
+
 In fixed oblique views, `--score` can recover an uncertain serve when player movement and the surrounding service positions agree (`service_parity`). Check `auto_skipped_rallies` for short detections excluded as a player walking into frame. To restore one, remove its `court_entry` reason in a copy of the original `--serves` JSON and recount.
 
 To resume counting after an error, run `rallycut serves.json --score --score-at 5 4 1 --skip-rally 6`. This sets the score after detection 5 to near 4, far 1, and removes false detection 6. Both flags are repeatable. Use the original detection numbers starting at 1 and reapply all corrections to the original input.

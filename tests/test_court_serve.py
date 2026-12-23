@@ -172,6 +172,38 @@ class CourtTests(unittest.TestCase):
 
 
 class ServeTests(unittest.TestCase):
+    def test_background_player_must_be_smaller_and_outside_the_pair(self):
+        spans = [(1, 4), (5, 8), (9, 12)]
+        for x, height, expected in ((50, 50, "far"), (300, 50, None), (50, 85, None)):
+            poses = []
+            for i in range(60):
+                step = 40 if i % 20 >= 12 else 0
+                frame = [player(210 + step, 160), player(430 + step / 2, 90)]
+                if i >= 40:
+                    frame.append(player(x, height))
+                poses.append(frame)
+            rows = serve_report(poses, spans, META, COURT, 1)["rallies"]
+            self.assertEqual(rows[-1]["server"], expected)
+            self.assertEqual(bool(rows[-1].get("background_filtered")), bool(expected))
+            short = serve_report(poses, spans[1:], META, COURT, 1)
+            self.assertIsNone(short["rallies"][-1]["server"])
+
+    def test_clean_zoom_takes_priority_over_inferred_pair(self):
+        spans = [(1, 4), (5, 8), (9, 12)]
+        court = dict(COURT, net_top=[[0.25, 0.4], [0.75, 0.4]])
+        poses, zoomed = [], []
+        for i in range(60):
+            step = 40 if i % 20 >= 12 else 0
+            poses.append([player(210 + step, 160), player(430 + step / 2, 90)])
+            if i >= 40:
+                poses[-1].append(player(50, 50))
+            zoomed.append([player(190 - step, 160), player(450 - step / 2, 90)])
+        for retry, expected in ((zoomed, "near"), ([], "far")):
+            extract = Mock(return_value=retry)
+            report = analyze_serves(poses, spans, META, court, 1, None, False, extract)
+            self.assertEqual(report["rallies"][-1]["server"], expected)
+            extract.assert_called_once_with(report["auto_crop"], set(range(45, 55)))
+
     def test_return_direction_is_relative_to_players(self):
         for flip in (False, True):
             self.assertEqual(predict(40, flip=flip)["server"], "far")

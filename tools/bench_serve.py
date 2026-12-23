@@ -10,7 +10,7 @@ import numpy as np
 
 from rallycut.pose import FPS
 from rallycut.score import score_report
-from rallycut.serve import _window, analyze_serves
+from rallycut.serve import _window, analyze_serves, reference_sizes, select_pair
 from rallycut.tracking import _link, _players
 
 
@@ -79,34 +79,6 @@ def pair_vector(tracks, start, arms):
     return a - b
 
 
-def reference_sizes(windows):
-    """Use only well-separated two-player windows in the same camera view."""
-    sizes = []
-    for tracks, _ in windows:
-        if len(tracks) == 2:
-            far, near = sorted(median(p.height for p in t) for t in tracks)
-            if near >= 1.3 * far:
-                sizes.append((far, near))
-    if len(sizes) >= 2:
-        return tuple(map(median, zip(*sizes)))
-
-
-def select_pair(tracks, sizes):
-    if not sizes or len(tracks) <= 2:
-        return None
-    heights = [median(p.height for p in t) for t in tracks]
-    matches = [[i for i, h in enumerate(heights) if abs(h / ref - 1) <= .2]
-               for ref in sizes]
-    if any(len(m) != 1 for m in matches):
-        return None
-    (far,), (near,) = matches
-    # Only ignore smaller background tracks, never an unmatched foreground player.
-    if far == near or any(h >= heights[far] for i, h in enumerate(heights)
-                          if i not in (far, near)):
-        return None
-    return tracks[far], tracks[near]
-
-
 def recover(data, missing, cache):
     """Retry unresolved predictions without changing training or earlier decisions."""
     for key, windows in cache.items():
@@ -119,7 +91,7 @@ def recover(data, missing, cache):
             span = tuple(span)
             if span not in windows:
                 windows[span] = track_window(data[key], *span, False)
-        sizes = reference_sizes(windows.values())
+        sizes = reference_sizes(tracks for tracks, _ in windows.values())
         for span in crowded:
             tracks, arms = windows[span]
             pair = select_pair(tracks, sizes)

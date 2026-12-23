@@ -48,18 +48,18 @@ class ServeBenchmarkTests(unittest.TestCase):
 class PairRecoveryTests(unittest.TestCase):
     def test_unique_pair_requires_two_reference_windows(self):
         from rallycut.tracking import Observation
-        from tools.bench_serve import reference_sizes, select_pair
+        from rallycut.serve import reference_sizes, select_pair
 
         def track(h):
             return [Observation(i, 0, 0, h, (0, 0), False) for i in range(5)]
 
         near, far, other = track(200), track(110), track(60)
-        clean = ([near, far], None)
-        crowded = ([other, near, far], None)
+        clean = [near, far]
+        crowded = [other, near, far]
         self.assertIsNone(reference_sizes([clean, crowded]))
-        sizes = reference_sizes([clean, crowded, ([track(120), track(210)], None)])
+        sizes = reference_sizes([clean, crowded, [track(120), track(210)]])
         self.assertEqual(sizes, (115, 205))
-        self.assertEqual(select_pair(crowded[0], sizes), (far, near))
+        self.assertEqual(select_pair(crowded, sizes), (far, near))
         for extra in (track(115), track(205), track(300), track(150)):
             self.assertIsNone(select_pair([near, far, extra], sizes))
         self.assertIsNone(select_pair([near, other, track(50)], sizes))
